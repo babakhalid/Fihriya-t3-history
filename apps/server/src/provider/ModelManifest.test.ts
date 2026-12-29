@@ -11,6 +11,7 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ModelManifest from "./ModelManifest.ts";
+import manifestJson from "./model-manifest.json" with { type: "json" };
 
 const REMOTE_UPDATED_AT = "2099-01-01T00:00:00Z";
 
@@ -137,6 +138,13 @@ const layerService = (input: {
   );
 
 describe("ModelManifest service", () => {
+  // Fihriya 0.2.0 downloads this file from GitHub and rejects it without the old field name.
+  it("stays readable by Fihriya 0.2.0", () => {
+    for (const entry of manifestJson.compatibility) {
+      assert.strictEqual(entry.t3CodeRange, entry.fihriyaRange);
+    }
+  });
+
   it.effect("prefers a fetched manifest over the bundle and caches it to disk", () =>
     Effect.gen(function* () {
       const service = yield* ModelManifest.make;
