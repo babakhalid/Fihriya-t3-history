@@ -17,6 +17,8 @@ export interface UseResizableWidthOptions {
   readonly minWidth: number;
   readonly maxWidth: number;
   readonly edge: "left" | "right";
+  /** Keeps the width as a share of this many pixels, so it follows the window. */
+  readonly shareOf?: number | undefined;
 }
 
 export interface ResizableWidthHandlers {
@@ -35,6 +37,7 @@ export function useResizableWidth(options: UseResizableWidthOptions): {
   readonly handlers: ResizableWidthHandlers;
 } {
   const { storageKey, defaultWidth, minWidth, maxWidth, edge } = options;
+  const unit = options.shareOf ?? 1;
 
   const clamp = (value: number): number => {
     if (!Number.isFinite(value)) return defaultWidth;
@@ -43,7 +46,7 @@ export function useResizableWidth(options: UseResizableWidthOptions): {
 
   // Panels that share a key follow each other's drags, in this tab and in others.
   const [storedWidth] = useLocalStorage(storageKey, null, StoredWidthSchema);
-  const clampedWidth = clamp(storedWidth ?? defaultWidth);
+  const clampedWidth = clamp(storedWidth === null ? defaultWidth : Math.round(storedWidth * unit));
   const restoreWidth = useStableCallback((host: HTMLElement | null) => {
     host?.style.setProperty(RESIZABLE_WIDTH_PROPERTY, `${clampedWidth}px`);
   });
@@ -51,7 +54,7 @@ export function useResizableWidth(options: UseResizableWidthOptions): {
 
   const commitWidth = (nextStorageKey: string, nextWidth: number) =>
     // A width storage rejects still applies for this session.
-    writeLocalStorageValue(nextStorageKey, nextWidth, null, StoredWidthSchema, {
+    writeLocalStorageValue(nextStorageKey, nextWidth / unit, null, StoredWidthSchema, {
       keepRejected: true,
     });
 

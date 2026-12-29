@@ -191,3 +191,13 @@ const make = Effect.fn("resourceTelemetry.resourceMonitorBinary.make")(function*
 });
 
 export const layer = Layer.effect(ResourceMonitorBinary, make());
+
+/** Fihriya does not watch the machine's processes, so the monitor is never started. */
+export const layerOff = Layer.succeed(ResourceMonitorBinary, {
+  resolve: Effect.fail(
+    new ResourceMonitorBinaryUnsupported({
+      platform: "this app",
+      architecture: "any",
+    }),
+  ),
+});

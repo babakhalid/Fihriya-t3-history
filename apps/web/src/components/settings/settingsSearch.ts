@@ -24,6 +24,7 @@ export type SettingsPath =
   | "/settings/general"
   | "/settings/diagnostics"
   | "/settings/voice"
+  | "/settings/models"
   | "/settings/appearance"
   | "/settings/chat"
   | "/settings/diffs"
@@ -127,6 +128,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string | Msg
   "/settings/labs": msg("Labs"),
   "/settings/about": msg("About"),
   "/settings/voice": msg("Voice"),
+  "/settings/models": msg("Models & compute"),
   "/settings/archived": msg({
     context: "noun, settings page of archived threads",
   })`Archive`,
@@ -164,6 +166,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     heading: msg("Agents"),
     paths: [
       "/settings/providers",
+      "/settings/models",
       "/settings/tools",
       "/settings/threads",
       "/settings/browser",
@@ -290,7 +293,7 @@ const SETTINGS_SEARCH_ITEMS = [
       msg("Delete worktrees with deleted threads"),
       msg("Delete merged worktrees"),
       msg("Delete inactive worktrees"),
-      msg("Delete settled worktrees"),
+      msg("Delete worktrees of done threads"),
       msg("Delete unchanged worktrees"),
       msg(
         "disk storage automatic delete deleted archived threads old inactive merged settled unchanged worktrees retention days project inherit off custom",
@@ -649,13 +652,6 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
-    id: "guest-links",
-    title: msg("Guest links"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
-  },
-  {
     id: "shared-threads",
     title: msg("Shared threads"),
     to: "/settings/access",
@@ -864,9 +860,12 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "auto-settle-inactive-threads",
-    title: msg("Auto-settle inactive threads"),
+    title: msg("Mark inactive threads as done"),
     to: "/settings/threads",
-    searchTerms: [msg("Auto-settle"), msg("sidebar inactivity days no activity automatically")],
+    searchTerms: [
+      msg("Mark as done automatically"),
+      msg("sidebar inactivity days no activity automatically"),
+    ],
     requiresThreadAutoSettlement: true,
     scope: "project-defaults",
   },
@@ -879,9 +878,12 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "auto-settle-merged-threads",
-    title: msg("Auto-settle merged threads"),
+    title: msg("Mark merged threads as done"),
     to: "/settings/threads",
-    searchTerms: [msg("Auto-settle"), msg("pull request merge closed automatically sidebar")],
+    searchTerms: [
+      msg("Mark as done automatically"),
+      msg("pull request merge closed automatically sidebar"),
+    ],
     requiresThreadAutoSettlement: true,
     scope: "project-defaults",
   },
@@ -890,13 +892,13 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Keep threads with a PR"),
     to: "/settings/threads",
     targetId: "auto-settle-inactive-threads",
-    searchTerms: [msg("pull request inactivity auto-settle merge close sidebar")],
+    searchTerms: [msg("pull request inactivity auto-settle done merge close sidebar")],
     requiresThreadAutoSettlement: true,
     scope: "project-defaults",
   },
   {
     id: "days-before-auto-settle",
-    title: msg("Days of inactivity before auto-settle"),
+    title: msg("Days of inactivity before a thread is marked as done"),
     to: "/settings/threads",
     targetId: "auto-settle-inactive-threads",
     searchTerms: [msg("thread timeout activity sidebar")],
@@ -930,17 +932,6 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("In-app notifications"),
     to: "/settings/general",
     searchTerms: [msg("notification toast popup completion input approval failure")],
-  },
-  {
-    id: "telemetry",
-    title: msg("Telemetry"),
-    to: "/settings/general",
-    searchTerms: [
-      msg("Privacy & telemetry"),
-      msg(
-        "privacy analytics usage data tracking opt out diagnostics crash reports off minimal full",
-      ),
-    ],
   },
   {
     id: "language",
@@ -1232,31 +1223,11 @@ const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
-    id: "mobile-app",
-    title: msg("Mobile app"),
-    to: "/settings/about",
-    searchTerms: [msg("phone tablet iPhone iPad iOS Android App Store Google Play QR")],
-  },
-  {
     id: "welcome-page",
     title: msg("Welcome page"),
     to: "/settings/about",
     primaryEnvironmentOnly: true,
     searchTerms: [msg("onboarding setup first run getting started agents import projects")],
-  },
-  {
-    id: "privacy-policy",
-    title: msg("Privacy policy"),
-    to: "/settings/about",
-    searchTerms: [msg("Legal"), msg("telemetry analytics usage data tracking legal opt out")],
-  },
-  {
-    id: "telemetry-export",
-    title: msg("OpenTelemetry export"),
-    to: "/settings/diagnostics",
-    targetId: "telemetry-export",
-    scope: "environment",
-    searchTerms: [msg("OTel OTLP telemetry export endpoints logs traces metrics Grafana")],
   },
   {
     id: "diagnostics",
@@ -1860,6 +1831,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/projects": "project",
   "/settings/general": null,
   "/settings/voice": null,
+  "/settings/models": null,
   "/settings/appearance": null,
   "/settings/chat": null,
   "/settings/diffs": null,

@@ -588,6 +588,15 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
         ELECTRON_RUN_AS_NODE: "1",
         T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1",
         T3CODE_CLI_PATH: Option.getOrUndefined(input.cliPath),
+        // Fihriya sends no usage data, and it brings the programs it runs.
+        T3CODE_TELEMETRY_ENABLED: "false",
+        ...(environment.isPackaged && environment.platform === "darwin"
+          ? {
+              FIHRIYA_PANDOC: environment.path.join(environment.resourcesPath, "pandoc/pandoc"),
+              FIHRIYA_PI: environment.path.join(environment.resourcesPath, "pi/pi"),
+              FIHRIYA_UV: environment.path.join(environment.resourcesPath, "uv/uv"),
+            }
+          : {}),
         [DESKTOP_HOST_SCOPE_ENV]: input.hostScope,
       },
       extendEnv: true,

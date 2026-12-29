@@ -274,6 +274,11 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --animate-step-in: step-in 180ms ease-out;
   --animate-step-ping: step-ping 520ms ease-out;
   --animate-check-draw: check-draw 200ms ease-out;
+  /* The setup's opening and its steps: the mark draws itself, words greet, content arrives. */
+  --animate-mark-draw: mark-draw 1200ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  --animate-greet: greet 1500ms 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-rise: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-rise-next: rise 420ms 80ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   /* The voice level's bars grow in once when its capsule appears. */
   --animate-voice-level-in: voice-level-in 240ms ease-out;
   --color-warning-foreground: var(--warning-foreground);
@@ -409,6 +414,27 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   @keyframes check-draw {
     from {
       stroke-dashoffset: 12;
+    }
+  }
+  @keyframes mark-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes greet {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    40% {
+      opacity: 1;
+      translate: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 8px;
     }
   }
   @keyframes voice-level-in {
@@ -1333,7 +1359,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --card-foreground: var(--color-zinc-900);
   --popover: var(--color-white);
   --popover-foreground: var(--color-zinc-900);
-  --primary: oklch(0.488 0.217 264);
+  --primary: oklch(0.488 0.086 182);
   --primary-foreground: var(--color-white);
   --secondary: var(--color-zinc-50);
   --secondary-foreground: var(--color-zinc-800);
@@ -1345,9 +1371,10 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   /* One step past the accent, so a user turn stands off the near-white canvas. */
   --message-surface: color-mix(in srgb, var(--color-zinc-200) 55%, var(--color-zinc-100));
   --message-foreground: var(--foreground);
-  --message-action: var(--primary);
-  --message-action-foreground: var(--primary-foreground);
-  --message-action-hover: color-mix(in srgb, var(--primary) 90%, var(--background));
+  /* Buttons are white on dark and black on light; green stays for links, focus and status. */
+  --message-action: var(--foreground);
+  --message-action-foreground: var(--background);
+  --message-action-hover: color-mix(in srgb, var(--foreground) 88%, var(--background));
   --accent: var(--color-zinc-100);
   --accent-foreground: var(--color-zinc-900);
   --error: var(--color-red-500);
@@ -1359,8 +1386,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --input: var(--color-zinc-300);
   --ring: var(--primary);
   --destructive-foreground: var(--error-foreground);
-  --info: var(--color-blue-500);
-  --info-foreground: var(--color-blue-700);
+  --info: var(--color-teal-500);
+  --info-foreground: var(--color-teal-700);
   /* Read aloud: a soft wash on the block being read and a strong one on the spoken word. */
   --read-aloud-block: color-mix(in srgb, var(--info) 9%, transparent);
   --read-aloud-word: color-mix(in srgb, var(--info) 32%, transparent);
@@ -1407,7 +1434,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --card-foreground: var(--color-neutral-100);
     --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
     --popover-foreground: var(--color-neutral-100);
-    --primary: oklch(0.571 0.21 264);
+    --primary: oklch(0.54 0.095 180);
     --secondary: --alpha(var(--color-white) / 3%);
     --secondary-foreground: var(--color-neutral-100);
     --muted: --alpha(var(--color-white) / 3%);
@@ -1422,7 +1449,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --error-surface: color-mix(in srgb, var(--error) 16%, transparent);
     --border: --alpha(var(--color-white) / 8%);
     --input: --alpha(var(--color-white) / 11%);
-    --info-foreground: var(--color-blue-400);
+    --info-foreground: var(--color-teal-400);
     --read-aloud-block: color-mix(in srgb, var(--info) 22%, transparent);
     --read-aloud-word: color-mix(in srgb, var(--info) 55%, transparent);
     @supports (color: oklch(from white min(l, 0.62) c h)) {
@@ -1433,7 +1460,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --success-foreground: var(--color-emerald-400);
     --warning-foreground: var(--color-amber-400);
     --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
-    --update-foreground: var(--color-blue-400);
+    --update-foreground: var(--color-teal-400);
     --sidebar: var(--card);
     --sidebar-control-surface: var(--muted);
     --sidebar-row-hover: var(--accent);
@@ -2740,7 +2767,7 @@ code {
     #f59e0b 18%,
     #22c55e 36%,
     #14b8a6 54%,
-    #3b82f6 72%,
+    var(--primary) 72%,
     #ec4899 90%,
     #ff6b6b 100%
   );
@@ -2986,9 +3013,9 @@ code {
   @media (min-width: 640px) {
     .chat-composer-lane {
       padding-inline-start: calc(
-        env(safe-area-inset-left) + 3rem + var(--chat-lane-inset-start, 0px)
+        env(safe-area-inset-left) + 1rem + var(--chat-lane-inset-start, 0px)
       );
-      padding-inline-end: calc(env(safe-area-inset-right) + 3rem + var(--chat-lane-inset-end, 0px));
+      padding-inline-end: calc(env(safe-area-inset-right) + 1rem + var(--chat-lane-inset-end, 0px));
     }
     [data-chat-canvas] .messages-timeline-scroll {
       padding-inline-start: calc(
@@ -3017,4 +3044,285 @@ code {
 
 .messages-timeline-scroll:focus-visible {
   outline: none;
+}
+
+/* The page a paper is written and read on: white in every theme, in the look it is exported with.
+   Its values come from the paper's layout file, as in `exportLayout.ts` on the server. */
+.paper-desk {
+  --paper-desk: var(--muted);
+  --paper-behind: var(--background);
+  /* The gaps between the sheets reach past both edges. */
+  overflow-x: clip;
+  background: var(--paper-desk);
+}
+.paper-page {
+  --background: #fff;
+  --foreground: #000;
+  --card: #fff;
+  --card-foreground: #000;
+  --popover: #fff;
+  --popover-foreground: #000;
+  --muted: #f6f6f6;
+  --muted-foreground: #666;
+  --accent: #eee;
+  --accent-foreground: #000;
+  --border: #ccc;
+  --input: #bbb;
+  --contrast-foreground: #000;
+  --contrast-muted-foreground: #666;
+  --contrast-border: #bfbfbf;
+  --contrast-accent: #eee;
+  --code-background: #f6f6f6;
+  --code-foreground: #000;
+  color-scheme: light;
+  /* A real sheet, as large as the room allows: `tan(atan2())` turns two lengths into a number. */
+  zoom: clamp(0.3, tan(atan2(100cqi, 210mm)), 3);
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  margin-inline: auto;
+  padding: 25mm 25mm 24mm;
+  background: #fff;
+  color: #000;
+  /* A layer of its own, white where the browser has not painted yet: a long paper scrolls fast. */
+  will-change: transform;
+}
+.paper-page .chat-markdown {
+  font:
+    var(--paper-size) / var(--paper-line) var(--paper-font),
+    Carlito,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: #000;
+}
+.paper-page[data-justify] .chat-markdown {
+  text-align: justify;
+}
+.paper-page .chat-markdown table {
+  text-align: start;
+}
+.paper-page .chat-markdown :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--paper-headings);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: start;
+}
+.paper-page .chat-markdown h1 {
+  margin: 0 0 1em;
+  font-size: 1.73em;
+  text-align: center;
+  color: var(--paper-accent);
+}
+.paper-page .chat-markdown h2 {
+  margin: 1.4em 0 0.8em;
+  font-size: 1.55em;
+  color: var(--paper-accent);
+}
+.paper-page .chat-markdown h3 {
+  margin: 1.3em 0 0.6em;
+  font-size: 1.23em;
+}
+.paper-page .chat-markdown h4 {
+  margin: 1.1em 0 0.5em;
+  font-size: 1.05em;
+}
+/* The distances of the printed page. */
+.paper-page
+  .chat-markdown
+  :is(p, ul, ol, blockquote, pre, .chat-markdown-table-container):not(li *) {
+  margin: 0 0 0.75em;
+}
+.paper-page .chat-markdown li :is(p, ul, ol) {
+  margin: 0;
+}
+.paper-page .chat-markdown li {
+  margin: 0 0 0.3em;
+}
+/* Tables fit the page. Scrolling them with a faded edge made the whole paper slow to paint. */
+.paper-page
+  .chat-markdown-table-container
+  :is([role="presentation"], [data-slot="scroll-area-viewport"]) {
+  overflow: visible !important;
+  mask-image: none;
+}
+.paper-page .chat-markdown-table-container > :not([role="presentation"]) {
+  display: none;
+}
+.paper-page .chat-markdown blockquote {
+  border-inline-start: 2.5pt solid var(--paper-accent);
+  color: inherit;
+}
+.paper-page .chat-markdown table {
+  font-size: 0.86em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.paper-page .chat-markdown :is(th, td) {
+  border: 0.5pt solid #bfbfbf;
+  padding: 0.4em 0.5em;
+}
+.paper-page .chat-markdown th {
+  background: var(--paper-table-head);
+}
+.paper-page figure {
+  margin: 1em 0;
+}
+.paper-page figure img {
+  display: block;
+  max-width: 100%;
+  max-height: 220mm;
+  margin-inline: auto;
+}
+.paper-page figcaption {
+  margin-top: 0.4em;
+  text-align: center;
+  font:
+    italic 0.86em / 1.3 var(--paper-font),
+    Carlito,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: #555;
+}
+.paper-page[data-cover] .chat-markdown > h1:first-child + p {
+  text-align: center;
+  color: var(--paper-headings);
+}
+
+.paper-page .paper-cover {
+  text-align: center;
+  color: #757575;
+  font:
+    calc(var(--paper-size) * 1.1) / 1.7 var(--paper-font),
+    Carlito,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+.paper-page .paper-cover img {
+  max-width: 60mm;
+  max-height: 25mm;
+}
+.paper-page .paper-cover p {
+  margin: 32mm 0 6mm;
+}
+
+/* Between two sheets: the number under the text, the desk, and the line over the next text. */
+.paper-break {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+  user-select: none;
+  pointer-events: none;
+}
+div.paper-break {
+  display: block;
+}
+.paper-page[data-measuring] .paper-break {
+  display: none;
+}
+.paper-page .paper-break + *,
+.paper-page .paper-break + * > :first-child {
+  margin-top: 0 !important;
+}
+.paper-break > span {
+  position: absolute;
+  inset-inline-start: var(--inset);
+  bottom: 0;
+  width: 210mm;
+  height: calc(49mm + 24px);
+}
+.paper-break b {
+  position: absolute;
+  inset-inline: -2rem;
+  bottom: 25mm;
+  height: 24px;
+  /* The desk may be see-through, and here it covers the white page. */
+  background: linear-gradient(var(--paper-desk), var(--paper-desk)) var(--paper-behind);
+}
+.paper-break i,
+.paper-page::before,
+.paper-page::after {
+  position: absolute;
+  font:
+    8pt var(--paper-font),
+    Carlito,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  text-indent: 0;
+  color: #757575;
+}
+.paper-break .paper-number,
+.paper-page::after {
+  inset-inline: 0;
+  text-align: center;
+  font-size: 9pt;
+  color: #000;
+}
+.paper-break .paper-number {
+  bottom: calc(25mm + 24px + 10mm);
+}
+.paper-page:not([data-numbered]) .paper-number {
+  display: none;
+}
+.paper-page[data-numbered]::after {
+  content: attr(data-last-page);
+  bottom: 10mm;
+}
+.paper-break .paper-header {
+  inset-inline-end: 25mm;
+  bottom: 14mm;
+}
+.paper-break .paper-header::before,
+.paper-page:not([data-cover])::before {
+  content: var(--paper-header);
+}
+.paper-page:not([data-cover])::before {
+  inset-inline-end: 25mm;
+  top: 10mm;
+}
+/* Tracked changes: the words in the text, and a tint behind a passage that is new or gone. */
+.paper-page ins {
+  border-radius: 2px;
+  background: #d7f1ea;
+  color: #005c55;
+  text-decoration: none;
+}
+.paper-page del {
+  border-radius: 2px;
+  background: #fae3dd;
+  color: #9b3a28;
+}
+.paper-page [data-change] {
+  position: relative;
+}
+.paper-page [data-change]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -0.9rem;
+  width: 2px;
+  background: #8aa39f;
+}
+.paper-page :is([data-change="added"], [data-change="removed"]) {
+  margin-inline: -0.4rem;
+  padding-inline: 0.4rem;
+  border-radius: 3px;
+}
+.paper-page [data-change="added"] {
+  background: #eaf7f3;
+}
+.paper-page [data-change="removed"] {
+  background: #fdf0ec;
+}
+.paper-page [data-change="removed"] :is(p, li, h1, h2, h3, h4, h5, h6, td, th) {
+  color: #9b3a28;
+  text-decoration: line-through;
+}
+.paper-page [data-change="removed"] img {
+  opacity: 0.4;
 }

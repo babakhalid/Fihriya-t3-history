@@ -1,8 +1,8 @@
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { T, useGT } from "gt-react";
+import { useNavigate } from "@tanstack/react-router";
 import { MessageSquareDashedIcon, PlusIcon } from "lucide-react";
 
-import { openCommandPalette } from "../commandPaletteBus";
 import { isElectron } from "../env";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { usePrimaryEnvironmentId } from "../state/environments";
@@ -13,6 +13,7 @@ import { WorkspacePageHeader } from "./WorkspacePageHeader";
 
 export function NoProjectsHero() {
   const gt = useGT();
+  const navigate = useNavigate();
   const contentArea = workspaceAreaProps("home", 1, gt`Home`);
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const { scratchEnvironmentId, startScratchThread } = useScratchProject();
@@ -31,17 +32,17 @@ export function NoProjectsHero() {
           <div className="w-full max-w-lg px-8 py-12">
             <EmptyHeader className="max-w-none">
               <EmptyTitle>
-                <T>What should we work on?</T>
+                <T>What do you want to find out?</T>
               </EmptyTitle>
               <EmptyDescription>
                 {scratchTargetEnvironmentId === null
-                  ? gt`Add a project to start your first thread.`
-                  : gt`Add a project, or start without one.`}
+                  ? gt`Start a paper. It gets its own team, folder and history.`
+                  : gt`Start a paper, or just chat.`}
               </EmptyDescription>
               <div className="mt-6 flex justify-center gap-2">
-                <Button size="sm" onClick={() => openCommandPalette({ open: "add-project" })}>
+                <Button size="sm" onClick={() => void navigate({ to: "/papers/new" })}>
                   <PlusIcon className="size-4" />
-                  <T>Add project</T>
+                  <T>New paper</T>
                 </Button>
                 {scratchTargetEnvironmentId === null ? null : (
                   <Button
@@ -50,7 +51,7 @@ export function NoProjectsHero() {
                     onClick={() => void startScratchThread(scratchTargetEnvironmentId)}
                   >
                     <MessageSquareDashedIcon className="size-4" />
-                    <T>Start without a project</T>
+                    <T>Just chat</T>
                   </Button>
                 )}
               </div>

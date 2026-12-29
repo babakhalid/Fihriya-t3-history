@@ -30,6 +30,9 @@ const RIGHT_PANEL_KINDS = [
   "pull-request",
   "pull-requests",
   "subagents",
+  "paper",
+  "team",
+  "experiments",
   "issue",
   "thread",
   "linked-thread",
@@ -94,6 +97,10 @@ export type RightPanelSurface =
     }
   | { id: "pull-requests"; kind: "pull-requests" }
   | { id: "subagents"; kind: "subagents" }
+  /** A paper's documents, and the agents that work on it. */
+  | { id: "paper"; kind: "paper" }
+  | { id: "team"; kind: "team" }
+  | { id: "experiments"; kind: "experiments" }
   /**
    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
    * the reference lives in the id so several issues can stay open as peer tabs.
@@ -127,7 +134,7 @@ export type RightPanelSurface =
 
 export type ThreadSurface = { id: `thread:${string}`; kind: "thread"; threadId: ThreadId };
 
-const threadSurface = (threadId: ThreadId): ThreadSurface => ({
+export const threadSurface = (threadId: ThreadId): ThreadSurface => ({
   id: `thread:${threadId}`,
   kind: "thread",
   threadId,
@@ -144,7 +151,9 @@ export function decodeThreadSurface(surface: object): ThreadSurface | null {
 }
 
 const RIGHT_PANEL_STORAGE_KEY = "t3code:right-panel-state:v2";
-const RIGHT_PANEL_STORAGE_VERSION = 17;
+const RIGHT_PANEL_STORAGE_VERSION = 18;
+/** From this version on, a chat with the Team tab got the Experiments tab beside it. */
+const EXPERIMENTS_TAB_VERSION = 18;
 
 export const PULL_REQUESTS_PANEL_REF = scopeThreadRef(
   EnvironmentId.make("pull-requests-panel"),
@@ -362,6 +371,12 @@ const singletonSurface = (
       return { id: "pull-requests", kind };
     case "subagents":
       return { id: "subagents", kind };
+    case "paper":
+      return { id: "paper", kind };
+    case "team":
+      return { id: "team", kind };
+    case "experiments":
+      return { id: "experiments", kind };
     case "device":
       return { id: "device", kind };
   }
@@ -818,6 +833,21 @@ const closeAction = (
 function normalizeRevealLine(line: number | undefined): number | null {
   if (line === undefined || !Number.isFinite(line)) return null;
   return Math.max(1, Math.trunc(line));
+}
+
+/** Papers from before experiments existed show the tab once. Closing it is remembered as usual. */
+export function withExperimentsTab<
+  State extends { readonly byThreadKey: Record<string, ThreadRightPanelState> },
+>(state: State): State {
+  const byThreadKey = Object.fromEntries(
+    Object.entries(state.byThreadKey).map(([key, thread]) => {
+      const kinds = thread.surfaces.map(({ kind }) => kind);
+      if (!kinds.includes("team") || kinds.includes("experiments")) return [key, thread];
+      const experiments: RightPanelSurface = { id: "experiments", kind: "experiments" };
+      return [key, { ...thread, surfaces: [...thread.surfaces, experiments] }];
+    }),
+  );
+  return { ...state, byThreadKey };
 }
 
 export function migratePersistedRightPanelState(persistedState: unknown): {
@@ -1854,7 +1884,10 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
           ),
         ),
       }),
-      migrate: migratePersistedRightPanelState,
+      migrate: (persisted, version) => {
+        const state = migratePersistedRightPanelState(persisted);
+        return version < EXPERIMENTS_TAB_VERSION ? withExperimentsTab(state) : state;
+      },
       onRehydrateStorage: () => (state) => {
         for (const thread of Object.values(state?.byThreadKey ?? {})) {
           for (const surface of thread.surfaces) {

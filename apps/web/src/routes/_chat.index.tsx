@@ -3,11 +3,14 @@ import { readNewThreadProjectRef } from "../lib/newThreadProject";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { deadlineAfter } from "@t3tools/client-runtime/clock";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { createFileRoute, Navigate, useRouter } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { isElectron } from "../env";
+import { usePapers } from "../components/research/usePaper";
+import { LoadingScreen } from "../components/LoadingMark";
 import { NoProjectsHero } from "../components/NoProjectsHero";
 import { Button } from "../components/ui/button";
 import { HostedEmptyState } from "../components/HostedEmptyState";
@@ -27,6 +30,7 @@ import {
   useConnectedEnvironmentIds,
   useEnvironments,
   usePrimaryEnvironment,
+  usePrimaryEnvironmentId,
 } from "../state/environments";
 import { expectsPrimaryEnvironment, useEnvironmentShellHasSnapshot } from "../state/shell";
 
@@ -41,7 +45,33 @@ function ChatIndexRouteView() {
     if (environments.length === 0) return <HostedEmptyState />;
   }
 
-  return <IndexDraftLanding />;
+  return <ResearchLanding />;
+}
+
+/** Home is the first paper; without one it stays T3's own landing. */
+function ResearchLanding() {
+  const environmentId = usePrimaryEnvironmentId();
+  return environmentId === null ? (
+    <IndexDraftLanding />
+  ) : (
+    <PaperLanding environmentId={environmentId} />
+  );
+}
+
+function PaperLanding({ environmentId }: { readonly environmentId: EnvironmentId }) {
+  const papers = usePapers(environmentId);
+  const newest = papers.data?.papers.at(-1);
+  if (newest !== undefined) {
+    return (
+      <Navigate
+        to="/papers/$environmentId/$projectId"
+        params={{ environmentId, projectId: newest.projectId }}
+        replace
+      />
+    );
+  }
+  if (!papers.isSuccess && papers.error === null) return <LoadingScreen />;
+  return <NoProjectsHero />;
 }
 
 function IndexDraftLanding() {

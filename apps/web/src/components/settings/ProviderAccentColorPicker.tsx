@@ -10,7 +10,7 @@ import { Popover, PopoverClose, PopoverPopup, PopoverTrigger } from "../ui/popov
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { normalizeProviderAccentColor } from "../../providerInstances";
 
-const FALLBACK_ACCENT_COLOR = "#2563eb";
+const FALLBACK_ACCENT_COLOR = "#006e67";
 
 function ProviderCustomColorPanel(props: {
   readonly value: string;

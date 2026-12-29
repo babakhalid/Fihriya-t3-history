@@ -42,6 +42,8 @@ import {
 } from "./chat/optimisticUserMessages";
 import { useTimelineRewind } from "./chat/useTimelineRewind";
 import { useThreadLifecycle } from "./chat/useThreadLifecycle";
+import { TeamAgentBar } from "./research/TeamAgentBar";
+import { useIsPaper } from "./research/usePaper";
 import { useRightPanelActions } from "./chat/useRightPanelActions";
 import { type TerminalLaunchContext, useChatTerminalActions } from "./chat/useChatTerminalActions";
 import { useComposerSend } from "./chat/useComposerSend";
@@ -1384,6 +1386,7 @@ export default function ChatView(props: ChatViewProps) {
       ? scopeProjectRef(activeThreadEnvironmentId, activeThreadProjectId)
       : null;
   const activeProject = useProject(activeProjectRef);
+  const isPaper = useIsPaper(environmentId, activeProject?.id);
   const canMoveWorkspace = useAtomValue(canMoveThreadWorkspaceAtom(environmentId));
   const workspacePath = activeThread?.worktreePath ?? activeProject?.workspaceRoot;
   const missingPath = missingWorkspacePath(serverRuntime?.lastError);
@@ -2158,7 +2161,13 @@ export default function ChatView(props: ChatViewProps) {
     turnDiffSummaries.some((summary) => summary.repositories !== undefined);
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
-  const composerMounted = !showProviderSubagentBar;
+  // The researcher leads a paper's team through its chat. An agent's own question is still answered here.
+  const showTeamAgentBar =
+    isPaper &&
+    activeThread?.workflowRun != null &&
+    pendingApprovals.length === 0 &&
+    pendingUserInputs.length === 0;
+  const composerMounted = !showProviderSubagentBar && !showTeamAgentBar;
   const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
   const providerSubagentModelSlug = selectedProviderEntry
@@ -4535,6 +4544,9 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                               />
                             ) : null}
+                            {showTeamAgentBar ? (
+                              <TeamAgentBar modelLabel={providerSubagentModelLabel} />
+                            ) : null}
                             {!composerMounted ? null : (
                               <ChatComposer
                                 onPromptEdit={prepareWorktreeOnEdit}
@@ -4992,6 +5004,14 @@ export default function ChatView(props: ChatViewProps) {
           onDuplicateBrowser={duplicateBrowserSurfaceStable}
           onAddTerminal={addTerminalSurfaceStable}
           onAddDiff={addDiffSurfaceStable}
+          paper={
+            isPaper && activeProject
+              ? {
+                  projectId: activeProject.id,
+                  onAdd: (kind) => useRightPanelStore.getState().open(activeThreadRef, kind),
+                }
+              : null
+          }
           onAddFiles={addFilesSurfaceStable}
           onAddPullRequest={addPullRequestSurfaceStable}
           onAddPullRequests={addPullRequestsSurfaceStable}

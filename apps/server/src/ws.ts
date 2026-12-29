@@ -194,6 +194,12 @@ import * as ThreadLaunchService from "./orchestration-v2/ThreadLaunchService.ts"
 import * as ThreadMessageIntake from "./orchestration-v2/ThreadMessageIntake.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
+import * as PaperRepository from "./research/PaperRepository.ts";
+import { githubSignIn } from "./research/githubSignIn.ts";
+import * as Compute from "./experiments/Compute.ts";
+import * as Experiments from "./experiments/Experiments.ts";
+import * as ModelConnections from "./experiments/ModelConnections.ts";
+import * as ResearchPapers from "./research/ResearchPapers.ts";
 import * as Workflows from "./workflows/Workflows.ts";
 import * as WorkflowRuntime from "./workflows/WorkflowRuntime.ts";
 import * as SecretRequests from "./secrets/SecretRequests.ts";
@@ -285,6 +291,7 @@ import * as TerminalManager from "./terminal/Manager.ts";
 import { makePrepareTerminalLaunch } from "./workspace/restoreMissingWorktree.ts";
 import { terminalOutputStream, withOutputWindow } from "./terminal/OutputProtocol.ts";
 import { withSocketHeartbeat } from "./socketHeartbeat.ts";
+import * as PreviewBrowser from "./preview/PreviewBrowser.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
 import * as DeviceService from "./device/DeviceService.ts";
 import { remoteSshDeviceHosts } from "./device/localSshDeviceHost.ts";
@@ -3492,6 +3499,10 @@ const layerWsRpc = (
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
+        const experiments = yield* Experiments.Experiments;
+        const compute = yield* Compute.Compute;
+        const connectedModels = yield* ModelConnections.ModelConnections;
+        const research = yield* ResearchPapers.make.pipe(Effect.provide(PaperRepository.layer));
         // The service's messages are built from its own attributes, so they are safe to send.
         const toWorkflowRequestError = (error: Workflows.WorkflowError) =>
           new WorkflowRequestError({ message: error.message });
@@ -4073,6 +4084,43 @@ const layerWsRpc = (
             workflows
               .cancel(input.runId, input.reason)
               .pipe(Effect.mapError(toWorkflowRequestError)),
+          [WS_METHODS.researchExperiments]: (input) =>
+            experiments.list(input.projectId).pipe(Effect.map((found) => ({ experiments: found }))),
+          [WS_METHODS.researchExperimentLog]: (input) =>
+            experiments.log(input).pipe(Effect.map((log) => ({ log }))),
+          [WS_METHODS.researchApproveExperiment]: (input) => experiments.approve(input),
+          [WS_METHODS.researchDeclineExperiment]: (input) => experiments.decline(input),
+          [WS_METHODS.researchRunExperiment]: (input) =>
+            experiments.run({ ...input, note: "Started by the researcher" }).pipe(Effect.asVoid),
+          [WS_METHODS.researchStopExperiment]: (input) => experiments.stop(input),
+          [WS_METHODS.researchCompute]: () =>
+            compute.list.pipe(Effect.map((targets) => ({ targets }))),
+          [WS_METHODS.researchConnectCompute]: (input) => compute.connect(input),
+          [WS_METHODS.researchDisconnectCompute]: (input) => compute.disconnect(input.id),
+          [WS_METHODS.researchModels]: () =>
+            connectedModels.list.pipe(Effect.map((connections) => ({ connections }))),
+          [WS_METHODS.researchFindModels]: (input) =>
+            connectedModels.find(input).pipe(Effect.map((models) => ({ models }))),
+          [WS_METHODS.researchConnectModels]: (input) => connectedModels.connect(input),
+          [WS_METHODS.researchDisconnectModels]: (input) => connectedModels.disconnect(input.id),
+          [WS_METHODS.researchList]: () => research.list.pipe(Effect.map((papers) => ({ papers }))),
+          [WS_METHODS.researchCreate]: (input) => research.create(input),
+          [WS_METHODS.researchSetTeam]: (input) => research.setTeam(input),
+          [WS_METHODS.researchVersion]: (input) =>
+            research.version(input).pipe(Effect.map((contents) => ({ contents }))),
+          [WS_METHODS.researchHistory]: (input) =>
+            research.history(input.projectId).pipe(Effect.map((versions) => ({ versions }))),
+          [WS_METHODS.researchSaveEdits]: (input) => research.saveEdits(input),
+          [WS_METHODS.researchExport]: (input) =>
+            research.export(input).pipe(Effect.map((data) => ({ data }))),
+          [WS_METHODS.researchRemarks]: (input) =>
+            research.remarks(input.projectId).pipe(Effect.map((remarks) => ({ remarks }))),
+          [WS_METHODS.researchPutRemark]: (input) => research.putRemark(input),
+          [WS_METHODS.researchDeleteRemark]: (input) => research.deleteRemark(input),
+          [WS_METHODS.researchRepository]: (input) => research.repository(input.projectId),
+          [WS_METHODS.researchPublish]: (input) => research.publish(input.projectId),
+          [WS_METHODS.researchSetVisibility]: (input) => research.setVisibility(input),
+          [WS_METHODS.researchGitHubSignIn]: () => githubSignIn(config.cwd),
           [WS_METHODS.workflowsGetDefinition]: (_input) => workflowDefinitions.read,
           [WS_METHODS.workflowsSaveDefinition]: (input) =>
             workflowDefinitions.save(input.name, input.source),
@@ -5316,6 +5364,7 @@ export const makeWsRoute = <E, R>(
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
     const serverBrowser = yield* ServerBrowser.ServerBrowser;
+    const previewBrowser = yield* PreviewBrowser.PreviewBrowser;
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const refusedUpdates = yield* ServerSelfUpdate.RefusedUpdates;
     const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
@@ -5360,6 +5409,8 @@ export const layer = Layer.unwrap(
                 ),
               ),
               Layer.provide(Layer.succeed(NpmRelease.NpmRelease, npmRelease)),
+              // Prints a paper's PDF; one install serves every connection.
+              Layer.provide(Layer.succeed(PreviewBrowser.PreviewBrowser, previewBrowser)),
               Layer.provide(Layer.succeed(ServerSelfUpdate.ServerSelfUpdate, serverSelfUpdate)),
               Layer.provide(Layer.succeed(ServerSelfUpdate.RefusedUpdates, refusedUpdates)),
               // Share server-lifetime PR caches so WS mutations invalidate every client's HTTP diffs.

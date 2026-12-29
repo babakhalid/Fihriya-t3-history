@@ -48,10 +48,13 @@ import {
   ChevronRight,
   FileDiff,
   Files,
+  FileTextIcon,
   Globe2,
   MessagesSquare,
   Plus,
   TerminalSquare,
+  UsersIcon,
+  FlaskConicalIcon,
   Volume2Icon,
   VolumeOffIcon,
   WorkflowIcon,
@@ -74,6 +77,8 @@ import {
 import { isElectron } from "~/env";
 import type { DesktopPreviewOverlay } from "~/previewStateStore";
 import { linkedThreadTitle } from "~/linkedThreadSurface";
+import { TeamTabIcon } from "~/components/research/TeamTabIcon";
+import { ExperimentsTabIcon } from "~/components/research/ExperimentsTabIcon";
 import { isPreviewFileSurface, type RightPanelSurface } from "~/rightPanelStore";
 import { cn } from "~/lib/utils";
 import { issueStatePresentation } from "~/components/issue/issuePresentation";
@@ -133,6 +138,41 @@ export interface RightPanelTabsHandle {
   closeSelectedTabs: () => boolean;
 }
 
+interface PaperTabs {
+  readonly projectId: ProjectId;
+  readonly onAdd: (kind: "paper" | "team" | "experiments") => void;
+}
+
+const paperActions = (paper: PaperTabs | null | undefined) =>
+  paper
+    ? ([
+        {
+          label: msg("Paper"),
+          icon: FileTextIcon,
+          shortcut: "W",
+          available: true,
+          disabledReason: "",
+          onClick: () => paper.onAdd("paper"),
+        },
+        {
+          label: msg("Team"),
+          icon: UsersIcon,
+          shortcut: "R",
+          available: true,
+          disabledReason: "",
+          onClick: () => paper.onAdd("team"),
+        },
+        {
+          label: msg("Experiments"),
+          icon: FlaskConicalIcon,
+          shortcut: "X",
+          available: true,
+          disabledReason: "",
+          onClick: () => paper.onAdd("experiments"),
+        },
+      ] as const)
+    : [];
+
 export interface RightPanelTabsProps {
   ref?: Ref<RightPanelTabsHandle>;
   mode: PreviewPanelMode;
@@ -175,6 +215,8 @@ export interface RightPanelTabsProps {
   onAddBrowserInProfile: (profileId: string) => void;
   onAddTerminal: () => void;
   onAddDiff: () => void;
+  /** Set when the project is a paper, which has two tabs of its own. */
+  paper?: PaperTabs | null | undefined;
   onAddFiles: () => void;
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
@@ -370,6 +412,8 @@ function RightPanelEmptyState(props: {
   browserProfiles: ReadonlyArray<{ readonly id: string; readonly name: string }>;
   onAddTerminal: () => void;
   onAddDiff: () => void;
+  /** Set when the project is a paper, which has two tabs of its own. */
+  paper?: PaperTabs | null | undefined;
   onAddFiles: () => void;
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
@@ -394,6 +438,7 @@ function RightPanelEmptyState(props: {
   const [highlight, setHighlight] = useState(-1);
 
   const actions = [
+    ...paperActions(props.paper),
     {
       label: msg("Browser"),
       icon: Globe2,
@@ -680,6 +725,12 @@ function surfaceTitle(
       return resolve(msg("Linked items"));
     case "subagents":
       return resolve(msg("Subagents"));
+    case "paper":
+      return resolve(msg("Paper"));
+    case "team":
+      return resolve(msg("Team"));
+    case "experiments":
+      return resolve(msg("Experiments"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -745,8 +796,10 @@ function SurfaceIcon({
   environmentId,
   pullRequestStatusSeed,
   subagentsStatus,
+  paperProjectId,
 }: {
   surface: RightPanelSurface;
+  paperProjectId: ProjectId | null;
   previewUrl: string | null;
   previewCapturedUrl: string | null;
   theme: "light" | "dark";
@@ -797,6 +850,12 @@ function SurfaceIcon({
           ) : null}
         </>
       );
+    case "paper":
+      return <FileTextIcon className="size-3 shrink-0" />;
+    case "team":
+      return <TeamTabIcon environmentId={environmentId} projectId={paperProjectId} />;
+    case "experiments":
+      return <ExperimentsTabIcon environmentId={environmentId} projectId={paperProjectId} />;
     case "issue":
       return <IssueSurfaceIcon surface={surface} environmentId={environmentId} />;
     case "thread":
@@ -1074,6 +1133,7 @@ function RightPanelTab(
     environmentId: EnvironmentId | null;
     pullRequestStatusSeed: PullRequestTabStatusSeed | undefined;
     subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
+    paperProjectId: ProjectId | null;
     renaming: boolean;
     canRename: boolean;
     ownsDesktopTitleBar: boolean;
@@ -1143,6 +1203,7 @@ function RightPanelTab(
           environmentId={props.environmentId}
           pullRequestStatusSeed={props.pullRequestStatusSeed}
           subagentsStatus={props.subagentsStatus}
+          paperProjectId={props.paperProjectId}
         />
         {props.pending ? (
           <span
@@ -1368,6 +1429,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   };
 
   const addSurfaceActions = [
+    ...paperActions(props.paper),
     {
       label: msg("Browser"),
       icon: Globe2,
@@ -1815,6 +1877,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                       environmentId={props.environmentId}
                       pullRequestStatusSeed={props.pullRequestStatusSeeds?.[surface.id]}
                       subagentsStatus={props.subagentsStatus}
+                      paperProjectId={props.paper?.projectId ?? null}
                       renaming={renamingDevice === surface.id}
                       canRename={props.onRenameDevice !== undefined}
                       ownsDesktopTitleBar={ownsDesktopTitleBar}
@@ -1992,6 +2055,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             browserProfiles={browserProfiles}
             onAddTerminal={props.onAddTerminal}
             onAddDiff={props.onAddDiff}
+            paper={props.paper}
             onAddFiles={props.onAddFiles}
             onAddPullRequest={props.onAddPullRequest}
             onAddPullRequests={props.onAddPullRequests}

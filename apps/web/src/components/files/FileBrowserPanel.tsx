@@ -51,6 +51,7 @@ import {
 } from "./fileTreeExpansion";
 import { buildFileTreePathUpdates, shouldRebuildFileTree } from "./fileTreePathReconciliation";
 import { loadFileAncestors } from "./loadFileAncestors";
+import { usePaperSourceFiles } from "../research/usePaper";
 import { useDirectoryEntries } from "./useDirectoryEntries";
 import { useFileCopy } from "./useFileCopy";
 import { useFileDownload } from "./useFileDownload";
@@ -225,8 +226,14 @@ export default function FileBrowserPanel({
     undefined,
     messages,
   );
+  const paperSources = usePaperSourceFiles(environmentId, cwd, query.trim());
   const { entries, entryKinds, treePaths, directoryPaths, expandableDirectoryPaths } =
-    buildTreeEntries(directoryEntries, pathSearch.entries, pathSearch.isPending, query);
+    buildTreeEntries(
+      directoryEntries,
+      paperSources.length === 0 ? pathSearch.entries : [...pathSearch.entries, ...paperSources],
+      pathSearch.isPending,
+      query,
+    );
   const entryKindsRef = useRef(entryKinds);
   const previousTreePathsRef = useRef<readonly string[] | null>(null);
   const syncingSelectionRef = useRef(false);

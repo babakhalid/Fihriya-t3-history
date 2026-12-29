@@ -1,9 +1,4 @@
-import {
-  backgroundCompactionDescription,
-  managedCapabilityDenial,
-} from "@t3tools/client-runtime/contract-labels";
-import { useAuth } from "@clerk/react";
-import { Link } from "@tanstack/react-router";
+import { backgroundCompactionDescription } from "@t3tools/client-runtime/contract-labels";
 import { TriangleAlertIcon, XIcon } from "lucide-react";
 import {
   DEFAULT_WORKFLOW_SKIPPED_RUNS_KEPT,
@@ -11,7 +6,6 @@ import {
 } from "@t3tools/contracts/settings";
 import { T, useGT, useMessages } from "gt-react";
 
-import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { isElectron } from "~/env";
 import {
   updateClientSettings,
@@ -19,7 +13,6 @@ import {
   useClientSettingsHydrationStatus,
 } from "~/hooks/useSettings";
 import { isMacPlatform } from "~/lib/utils";
-import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
@@ -38,8 +31,7 @@ import {
   useScopedSettingsMixed,
   useUpdateScopedSettings,
 } from "./useScopedSettings";
-import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
-import { firstManagedDenial, usePrimaryManagedPolicy } from "~/state/managedPolicy";
+import { useSettingsScope } from "./SettingsScopeContext";
 import { hasDesktopNotifications, hasNotificationSound } from "~/threadNotifications";
 import { threadPopoutsSupported } from "~/threadPopoutStore";
 import { useNotificationMode } from "./useNotificationMode";
@@ -55,8 +47,6 @@ export function LabsSettingsPanel() {
         <BroadcastModeRow />
         {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
         <FoldBackgroundUpdatesRow />
-        {/* Clerk is only mounted when this build has T3 Connect. */}
-        {hasCloudPublicConfig() ? <GuestLinksRowWithSignIn /> : <GuestLinksRow />}
         <WorkflowsRow />
         <WorkflowSkippedRunsRow />
         <BackgroundCompactionRow />
@@ -105,7 +95,7 @@ function BoringSidebarRow() {
     <SettingsRow
       {...searchableSetting("boring-sidebar")}
       devicePreference
-      description={gt`Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.`}
+      description={gt`Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Done stay below the folders.`}
       control={
         <Switch
           checked={settings.boringSidebarEnabled}
@@ -301,71 +291,6 @@ function FoldBackgroundUpdatesRow() {
   );
 }
 
-/** Signed out of T3 Connect, the row offers to sign in instead of its switch. */
-function GuestLinksRowWithSignIn() {
-  const searchableSetting = useSearchableSetting();
-  const gt = useGT();
-  const { isSignedIn } = useAuth();
-  const { openAuthPrompt } = useT3ConnectAuthPrompt();
-  // `isSignedIn` is undefined until Clerk loads.
-  if (isSignedIn !== false) return <GuestLinksRow />;
-  return (
-    <SettingsRow
-      {...searchableSetting("guest-links")}
-      description={gt`Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to T3 Connect to use guest links.`}
-      control={
-        <Button size="sm" variant="outline" onClick={openAuthPrompt}>
-          <T>Sign in</T>
-        </Button>
-      }
-    />
-  );
-}
-
-function GuestLinksRow() {
-  const searchableSetting = useSearchableSetting();
-  const settings = useScopedSettings();
-  const updateSettings = useUpdateScopedSettings();
-  const gt = useGT();
-  const messages = useMessages();
-  const scope = useOptionalSettingsScope();
-  const primaryPolicy = usePrimaryManagedPolicy();
-  // Guests arrive through T3 Connect, so a policy that turns Connect off turns this off too.
-  const connectDenial = firstManagedDenial(
-    scope
-      ? scope.connectedEnvironments.map((environment) => environment.serverConfig?.managedPolicy)
-      : [primaryPolicy],
-    (policy) => managedCapabilityDenial(policy, "connect", messages),
-  );
-  return (
-    <SettingsRow
-      serverScoped
-      {...searchableSetting("guest-links")}
-      settingKeys={["guestSharingEnabled"]}
-      // Turning guest links off still works without T3 Connect.
-      managed={settings.guestSharingEnabled ? undefined : connectDenial}
-      description={
-        <T>
-          Share a thread with a guest who watches it live in a browser and sends messages you
-          approve. Needs T3 Connect: sign in and link this machine in{" "}
-          <Link to="/settings/access" className="underline underline-offset-2">
-            Sharing & access
-          </Link>
-          . Turning it off stops every guest link.
-        </T>
-      }
-      control={
-        <ScopedSwitch
-          settingKeys={["guestSharingEnabled"]}
-          checked={settings.guestSharingEnabled}
-          onCheckedChange={(checked) => updateSettings({ guestSharingEnabled: Boolean(checked) })}
-          aria-label={gt`Guest links`}
-        />
-      }
-    />
-  );
-}
-
 function WorkflowsRow() {
   const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
@@ -376,7 +301,7 @@ function WorkflowsRow() {
       serverScoped
       {...searchableSetting("workflows-beta")}
       settingKeys={["workflowsEnabled"]}
-      description={gt`Run multi-step workflows from files in the workflows folder of this server's T3 home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.`}
+      description={gt`Run multi-step workflows from files in the workflows folder of this server's Fihriya folder. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.`}
       control={
         <ScopedSwitch
           settingKeys={["workflowsEnabled"]}

@@ -1,7 +1,7 @@
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { useAtomValue } from "@effect/atom-react";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
@@ -25,6 +25,7 @@ import { environmentProjects } from "../../state/projects";
 import { primaryServerConfigAtom, primaryServerWelcomeAtom } from "../../state/server";
 import { allEnvironmentShellsBootstrappedAtom, environmentShell } from "../../state/shell";
 import { environmentThreadShells } from "../../state/threads";
+import { LoadingScreen } from "../LoadingMark";
 import { Button } from "../ui/button";
 
 /** Pending blocks all rendering, including EventRouter welcome navigation. */
@@ -116,6 +117,7 @@ export function FirstRunGate({
   readonly children: React.ReactNode;
 }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const hydrationStatus = useClientSettingsHydrationStatus();
   const hydrated = hydrationStatus === "ready";
   const onboardingCompletedAt = useClientSettings((settings) => settings.onboardingCompletedAt);
@@ -214,9 +216,11 @@ export function FirstRunGate({
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- navigates from the home route to /welcome when the gate decides on the wizard
   useEffect(() => {
     if (decision === "wizard" && wizardOwnsRoute) {
-      void navigate({ to: "/welcome", replace: true });
+      const open = () => navigate({ to: "/welcome", replace: true });
+      // Its code comes first, so the loading mark stays until the page is there.
+      void Promise.resolve(router.loadRouteChunk(router.routesById["/welcome"])).then(open, open);
     }
-  }, [decision, navigate, wizardOwnsRoute]);
+  }, [decision, navigate, router, wizardOwnsRoute]);
 
   if (settingsReadFailed) {
     return <FirstRunRecovery reason="settings" retrying={hydrationStatus === "retrying"} />;
@@ -225,7 +229,7 @@ export function FirstRunGate({
     return children;
   }
   if (decision !== "app") {
-    return stalled ? <FirstRunRecovery reason="connection" /> : null;
+    return stalled ? <FirstRunRecovery reason="connection" /> : <LoadingScreen />;
   }
   return children;
 }

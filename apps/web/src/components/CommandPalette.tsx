@@ -64,8 +64,6 @@ import {
   ArrowLeftIcon,
   BotIcon,
   BugIcon,
-  ChartNoAxesColumnIcon,
-  GiftIcon,
   CheckIcon,
   ChevronRightIcon,
   CornerLeftUpIcon,
@@ -2050,29 +2048,6 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
-
-  actionItems.push({
-    kind: "action",
-    value: "action:usage",
-    searchTerms: ["usage", "use", "tokens", "cost", "spend", "limits", "stats", "analytics"],
-    title: gt`Open usage`,
-    icon: <ChartNoAxesColumnIcon className={ITEM_ICON_CLASS} />,
-    shortcutCommand: "usage.open",
-    run: async () => {
-      await navigate({ to: "/usage" });
-    },
-  });
-
-  actionItems.push({
-    kind: "action",
-    value: "action:wrapped",
-    searchTerms: ["wrapped", "year", "recap", "review", "2026", "stats", "share"],
-    title: gt`Open Wrapped 2026`,
-    icon: <GiftIcon className={ITEM_ICON_CLASS} />,
-    run: async () => {
-      await navigate({ to: "/wrapped" });
-    },
-  });
 
   for (const direction of [1, -1] as const) {
     const title =

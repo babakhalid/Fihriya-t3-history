@@ -149,6 +149,11 @@ import * as PreviewBrowser from "./preview/PreviewBrowser.ts";
 import * as ProcessRunner from "./processRunner.ts";
 import * as GitManager from "./git/GitManager.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
+import * as Compute from "./experiments/Compute.ts";
+import * as Experiments from "./experiments/Experiments.ts";
+import * as ModelConnections from "./experiments/ModelConnections.ts";
+import * as PaperRepository from "./research/PaperRepository.ts";
+import * as ResearchPapers from "./research/ResearchPapers.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ServerRuntimeStartup from "./serverRuntimeStartup.ts";
@@ -335,7 +340,7 @@ const layerServerSettings = ServerSettings.layer.pipe(
 );
 
 const layerNativeTelemetry = NativeTelemetryClient.layer.pipe(
-  Layer.provide(ResourceMonitorBinary.layer),
+  Layer.provide(ResourceMonitorBinary.layerOff),
 );
 const layerDesktopTelemetryReceiver = DesktopTelemetryReceiver.layer.pipe(
   Layer.provideMerge(layerServerSettings),
@@ -939,7 +944,18 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   ),
 );
 
-const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
+/** One instance for the app and the agents, since it holds the runs that are at work. */
+const layerExperiments = Experiments.layer.pipe(
+  Layer.provideMerge(
+    Layer.mergeAll(Compute.layer, ModelConnections.layer).pipe(
+      Layer.provide(ServerSecretStore.layer),
+    ),
+  ),
+  Layer.provide(PaperRepository.layer),
+);
+
+const layerRuntimeCoreDependencies = layerExperiments.pipe(
+  Layer.provideMerge(layerRuntimeCoreDependenciesBase),
   Layer.provideMerge(layerPtyAdapter),
   Layer.provideMerge(AcpRegistrySupport.layerFromHost.pipe(Layer.provide(ProviderHostLive.layer))),
   Layer.provideMerge(
@@ -1000,16 +1016,7 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
       EventLoopMonitor.layer,
       // The receiver is the one the other layers share: a layer is built once per reference.
       HealthTelemetry.layer.pipe(Layer.provide(layerDesktopTelemetryReceiver)),
-    ).pipe(
-      Layer.provideMerge(
-        // The secret store lets analytics read the linked account again after an opt-in.
-        AnalyticsService.layer.pipe(
-          Layer.provide(ManagedPolicy.layer),
-          Layer.provide(layerServerSettings),
-          Layer.provide(ServerSecretStore.layer),
-        ),
-      ),
-    ),
+    ).pipe(Layer.provideMerge(AnalyticsService.layer)),
   ),
   Layer.provideMerge(layerExternalLauncher),
   Layer.provideMerge(RemoteOpenTargets.layer.pipe(Layer.provide(ProcessRunner.layer))),
@@ -1081,6 +1088,7 @@ const layerMakeRoutes = Layer.mergeAll(
     Layer.provide(ProviderAdapterRegistry.layerFromProviderInstanceRegistry),
     Layer.provide(McpOAuth.layerMcpClientAuthenticator),
     Layer.provide(ProjectionStoreV2.layer),
+    Layer.provide(ResearchPapers.layer),
   ),
   // Follows delegated tasks running in linked environments, including after a restart.
   Layer.effectDiscard(

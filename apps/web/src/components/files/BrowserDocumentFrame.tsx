@@ -47,6 +47,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  use,
 } from "react";
 import { isElectron } from "~/env";
 import { lazyPanel } from "~/lib/lazyPanel";
@@ -57,6 +58,7 @@ import type { PdfViewState } from "./PdfViewer";
 import { useOpenLink } from "~/browser/useOpenLink";
 import { ExpandedImageDialog } from "~/components/chat/ExpandedImageDialog";
 import type { ExpandedImagePreview } from "~/components/chat/ExpandedImagePreview";
+import { FileRemarksContext } from "~/components/research/remarks";
 import { useHtmlRenderReveal } from "~/hooks/useHtmlRenderReveal";
 import { useHtmlRenderTheme } from "~/hooks/useHtmlRenderTheme";
 import { resolveShortcutCommand, shortcutConflictKey } from "~/keybindings";
@@ -140,7 +142,10 @@ function PdfDocumentRevision(props: {
   const openLink = useOpenLink(props.threadRef);
   // The Electron shell does not enable PDF plugins. WebKit embeds on iOS
   // expose only the first page, even when pdfViewerEnabled reports support.
+  // Only our own viewer takes remarks.
+  const takesRemarks = use(FileRemarksContext) !== null;
   const native =
+    !takesRemarks &&
     props.isLocalFile &&
     !isElectron &&
     navigator.pdfViewerEnabled &&

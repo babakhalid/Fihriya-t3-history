@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import indexHtml from "../index.html?raw";
+import wordmarkSource from "./components/T3Wordmark.tsx?raw";
 import {
   CUSTOM_THEMES_STORAGE_KEY,
   getThemeColorsForMode,
@@ -221,5 +222,10 @@ describe("index.html boot script", () => {
         expect(boot.metaContent).toBe(colors!.chrome);
       }
     }
+  });
+
+  it("draws the same mark as the app, so the splash hands over without a jump", () => {
+    const [, path] = wordmarkSource.match(/\bd="([^"]+)"/)!;
+    expect(indexHtml).toContain(`d="${path}"`);
   });
 });

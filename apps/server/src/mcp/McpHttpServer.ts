@@ -99,6 +99,10 @@ import * as ProjectHandlers from "./toolkits/project/handlers.ts";
 import { AttachmentToolkit } from "./toolkits/attachment/tools.ts";
 import * as AttachmentHandlers from "./toolkits/attachment/handlers.ts";
 import { ThreadToolkit } from "./toolkits/thread/tools.ts";
+import { ResearchToolkit } from "./toolkits/research/tools.ts";
+import * as ExperimentsHandlers from "./toolkits/experiments/handlers.ts";
+import { ExperimentsToolkit } from "./toolkits/experiments/tools.ts";
+import * as ResearchHandlers from "./toolkits/research/handlers.ts";
 import { WorkflowToolkit } from "./toolkits/workflow/tools.ts";
 import * as WorkflowHandlers from "./toolkits/workflow/handlers.ts";
 import * as ThreadHandlers from "./toolkits/thread/handlers.ts";
@@ -1663,6 +1667,11 @@ export const layerOrchestratorToolkit = servedToolkitRegistration(
 
 export const layerThreadToolkit = servedToolkitRegistration(ThreadToolkit, ThreadHandlers.layer);
 const layerWorkflowToolkit = servedToolkitRegistration(WorkflowToolkit, WorkflowHandlers.layer);
+const layerExperimentsToolkit = servedToolkitRegistration(
+  ExperimentsToolkit,
+  ExperimentsHandlers.layer,
+);
+const layerResearchToolkit = servedToolkitRegistration(ResearchToolkit, ResearchHandlers.layer);
 
 export const layerMessageToolkit = servedToolkitRegistration(MessageToolkit, MessageHandlers.layer);
 
@@ -1775,6 +1784,8 @@ export const layerTools = Layer.mergeAll(
   layerOrchestratorToolkit,
   layerThreadToolkit,
   layerWorkflowToolkit,
+  layerResearchToolkit,
+  layerExperimentsToolkit,
   layerAttachmentToolkit,
   layerProjectRegistration,
   layerFeedbackToolkit,

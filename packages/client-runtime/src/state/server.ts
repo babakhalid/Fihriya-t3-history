@@ -638,7 +638,7 @@ export function serverUpdateFailureText(
 
 const MORE_INFO_TRAILER_RE = /\s+More info:\s+(https:\/\/\S+)\s*$/;
 const T3_DOCS_ORIGIN = "https://github.com";
-const T3_DOCS_PATH_PREFIX = "/pingdotgg/t3code/blob/main/docs/";
+const T3_DOCS_PATH_PREFIX = "/babakhalid/recursive_research/blob/fihriya-v3/docs/";
 
 export interface MoreInfoLinkParts {
   readonly text: string;
@@ -2237,6 +2237,122 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.scheduledTasksRotateWebhookToken,
       scheduler: configScheduler,
       concurrency: configConcurrency,
+    }),
+    researchPapers: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:papers",
+      tag: WS_METHODS.researchList,
+    }),
+    researchExperiments: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:experiments",
+      tag: WS_METHODS.researchExperiments,
+    }),
+    researchExperimentLog: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:experiment-log",
+      tag: WS_METHODS.researchExperimentLog,
+    }),
+    approveExperiment: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:approve-experiment",
+      tag: WS_METHODS.researchApproveExperiment,
+    }),
+    declineExperiment: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:decline-experiment",
+      tag: WS_METHODS.researchDeclineExperiment,
+    }),
+    runExperiment: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:run-experiment",
+      tag: WS_METHODS.researchRunExperiment,
+    }),
+    stopExperiment: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:stop-experiment",
+      tag: WS_METHODS.researchStopExperiment,
+    }),
+    researchCompute: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:compute",
+      tag: WS_METHODS.researchCompute,
+    }),
+    connectCompute: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:connect-compute",
+      tag: WS_METHODS.researchConnectCompute,
+    }),
+    disconnectCompute: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:disconnect-compute",
+      tag: WS_METHODS.researchDisconnectCompute,
+    }),
+    connectedModels: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:models",
+      tag: WS_METHODS.researchModels,
+    }),
+    findModels: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:find-models",
+      tag: WS_METHODS.researchFindModels,
+    }),
+    connectModels: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:connect-models",
+      tag: WS_METHODS.researchConnectModels,
+    }),
+    disconnectModels: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:disconnect-models",
+      tag: WS_METHODS.researchDisconnectModels,
+    }),
+    researchVersion: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:version",
+      tag: WS_METHODS.researchVersion,
+    }),
+    createResearchPaper: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:create",
+      tag: WS_METHODS.researchCreate,
+    }),
+    setResearchTeam: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:set-team",
+      tag: WS_METHODS.researchSetTeam,
+    }),
+    researchHistory: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:history",
+      tag: WS_METHODS.researchHistory,
+      // A round's commits come with a change of its run, so that is when to read the history again.
+      refreshTrigger: ({ environmentId }) => {
+        const snapshot = liveWorkflowSnapshot(environmentId);
+        return Atom.make((get) => snapshot(get)?.runs[0]?.updatedAt);
+      },
+    }),
+    researchRemarks: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:remarks",
+      tag: WS_METHODS.researchRemarks,
+    }),
+    saveResearchEdits: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:save-edits",
+      tag: WS_METHODS.researchSaveEdits,
+    }),
+    exportResearchPaper: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:export",
+      tag: WS_METHODS.researchExport,
+    }),
+    putResearchRemark: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:put-remark",
+      tag: WS_METHODS.researchPutRemark,
+    }),
+    deleteResearchRemark: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:delete-remark",
+      tag: WS_METHODS.researchDeleteRemark,
+    }),
+    researchRepository: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:research:repository",
+      tag: WS_METHODS.researchRepository,
+    }),
+    publishResearchPaper: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:publish",
+      tag: WS_METHODS.researchPublish,
+    }),
+    setResearchVisibility: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:research:set-visibility",
+      tag: WS_METHODS.researchSetVisibility,
+    }),
+    // Leaving the page ends the sign-in, so its code cannot be approved later by surprise.
+    researchGitHubSignIn: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:research:github-sign-in",
+      tag: WS_METHODS.researchGitHubSignIn,
+      idleTtlMs: 0,
+      completeWhen: (event) => event.status !== "code",
     }),
     answerWorkflowQuestion: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:workflows:answer",

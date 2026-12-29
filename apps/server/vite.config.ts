@@ -6,6 +6,7 @@ import * as NodePath from "node:path";
 import { defineConfig, mergeConfig } from "vite-plus";
 
 import baseConfig from "../../vite.config.ts";
+import { brandBundle } from "../../scripts/lib/brand.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version.ts";
 import rootPackageJson from "../../package.json" with { type: "json" };
@@ -23,7 +24,7 @@ export { shouldBundleCliDependency };
 
 const sourceDir = NodePath.join(import.meta.dirname, "src");
 const serverAssets = Object.fromEntries(
-  NodeFS.globSync("**/*.raw.{html,js,mjs,cjs}", { cwd: sourceDir })
+  NodeFS.globSync("**/*.raw.{html,js,mjs,cjs,py}", { cwd: sourceDir })
     .sort()
     .map((file) => [
       file.replaceAll("\\", "/"),
@@ -103,6 +104,7 @@ export default mergeConfig(
     },
     pack: {
       plugins: [
+        brandBundle,
         {
           // Every server module reads its version from this manifest import.
           name: "t3code:build-version",

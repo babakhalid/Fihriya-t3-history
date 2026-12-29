@@ -287,10 +287,12 @@ export function useThreadActionMenu(input: {
         }
         case "settle":
           if (settleAndAdvance(threadRef)) return;
-          await reportFailure(m(msg("Failed to settle thread")), () => settleThread(threadRef));
+          await reportFailure(m(msg("Failed to mark the thread as done")), () =>
+            settleThread(threadRef),
+          );
           return;
         case "unsettle":
-          await reportFailure(m(msg("Failed to un-settle thread")), () =>
+          await reportFailure(m(msg("Failed to reopen the thread")), () =>
             unsettleThread(threadRef),
           );
           return;
@@ -308,7 +310,7 @@ export function useThreadActionMenu(input: {
         }
         case "auto-settle:enabled":
         case "auto-settle:disabled":
-          await reportFailure(m(msg("Failed to update auto-settle")), () =>
+          await reportFailure(m(msg("Failed to update when threads are marked as done")), () =>
             setThreadAutoSettle(threadRef, action === "auto-settle:enabled"),
           );
           return;

@@ -67,7 +67,7 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 const LINUX_ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512] as const;
-const DESKTOP_APP_ID = "com.t3tools.t3code";
+const DESKTOP_APP_ID = "com.fihriya.app";
 const APPLE_TEAM_ID_PATTERN = /^[A-Z0-9]{10}$/u;
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
@@ -1135,10 +1135,9 @@ export const DESKTOP_EXTRA_RESOURCES = [
     from: "apps/desktop/prod-resources/cursor-sdk",
     to: "node_modules/@cursor",
   },
-  {
-    from: "apps/desktop/prod-resources/resource-monitor",
-    to: "resource-monitor",
-  },
+] as const;
+const RESOURCE_MONITOR_EXTRA_RESOURCES = [
+  { from: "apps/desktop/prod-resources/resource-monitor", to: "resource-monitor" },
 ] as const;
 export const LINUX_CAPTURE_EXTRA_RESOURCES = [
   {
@@ -1164,6 +1163,11 @@ export const LINUX_REQUIRED_RESOURCE_EXECUTABLES = [
   "hyprland-capture/t3-hyprland-snap-shot",
   "browser-secret/t3-browser-secret",
 ] as const;
+/** Programs the app brings along, from `stageMacTools`. */
+const MAC_TOOL_EXTRA_RESOURCES = ["pandoc", "pi", "uv"].map((name) => ({
+  from: `apps/desktop/prod-resources/${name}`,
+  to: name,
+}));
 export const MAC_APPLE_SPEECH_EXTRA_RESOURCES = [
   { from: "apps/desktop/prod-resources/apple-speech", to: "apple-speech" },
 ] as const;
@@ -1420,11 +1424,7 @@ export function renderMacPasskeyEntitlements(
     <true/>`
     : "";
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-  <dict>
-    <key>com.apple.application-identifier</key>
+  return renderMacEntitlements(`    <key>com.apple.application-identifier</key>
     <string>${escapeXml(`${configuration.teamId}.${configuration.appId}`)}</string>
     <key>com.apple.developer.team-identifier</key>
     <string>${escapeXml(configuration.teamId)}</string>
@@ -1432,7 +1432,16 @@ export function renderMacPasskeyEntitlements(
     <array>
 ${associatedDomains}
     </array>${keychainAccessGroups}${browserPasskeys}
-    <key>com.apple.security.cs.allow-jit</key>
+`);
+}
+
+/** What the hardened runtime must allow, after what a provisioning profile adds. */
+function renderMacEntitlements(granted: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+${granted}    <key>com.apple.security.cs.allow-jit</key>
     <true/>
     <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
     <true/>
@@ -2640,6 +2649,108 @@ export const stageAppleSpeech = Effect.fn("stageAppleSpeech")(function* (input: 
   );
 });
 
+/**
+ * Programs the Mac app brings along, since few researchers have them: pandoc makes the Word and PDF
+ * files, Pi runs the connected models, and uv runs Python experiments. The digests are from the
+ * releases on GitHub.
+ */
+const MAC_TOOLS = [
+  {
+    name: "pandoc",
+    version: "3.15",
+    url: (version: string, arch: MacToolArch) =>
+      `https://github.com/jgm/pandoc/releases/download/${version}/pandoc-${version}-${arch === "x64" ? "x86_64" : "arm64"}-macOS.zip`,
+    sha256: {
+      arm64: "71b87dae3a842e217588afcc2a263562eed7e97c262b15793721d7a687f17903",
+      x64: "90e0c66d00fb4dd2333c11d26498f57093548a68e58a1d0f5ffe874dd8624ca8",
+    },
+    unpack: (archive: string, directory: string) =>
+      ChildProcess.make("unzip", ["-q", "-o", "-j", archive, "*/bin/pandoc", "-d", directory]),
+    license: (version: string) =>
+      `pandoc ${version}, copyright John MacFarlane, is free software under the GNU General Public License, version 2 or later. Fihriya runs it as a separate program, unchanged.\nSource: https://github.com/jgm/pandoc/tree/${version}\nLicense: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\n`,
+  },
+  {
+    name: "pi",
+    version: "1.12.0",
+    url: (version: string, arch: MacToolArch) =>
+      `https://github.com/earendil-works/pi/releases/download/v${version}/pi-darwin-${arch}.tar.gz`,
+    sha256: {
+      arm64: "fbf4a8baf545d3f020c75f69bc4a4222ccad5c30a526c17d54716d7c7069f208",
+      x64: "9f80ba641a765dbc97279397f41b635e0a2888094fca70031c132852756e6bcb",
+    },
+    unpack: (archive: string, directory: string) =>
+      ChildProcess.make("tar", [
+        "-xzf",
+        archive,
+        "-C",
+        directory,
+        "--strip-components=1",
+        "--exclude=pi/docs/images",
+        "--exclude=pi/examples",
+      ]),
+    license: (version: string) =>
+      `Pi ${version} is free software under the MIT License. Fihriya runs it as a separate program, unchanged.\nSource and license: https://github.com/earendil-works/pi/tree/v${version}\n`,
+  },
+  {
+    name: "uv",
+    version: "0.14.0",
+    url: (version: string, arch: MacToolArch) =>
+      `https://github.com/astral-sh/uv/releases/download/${version}/uv-${arch === "x64" ? "x86_64" : "aarch64"}-apple-darwin.tar.gz`,
+    sha256: {
+      arm64: "9f29a3f22aff771cb5695eb5e3f77e359177e6d09ea0278b0aa3928ec6b63fb1",
+      x64: "07fdb9ee2c47f75a690aa112499a47795d16f4d4c6003e1fb039d129a7f75f45",
+    },
+    unpack: (archive: string, directory: string) =>
+      ChildProcess.make("tar", ["-xzf", archive, "-C", directory, "--strip-components=1"]),
+    license: (version: string) =>
+      `uv ${version}, copyright Astral Software Inc., is free software under the MIT License or the Apache License 2.0. Fihriya runs it as a separate program, unchanged.\nSource and licenses: https://github.com/astral-sh/uv/tree/${version}\n`,
+  },
+] as const;
+type MacToolArch = "arm64" | "x64";
+
+const stageMacTools = Effect.fn("stageMacTools")(function* (input: {
+  readonly stageResourcesDir: string;
+  readonly platform: typeof BuildPlatform.Type;
+  readonly arch: typeof BuildArch.Type;
+  readonly verbose: boolean;
+}) {
+  if (input.platform !== "mac") return;
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  // shortcut: one chip per installer; a universal app needs both programs joined with `lipo`.
+  const arch = input.arch === "x64" ? "x64" : "arm64";
+  for (const tool of MAC_TOOLS) {
+    const directory = path.join(input.stageResourcesDir, tool.name);
+    const archive = path.join(input.stageResourcesDir, `${tool.name}.download`);
+    const sums = path.join(input.stageResourcesDir, `${tool.name}.sha256`);
+    yield* fs.makeDirectory(directory, { recursive: true });
+    yield* runCommand(
+      ChildProcess.make("curl", [
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--output",
+        archive,
+        tool.url(tool.version, arch),
+      ]),
+      { label: `download ${tool.name}`, verbose: input.verbose },
+    );
+    yield* fs.writeFileString(sums, `${tool.sha256[arch]}  ${archive}\n`);
+    yield* runCommand(ChildProcess.make("shasum", ["-a", "256", "--check", sums]), {
+      label: `check ${tool.name}`,
+      verbose: input.verbose,
+    });
+    yield* runCommand(tool.unpack(archive, directory), {
+      label: `unpack ${tool.name}`,
+      verbose: input.verbose,
+    });
+    yield* fs.remove(archive);
+    yield* fs.remove(sums);
+    yield* fs.writeFileString(path.join(directory, "LICENSE.txt"), tool.license(tool.version));
+  }
+});
+
 const generateMacIconSet = Effect.fn("build-desktop-artifact.generateMacIconSet")(function* (
   sourcePng: string,
   targetIcns: string,
@@ -2939,8 +3050,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? "T3 Code (Nightly)"
-    : (desktopPackageJson.productName ?? "T3 Code");
+    ? "Fihriya (Nightly)"
+    : (desktopPackageJson.productName ?? "Fihriya");
 }
 
 export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
@@ -2953,7 +3064,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   macPasskeySigning:
     | {
         readonly entitlementsPath: string;
-        readonly provisioningProfilePath: string;
+        readonly provisioningProfilePath: string | undefined;
       }
     | undefined,
   wslRuntimeBundled = false,
@@ -2964,7 +3075,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
-    artifactName: "T3-Code-${version}-${arch}.${ext}",
+    artifactName: "Fihriya-${version}-${arch}.${ext}",
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
     // binary as Node, and that mode still accepts inspector flags.
@@ -2998,9 +3109,12 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         }),
     extraResources: [
       ...DESKTOP_EXTRA_RESOURCES,
+      // Fihriya never starts the monitor; only the Linux and Windows payload checks still expect it.
+      ...(platform === "mac" ? [] : RESOURCE_MONITOR_EXTRA_RESOURCES),
       ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
       ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
+      ...(platform === "mac" ? MAC_TOOL_EXTRA_RESOURCES : []),
       ...(platform === "win" ? WINDOWS_SERVER_EXTRA_RESOURCES : []),
       ...(platform === "win" && wslRuntimeBundled ? WSL_RUNTIME_EXTRA_RESOURCES : []),
     ],
@@ -3034,50 +3148,32 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
         NSLocalNetworkUsageDescription:
-          "T3 Code connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
+          "Fihriya connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
         NSCalendarsUsageDescription:
-          "Commands you run in T3 Code may need access to your calendars.",
+          "Commands you run in Fihriya may need access to your calendars.",
         NSCalendarsFullAccessUsageDescription:
-          "Commands you run in T3 Code may need to read and write your calendar events.",
+          "Commands you run in Fihriya may need to read and write your calendar events.",
         NSCalendarsWriteOnlyAccessUsageDescription:
-          "Commands you run in T3 Code may need to add events to your calendars.",
+          "Commands you run in Fihriya may need to add events to your calendars.",
         NSScreenCaptureUsageDescription:
-          "T3 Code captures the active window when you use the window capture shortcut.",
+          "Fihriya captures the active window when you use the window capture shortcut.",
         NSCameraUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents use the camera.",
+          "Fihriya lets commands run by terminals and coding agents use the camera.",
         NSMicrophoneUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents use the microphone.",
+          "Fihriya lets commands run by terminals and coding agents use the microphone.",
         NSAppleEventsUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents control other apps.",
+          "Fihriya lets commands run by terminals and coding agents control other apps.",
         NSSpeechRecognitionUsageDescription:
-          "T3 Code transcribes your dictation on this Mac when you choose Apple Speech.",
-        // macOS lists an app under Default web browser only when it opens web
-        // pages as documents as well as http and https links (see protocols).
-        CFBundleDocumentTypes: [
-          {
-            CFBundleTypeName: "Web page",
-            CFBundleTypeRole: "Viewer",
-            LSHandlerRank: "Alternate",
-            LSItemContentTypes: ["public.html", "public.xhtml"],
-          },
-        ],
+          "Fihriya transcribes your dictation on this Mac when you choose Apple Speech.",
       },
-      protocols: [
-        {
-          name: "T3 Code",
-          schemes: ["t3code", "t3code-dev"],
-        },
-        {
-          name: "Web site URL",
-          schemes: ["http", "https"],
-          role: "Viewer",
-        },
-      ],
+      protocols: [{ name: "Fihriya", schemes: ["fihriya"] }],
       ...(signed ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") } : {}),
       ...(macPasskeySigning
         ? {
             entitlements: macPasskeySigning.entitlementsPath,
-            provisioningProfile: macPasskeySigning.provisioningProfilePath,
+            ...(macPasskeySigning.provisioningProfilePath === undefined
+              ? {}
+              : { provisioningProfile: macPasskeySigning.provisioningProfilePath }),
           }
         : {}),
     };
@@ -3117,7 +3213,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       maintainer: "T3 Tools <hello@t3.codes>",
       protocols: [
         {
-          name: "T3 Code",
+          name: "Fihriya",
           schemes: ["t3code", "t3code-dev"],
         },
       ],
@@ -4138,13 +4234,15 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   if (options.platform !== "win") {
     yield* fs.copy(distDirs.serverDist, path.join(stageAppDir, "apps/server/dist"));
   }
-  yield* stageResourceMonitor({
-    repoRoot,
-    stageResourcesDir,
-    platform: options.platform,
-    arch: options.arch,
-    verbose: options.verbose,
-  });
+  if (options.platform !== "mac") {
+    yield* stageResourceMonitor({
+      repoRoot,
+      stageResourcesDir,
+      platform: options.platform,
+      arch: options.arch,
+      verbose: options.verbose,
+    });
+  }
   if (options.platform === "linux") {
     for (const backend of ["kde", "hyprland"] as const)
       yield* stageLinuxCaptureHelper({
@@ -4170,6 +4268,13 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     verbose: options.verbose,
   });
 
+  yield* stageMacTools({
+    stageResourcesDir,
+    platform: options.platform,
+    arch: options.arch,
+    verbose: options.verbose,
+  });
+
   yield* assertPlatformBuildResources(
     options.platform,
     stageResourcesDir,
@@ -4185,8 +4290,12 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   const stageProdResourcesDir = path.join(stageAppDir, "apps/desktop/prod-resources");
   yield* fs.copy(stageResourcesDir, stageProdResourcesDir);
 
+  // Passkeys need Apple's provisioning profile. Without one the app is signed for the rest.
+  const hasPasskeyProfile = Boolean(
+    loadRepoEnv({ repoRoot }).T3CODE_MACOS_PROVISIONING_PROFILE?.trim(),
+  );
   const configuredMacPasskeySigning =
-    options.platform === "mac" && options.signed
+    options.platform === "mac" && options.signed && hasPasskeyProfile
       ? yield* Effect.try({
           try: () => resolveMacPasskeySigningConfiguration(loadRepoEnv({ repoRoot })),
           catch: MacPasskeySigningConfigurationResolutionError.fromCause,
@@ -4201,9 +4310,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
         ),
       }
     : undefined;
-  const macEntitlementsPath = macPasskeySigning
-    ? path.join(stageAppDir, "entitlements.mac.plist")
-    : undefined;
+  const macEntitlementsPath =
+    options.platform === "mac" && options.signed
+      ? path.join(stageAppDir, "entitlements.mac.plist")
+      : undefined;
   let macWebAuthn: MacWebAuthnEntitlements | undefined;
   if (macPasskeySigning && macEntitlementsPath) {
     if (!(yield* fs.exists(macPasskeySigning.provisioningProfilePath))) {
@@ -4222,6 +4332,8 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       macEntitlementsPath,
       renderMacPasskeyEntitlements(macPasskeySigning, macWebAuthn),
     );
+  } else if (macEntitlementsPath) {
+    yield* fs.writeFileString(macEntitlementsPath, renderMacEntitlements(""));
   }
 
   const stageDependencies =
@@ -4243,7 +4355,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       ? path.join(stageAppDir, WINDOWS_SERVER_RESOURCE_SOURCE_DIR, WINDOWS_SERVER_ASAR_RESOURCE)
       : undefined;
   const stagePackageJson: StagePackageJson = {
-    name: "t3code",
+    name: "fihriya",
     version: appVersion,
     buildVersion: appVersion,
     t3codeCommitHash: commitHash,
@@ -4252,10 +4364,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     private: true,
     packageManager: rootPackageJson.packageManager,
     description:
-      "T3 Code is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
+      "Fihriya helps researchers write and review papers with a team of agents they lead.",
     license: "MIT",
-    homepage: "https://t3.codes",
-    author: "T3 Tools",
+    homepage: "https://github.com/babakhalid/recursive_research",
+    author: "Khalid Baba",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(
       options.platform,
@@ -4264,10 +4376,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       options.signed,
       options.mockUpdates,
       options.mockUpdateServerPort,
-      macPasskeySigning && macEntitlementsPath
+      macEntitlementsPath
         ? {
             entitlementsPath: macEntitlementsPath,
-            provisioningProfilePath: macPasskeySigning.provisioningProfilePath,
+            provisioningProfilePath: macPasskeySigning?.provisioningProfilePath,
           }
         : undefined,
       bundlesWslRuntime({ platform: options.platform, runtimeArchivePath: options.wslRuntime }),
@@ -4588,7 +4700,7 @@ const buildDesktopArtifactCli = Command.make("build-desktop-artifact", {
     Flag.optional,
   ),
 }).pipe(
-  Command.withDescription("Build a desktop artifact for T3 Code."),
+  Command.withDescription("Build a desktop artifact for Fihriya."),
   Command.withHandler((input) => Effect.flatMap(resolveBuildOptions(input), buildDesktopArtifact)),
 );
 

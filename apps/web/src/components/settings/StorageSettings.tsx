@@ -84,7 +84,7 @@ export function WorktreesDirectoryRow() {
   return (
     <SettingsRow
       {...setting("storage-worktrees-location")}
-      description={gt`Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the T3 home folder.`}
+      description={gt`Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use Fihriya’s own folder.`}
       serverScoped
       settingKeys={["worktreesDirectory"]}
       resetAction={
@@ -859,7 +859,7 @@ export function WorktreeCleanupSection() {
                     true,
                 ) && (
                   <SettingsRow
-                    title={gt`Delete settled worktrees`}
+                    title={gt`Delete worktrees of done threads`}
                     managedPaths={lockablePath("worktreeSettledAfterDays")}
                     status={[
                       ruleStatus("worktreeSettledAfterDays"),
@@ -869,11 +869,11 @@ export function WorktreeCleanupSection() {
                     ]
                       .filter(Boolean)
                       .join(". ")}
-                    description={gt`Remove worktrees this many days after their thread settles. Set 0 days to remove them at the next cleanup. Branches and thread history are kept.`}
+                    description={gt`Remove worktrees this many days after their thread is done. Set 0 days to remove them at the next cleanup. Branches and thread history are kept.`}
                     serverScoped={!isProjectScope}
                     control={
                       <RetentionControl
-                        label={gt`Delete settled worktrees`}
+                        label={gt`Delete worktrees of done threads`}
                         value={settings.worktreeSettledAfterDays}
                         minimum={0}
                         onChange={(worktreeSettledAfterDays, onFailed) =>

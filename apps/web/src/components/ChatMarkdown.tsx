@@ -278,6 +278,8 @@ interface ChatMarkdownProps {
   previewMarkdownFences?: boolean;
   /** Compact markdown transforms remove blocks before rendering inside a label. */
   inline?: boolean;
+  /** Shows equations whatever the setting says, as in a paper. */
+  math?: boolean;
   text: string;
   /**
    * A tree that is already parsed and sanitized, with its URLs transformed; positions in it are
@@ -2665,9 +2667,10 @@ function ChatMarkdown({
   const bindMarkdownRef = (node: HTMLElement | null) => {
     markdownRef.current = node;
   };
+  const math = props.math ?? componentState.mathEnabled;
   const markdown = parseOptions(extensions, {
-    math: componentState.mathEnabled,
-    mathSearch: searching && componentState.mathEnabled && /[$\\]/.test(text),
+    math,
+    mathSearch: searching && math && /[$\\]/.test(text),
     localFileLinks: !componentState.sourceControlContent,
     breaks: lineBreaks,
     escapeHtml: !parseRawHtml,

@@ -1,3 +1,4 @@
+import { PdfPageRemarks, PdfRemarkTool } from "../research/PdfRemarks";
 import { FilePasswordPrompt } from "./FilePasswordPrompt";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -932,6 +933,7 @@ export default function PdfViewer(props: {
               {visible.map(({ index, ratio }) => (
                 <div
                   key={index}
+                  data-pdf-page={index + 1}
                   className="absolute bg-white shadow-sm"
                   style={
                     {
@@ -953,8 +955,10 @@ export default function PdfViewer(props: {
                     onPageLink={showPage}
                     onOpenLink={props.onOpenLink}
                   />
+                  <PdfPageRemarks page={index + 1} />
                 </div>
               ))}
+              <PdfRemarkTool pages={scroll} onShowPage={showPage} />
             </div>
           )}
         </div>

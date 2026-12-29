@@ -12,6 +12,10 @@ import type {
 } from "@t3tools/contracts/threadPullRequest";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { lazy, Suspense, useState } from "react";
+import { PaperPanel } from "../research/PaperPanel";
+import { useComposerDraftStore } from "../../composerDraftStore";
+import { TeamPanel } from "../research/TeamPanel";
+import { ExperimentsPanel } from "../research/ExperimentsPanel";
 import { LinkedThreadPane } from "./LinkedThreadPane";
 import SideThreadPane from "./SideThreadPane";
 import { ThreadSubagentsPanel } from "./ThreadSubagentsPanel";
@@ -24,6 +28,7 @@ import {
   type FileTabMode,
   type RightPanelSurface,
   useRightPanelStore,
+  threadSurface,
 } from "../../rightPanelStore";
 import {
   PersistentThreadTerminalPanel,
@@ -409,6 +414,50 @@ function SelectedSurface(props: RightPanelSurfaceContentProps) {
       );
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
+    case "paper":
+      return props.files.projectId === undefined ? null : (
+        <PaperPanel
+          environmentId={props.environmentId}
+          projectId={props.files.projectId}
+          onOpenFile={props.files.onOpenFile}
+        />
+      );
+    case "experiments":
+      return props.files.projectId === undefined ? null : (
+        <ExperimentsPanel
+          environmentId={props.environmentId}
+          projectId={props.files.projectId}
+          onOpenFile={props.files.onOpenFile}
+          onAsk={(text) => {
+            const drafts = useComposerDraftStore.getState();
+            const target = props.composerDraftTarget;
+            const written = drafts.getComposerDraft(target)?.prompt.trim() ?? "";
+            // What the researcher was writing stays.
+            drafts.setPrompt(target, written === "" ? text : `${written}\n\n${text}`);
+          }}
+        />
+      );
+    case "team":
+      return props.files.projectId === undefined ? null : (
+        <TeamPanel
+          environmentId={props.environmentId}
+          projectId={props.files.projectId}
+          renderThread={(threadId, onClose) => (
+            <SideThreadPane
+              key={threadId}
+              parentRef={threadRef}
+              surface={threadSurface(threadId)}
+              parentPanel={props.sideChatParentPanel}
+              onClose={onClose}
+              onOpenInMainView={
+                props.onOpenInMainView
+                  ? () => props.onOpenInMainView?.(threadSurface(threadId))
+                  : undefined
+              }
+            />
+          )}
+        />
+      );
     case "thread":
       // Not lazy: revealing a suspended tiptap editor tears down its view and crashes the composer.
       return (

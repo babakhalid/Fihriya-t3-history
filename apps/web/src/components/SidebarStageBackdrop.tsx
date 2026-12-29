@@ -19,9 +19,7 @@ export function resolveSidebarStageBackdropVariant(
   if (mode === "dev-artwork") return "dev";
   if (mode !== "artwork") return null;
   const normalized = stageLabel.trim().toLowerCase();
-  if (normalized === "nightly") return "nightly";
-  if (normalized === "dev") return "dev";
-  return null;
+  return normalized === "nightly" ? "nightly" : null;
 }
 
 export function resolveEnvironmentIdentificationPillLabel(

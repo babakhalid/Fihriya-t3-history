@@ -23,7 +23,7 @@
           light: {
             background: "#ffffff",
             foreground: "#262626",
-            accent: "#4f46e5",
+            accent: "#006e67",
           },
           dark: {
             background: "#000000",
@@ -439,10 +439,101 @@
         height: 96px;
       }
 
-      #boot-shell-logo {
-        width: 64px;
-        height: 64px;
-        object-fit: contain;
+      /* The infinity as a loading mark: light runs along it, one lobe after the other. Four quarters
+         each show half a turn of a disc, so only transforms animate and the compositor alone runs it,
+         also while scripts load. components/LoadingMark.tsx draws the same markup with these rules. */
+      [data-loading-mark] {
+        position: relative;
+        width: 88px;
+        aspect-ratio: 1559 / 664;
+      }
+
+      [data-loading-mark] svg {
+        display: block;
+        width: 100%;
+        opacity: 0.16;
+      }
+
+      [data-loading-mark] div {
+        position: absolute;
+        inset: 0;
+      }
+
+      [data-loading-mark] div:last-child {
+        transform: scaleX(-1);
+      }
+
+      [data-loading-mark] i {
+        position: absolute;
+        inset: 0;
+        --loading-mark-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='104 132 1559 664'%3E%3Cpath d='M883.4 464.2C1062.4 311.8 1166.7 193.4 1325 193.4C1490.3 193.4 1602.2 333.5 1602.2 464.6' fill='none' stroke='%23000' stroke-width='121'/%3E%3C/svg%3E");
+        mask: var(--loading-mark-shape) center / 100% 100% no-repeat;
+      }
+
+      [data-loading-mark] i + i {
+        --loading-mark-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='104 132 1559 664'%3E%3Cpath d='M1602.2 463.8C1602.2 594.9 1490.3 735 1325 735C1166.7 735 1062.4 616.7 883.4 464.2' fill='none' stroke='%23000' stroke-width='121'/%3E%3C/svg%3E");
+      }
+
+      [data-loading-mark] i::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 43.04%;
+        width: 70.56%;
+        aspect-ratio: 1;
+        margin-top: -35.28%;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 110deg,
+          transparent,
+          currentColor 130deg,
+          transparent 156deg
+        );
+        animation: loading-mark 2.4s linear infinite;
+      }
+
+      [data-loading-mark] i + i::before {
+        background: conic-gradient(
+          from 290deg,
+          transparent,
+          currentColor 130deg,
+          transparent 156deg
+        );
+        animation-delay: -1.8s;
+      }
+
+      [data-loading-mark] div:last-child i::before {
+        animation-delay: -1.2s;
+      }
+
+      [data-loading-mark] div:last-child i + i::before {
+        animation-delay: -0.6s;
+      }
+
+      @keyframes loading-mark {
+        50%,
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        [data-loading-mark] div {
+          display: none;
+        }
+
+        [data-loading-mark] svg {
+          animation: loading-mark-breathe 4s ease-in-out infinite alternate;
+        }
+      }
+
+      @keyframes loading-mark-breathe {
+        from {
+          opacity: 0.35;
+        }
+        to {
+          opacity: 0.8;
+        }
       }
 
       #boot-shell-progress {
@@ -735,13 +826,24 @@
       if (desktopDisplayName) document.title = desktopDisplayName;
     </script>
     <!-- vite.config.ts stamps the web build's channel into this title. -->
-    <title>T3 Code</title>
+    <title>Fihriya</title>
   </head>
   <body>
     <div id="root">
       <div id="boot-shell">
-        <div id="boot-shell-card" aria-label="T3 Code splash screen">
-          <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="T3 Code" />
+        <div id="boot-shell-card" aria-label="Fihriya splash screen">
+          <div data-loading-mark role="img" aria-label="Fihriya">
+            <svg viewBox="104 132 1559 664" aria-hidden="true">
+              <path
+                d="M883.4 464.2C1062.4 311.8 1166.7 193.4 1325 193.4C1490.3 193.4 1602.2 333.5 1602.2 464.2C1602.2 594.9 1490.3 735 1325 735C1166.7 735 1062.4 616.7 883.4 464.2C704.3 311.8 600 193.4 441.8 193.4C276.5 193.4 164.6 333.5 164.6 464.2C164.6 594.9 276.5 735 441.8 735C600 735 704.3 616.7 883.4 464.2Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="121"
+              />
+            </svg>
+            <div><i></i><i></i></div>
+            <div><i></i><i></i></div>
+          </div>
           <div id="boot-shell-progress" hidden>
             <p id="boot-shell-progress-title">Finishing update</p>
             <div id="boot-shell-progress-track" aria-hidden="true">
@@ -753,7 +855,7 @@
               ><span id="boot-shell-progress-elapsed" aria-hidden="true"></span>
             </p>
             <p id="boot-shell-progress-hint" hidden>
-              This step can take a while with a lot of chat history. T3 Code opens when it's done.
+              This step can take a while with a lot of chat history. Fihriya opens when it's done.
             </p>
           </div>
         </div>

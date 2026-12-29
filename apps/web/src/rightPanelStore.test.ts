@@ -8,6 +8,7 @@ import {
   hostRightPanel,
   isPreviewFileSurface,
   migratePersistedRightPanelState,
+  withExperimentsTab,
   openPanelInPlace,
   pullRequestSurface,
   pullRequestSurfaceId,
@@ -1154,5 +1155,25 @@ describe("rightPanelStore", () => {
       "diff",
       "file:src/next.ts",
     ]);
+  });
+});
+
+it("adds the Experiments tab to papers only, and leaves the open tab open", () => {
+  const thread = (...kinds: ReadonlyArray<"team" | "files" | "experiments">) =>
+    ({
+      isOpen: true,
+      activeSurfaceId: kinds[0],
+      surfaces: kinds.map((kind) => ({ id: kind, kind })),
+    }) as never;
+  const { byThreadKey } = withExperimentsTab({
+    byThreadKey: { paper: thread("team"), other: thread("files") },
+  });
+  expect(byThreadKey).toEqual({
+    paper: {
+      isOpen: true,
+      activeSurfaceId: "team",
+      surfaces: thread("team", "experiments")["surfaces"],
+    },
+    other: thread("files"),
   });
 });

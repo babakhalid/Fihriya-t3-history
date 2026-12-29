@@ -108,7 +108,7 @@ export class ThreadSettlementUnsupportedError extends Schema.TaggedError<ThreadS
   get i18nMessage(): MarkedText {
     return [
       msg(
-        "This environment's server does not support settling yet. Update the server to use Settle.",
+        "This environment's server cannot mark threads as done yet. Update the server to use it.",
       ),
     ];
   }
@@ -175,7 +175,7 @@ export class ThreadAutoSettleOptOutUnsupportedError extends Schema.TaggedError<T
   get i18nMessage(): MarkedText {
     return [
       msg(
-        "This environment's server does not support turning auto-settle off per thread yet. Update the server to use it.",
+        "This environment's server cannot turn this off per thread yet. Update the server to use it.",
       ),
     ];
   }
@@ -1062,7 +1062,7 @@ export function useThreadActions() {
       action: "Settled",
       claim: action,
       undo: () => runUndoPlan(target, undoPlan),
-      failureTitle: msg("Failed to undo settle"),
+      failureTitle: msg("Failed to undo marking as done"),
     });
     return result;
   };

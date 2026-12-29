@@ -12,8 +12,10 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Schema from "effect/Schema";
 import * as Option from "effect/Option";
 
+import { LoadingScreen } from "../components/LoadingMark";
 import { NoProjectsHero } from "../components/NoProjectsHero";
 import { DesktopSignInStep } from "../components/onboarding/DesktopSignInStep";
+import { ResearchWelcomePage } from "../components/onboarding/ResearchWelcomePage";
 import { WelcomePage } from "../components/onboarding/WelcomePage";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import {
@@ -72,8 +74,31 @@ function WelcomeRouteView() {
   const isWelcomeRoute = useLocation({ select: ({ pathname }) => /^\/welcome\/?$/.test(pathname) });
   const [dismissed, setDismissed] = useState(false);
   const openNewThread = useNewThreadHandler();
-  if (waitingForCatalog) return null;
+  const isPaperRoute = useLocation({ select: ({ pathname }) => pathname.startsWith("/papers/") });
+  // The first paper is still loading its page.
+  if (waitingForCatalog || isPaperRoute) return <LoadingScreen />;
   if (environmentId === null || !isWelcomeRoute || dismissed) return <NoProjectsHero />;
+  if (!reviewProjects && !resumeAgents) {
+    return (
+      <ResearchWelcomePage
+        key={environmentId}
+        environmentId={environmentId}
+        setupInstanceId={setupForEnvironment}
+        onDone={async (projectId) => {
+          if (projectId !== undefined) {
+            await navigate({
+              to: "/papers/$environmentId/$projectId",
+              params: { environmentId, projectId },
+              replace: true,
+            });
+            return;
+          }
+          setDismissed(true);
+          await navigate({ to: "/", replace: true });
+        }}
+      />
+    );
+  }
   return (
     // Plain first-run setup only: a shortcut into one part of setup goes straight there.
     <DesktopSignInStep enabled={!reviewProjects && !resumeAgents && setupInstanceId === undefined}>

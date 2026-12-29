@@ -5,6 +5,47 @@ import {
   OrchestrationV2SearchThreadsInput,
   OrchestrationV2SearchThreadsResult,
 } from "./orchestrationV2.ts";
+import {
+  ComputeConnectInput,
+  ComputeDisconnectInput,
+  ComputeListInput,
+  ComputeListResult,
+  ExperimentApproveInput,
+  ExperimentDeclineInput,
+  ExperimentLogInput,
+  ExperimentLogResult,
+  ExperimentRefInput,
+  ExperimentsInput,
+  ExperimentsResult,
+  ModelConnectInput,
+  ModelConnectionsInput,
+  ModelConnectionsResult,
+  ModelDisconnectInput,
+  ModelFindInput,
+  ModelFindResult,
+} from "./experiment.ts";
+import {
+  ResearchDeleteRemarkInput,
+  ResearchExportInput,
+  ResearchExportResult,
+  ResearchHistoryResult,
+  ResearchPutRemarkInput,
+  ResearchRemarks,
+  ResearchSaveEditsInput,
+  ResearchVersionInput,
+  ResearchVersionResult,
+  ResearchCreateInput,
+  ResearchCreateResult,
+  ResearchError,
+  ResearchGitHubSignIn,
+  ResearchGitHubSignInInput,
+  ResearchListInput,
+  ResearchListResult,
+  ResearchRepository,
+  ResearchRepositoryInput,
+  ResearchSetTeamInput,
+  ResearchSetVisibilityInput,
+} from "./research.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMcpServers,
@@ -712,6 +753,33 @@ export const WS_METHODS = {
   serverRefreshUsageRates: "server.refreshUsageRates",
   serverGetWrappedHistory: "server.getWrappedHistory",
 
+  researchList: "research.list",
+  researchExperiments: "research.experiments",
+  researchExperimentLog: "research.experimentLog",
+  researchApproveExperiment: "research.approveExperiment",
+  researchDeclineExperiment: "research.declineExperiment",
+  researchRunExperiment: "research.runExperiment",
+  researchStopExperiment: "research.stopExperiment",
+  researchCompute: "research.compute",
+  researchConnectCompute: "research.connectCompute",
+  researchDisconnectCompute: "research.disconnectCompute",
+  researchModels: "research.models",
+  researchFindModels: "research.findModels",
+  researchConnectModels: "research.connectModels",
+  researchDisconnectModels: "research.disconnectModels",
+  researchCreate: "research.create",
+  researchSetTeam: "research.setTeam",
+  researchVersion: "research.version",
+  researchHistory: "research.history",
+  researchSaveEdits: "research.saveEdits",
+  researchExport: "research.export",
+  researchRemarks: "research.remarks",
+  researchPutRemark: "research.putRemark",
+  researchDeleteRemark: "research.deleteRemark",
+  researchRepository: "research.repository",
+  researchPublish: "research.publish",
+  researchSetVisibility: "research.setVisibility",
+  researchGitHubSignIn: "research.githubSignIn",
   workflowsSubscribe: "workflows.subscribe",
   workflowsCounts: "workflows.counts",
   workflowsGet: "workflows.get",
@@ -2669,6 +2737,156 @@ const WsWorkflowsCancelRpc = Rpc.make(WS_METHODS.workflowsCancel, {
   error: Schema.Union([WorkflowRequestError, EnvironmentAuthorizationError]),
 });
 
+const WsResearchListRpc = Rpc.make(WS_METHODS.researchList, {
+  payload: ResearchListInput,
+  success: ResearchListResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchCreateRpc = Rpc.make(WS_METHODS.researchCreate, {
+  payload: ResearchCreateInput,
+  success: ResearchCreateResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchSetTeamRpc = Rpc.make(WS_METHODS.researchSetTeam, {
+  payload: ResearchSetTeamInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchVersionRpc = Rpc.make(WS_METHODS.researchVersion, {
+  payload: ResearchVersionInput,
+  success: ResearchVersionResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchHistoryRpc = Rpc.make(WS_METHODS.researchHistory, {
+  payload: ResearchRepositoryInput,
+  success: ResearchHistoryResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchSaveEditsRpc = Rpc.make(WS_METHODS.researchSaveEdits, {
+  payload: ResearchSaveEditsInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchExportRpc = Rpc.make(WS_METHODS.researchExport, {
+  payload: ResearchExportInput,
+  success: ResearchExportResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchRemarksRpc = Rpc.make(WS_METHODS.researchRemarks, {
+  payload: ResearchRepositoryInput,
+  success: ResearchRemarks,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchPutRemarkRpc = Rpc.make(WS_METHODS.researchPutRemark, {
+  payload: ResearchPutRemarkInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchExperimentsRpc = Rpc.make(WS_METHODS.researchExperiments, {
+  payload: ExperimentsInput,
+  success: ExperimentsResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchExperimentLogRpc = Rpc.make(WS_METHODS.researchExperimentLog, {
+  payload: ExperimentLogInput,
+  success: ExperimentLogResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchApproveExperimentRpc = Rpc.make(WS_METHODS.researchApproveExperiment, {
+  payload: ExperimentApproveInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchDeclineExperimentRpc = Rpc.make(WS_METHODS.researchDeclineExperiment, {
+  payload: ExperimentDeclineInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchRunExperimentRpc = Rpc.make(WS_METHODS.researchRunExperiment, {
+  payload: ExperimentRefInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchStopExperimentRpc = Rpc.make(WS_METHODS.researchStopExperiment, {
+  payload: ExperimentRefInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchComputeRpc = Rpc.make(WS_METHODS.researchCompute, {
+  payload: ComputeListInput,
+  success: ComputeListResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchConnectComputeRpc = Rpc.make(WS_METHODS.researchConnectCompute, {
+  payload: ComputeConnectInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchDisconnectComputeRpc = Rpc.make(WS_METHODS.researchDisconnectCompute, {
+  payload: ComputeDisconnectInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchModelsRpc = Rpc.make(WS_METHODS.researchModels, {
+  payload: ModelConnectionsInput,
+  success: ModelConnectionsResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchFindModelsRpc = Rpc.make(WS_METHODS.researchFindModels, {
+  payload: ModelFindInput,
+  success: ModelFindResult,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchConnectModelsRpc = Rpc.make(WS_METHODS.researchConnectModels, {
+  payload: ModelConnectInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchDisconnectModelsRpc = Rpc.make(WS_METHODS.researchDisconnectModels, {
+  payload: ModelDisconnectInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchDeleteRemarkRpc = Rpc.make(WS_METHODS.researchDeleteRemark, {
+  payload: ResearchDeleteRemarkInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchRepositoryRpc = Rpc.make(WS_METHODS.researchRepository, {
+  payload: ResearchRepositoryInput,
+  success: ResearchRepository,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchPublishRpc = Rpc.make(WS_METHODS.researchPublish, {
+  payload: ResearchRepositoryInput,
+  success: ResearchRepository,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchSetVisibilityRpc = Rpc.make(WS_METHODS.researchSetVisibility, {
+  payload: ResearchSetVisibilityInput,
+  error: Schema.Union([ResearchError, EnvironmentAuthorizationError]),
+});
+
+const WsResearchGitHubSignInRpc = Rpc.make(WS_METHODS.researchGitHubSignIn, {
+  payload: ResearchGitHubSignInInput,
+  success: ResearchGitHubSignIn,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
 const WsWorkflowsGetDefinitionRpc = Rpc.make(WS_METHODS.workflowsGetDefinition, {
   payload: WorkflowDefinitionGetInput,
   success: WorkflowDefinitionFiles,
@@ -2915,6 +3133,33 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsGetDefinitionRpc,
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
+  WsResearchListRpc,
+  WsResearchCreateRpc,
+  WsResearchSetTeamRpc,
+  WsResearchVersionRpc,
+  WsResearchHistoryRpc,
+  WsResearchSaveEditsRpc,
+  WsResearchExportRpc,
+  WsResearchRemarksRpc,
+  WsResearchPutRemarkRpc,
+  WsResearchDeleteRemarkRpc,
+  WsResearchExperimentsRpc,
+  WsResearchExperimentLogRpc,
+  WsResearchApproveExperimentRpc,
+  WsResearchDeclineExperimentRpc,
+  WsResearchRunExperimentRpc,
+  WsResearchStopExperimentRpc,
+  WsResearchComputeRpc,
+  WsResearchConnectComputeRpc,
+  WsResearchDisconnectComputeRpc,
+  WsResearchModelsRpc,
+  WsResearchFindModelsRpc,
+  WsResearchConnectModelsRpc,
+  WsResearchDisconnectModelsRpc,
+  WsResearchRepositoryRpc,
+  WsResearchPublishRpc,
+  WsResearchSetVisibilityRpc,
+  WsResearchGitHubSignInRpc,
   WsScheduledTasksSubscribeRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
