@@ -424,7 +424,7 @@ describe("JiraIssueTracker", () => {
     }),
   );
 
-  // https://github.com/babakhalid/recursive_research/pull/38003#issuecomment-7101618257
+  // https://github.com/babakhalid/Fihriya/pull/38003#issuecomment-7101618257
   it.effect(
     "posts a service desk comment as an internal note unless it replies to the customer",
     () =>

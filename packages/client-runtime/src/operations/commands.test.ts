@@ -917,8 +917,8 @@ describe("V2 environment commands", () => {
     Effect.gen(function* () {
       const link = {
         host: "github.com",
-        repository: "babakhalid/recursive_research",
-        url: "https://github.com/babakhalid/recursive_research/pull/7",
+        repository: "babakhalid/Fihriya",
+        url: "https://github.com/babakhalid/Fihriya/pull/7",
         source: "agent" as const,
         linkedAt: "2026-10-05T00:00:00.000Z",
         snapshot: null,
@@ -959,7 +959,7 @@ describe("V2 environment commands", () => {
           commandId: expect.any(String),
           threadId: v2ThreadId,
           host: "github.com",
-          repository: "babakhalid/recursive_research",
+          repository: "babakhalid/Fihriya",
           number: 7,
           watching: false,
         },

@@ -127,20 +127,18 @@ describe("link round trips", () => {
       prompt: "Swear count & rating?",
       repository: {
         host: "bitbucket.org",
-        path: "babakhalid/recursive_research",
-        url: "https://bitbucket.org/babakhalid/recursive_research",
+        path: "babakhalid/Fihriya",
+        url: "https://bitbucket.org/babakhalid/Fihriya",
       },
       provider: "claudeAgent",
       model: "opus",
     });
     const path = promptLinkAppPath(link);
     expect(path).toBe(new URL(link).pathname + new URL(link).search);
-    expect(new URL(link).searchParams.get("repo")).toBe(
-      "https://bitbucket.org/babakhalid/recursive_research",
-    );
+    expect(new URL(link).searchParams.get("repo")).toBe("https://bitbucket.org/babakhalid/Fihriya");
     const parsed = parseNewThreadLink(new URL(link).search, {
       ...noSourceControl,
-      repository: (url) => ({ host: "bitbucket.org", path: "babakhalid/recursive_research", url }),
+      repository: (url) => ({ host: "bitbucket.org", path: "babakhalid/Fihriya", url }),
     });
     expect(parsed.ok && parsed.value.kind === "new" && parsed.value.prompt.text).toBe(
       "Swear count & rating?",

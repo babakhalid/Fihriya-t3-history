@@ -241,7 +241,7 @@ describe("server state projection", () => {
 
   it("splits a trailing Fihriya docs More info link and rejects other or unsafe URLs", () => {
     const url =
-      "https://github.com/babakhalid/recursive_research/blob/fihriya-v3/docs/user/updating.md#update-refused-old-service-launcher";
+      "https://github.com/babakhalid/Fihriya/blob/fihriya-v3/docs/user/updating.md#update-refused-old-service-launcher";
     expect(splitMoreInfoLink(`Server update failed: Restart first. More info: ${url}`)).toEqual({
       text: "Server update failed: Restart first.",
       moreInfoUrl: url,
@@ -260,10 +260,10 @@ describe("server state projection", () => {
     });
     expect(
       splitMoreInfoLink(
-        "Failed. More info: https://github.com/babakhalid/recursive_research/blob/fihriya-v3/docs/../../evil",
+        "Failed. More info: https://github.com/babakhalid/Fihriya/blob/fihriya-v3/docs/../../evil",
       ),
     ).toEqual({
-      text: "Failed. More info: https://github.com/babakhalid/recursive_research/blob/fihriya-v3/docs/../../evil",
+      text: "Failed. More info: https://github.com/babakhalid/Fihriya/blob/fihriya-v3/docs/../../evil",
       moreInfoUrl: null,
     });
   });

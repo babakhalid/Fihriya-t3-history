@@ -1,8 +1,8 @@
 import type { DesktopBridge, DesktopUpdateState } from "@fihriya/contracts/ipc";
 
 const FALLBACK_TRIAGE_COMMAND = "npx fihriya triage";
-const DOWNLOAD_URL = "https://github.com/babakhalid/recursive_research/releases";
-const ISSUE_URL = "https://github.com/babakhalid/recursive_research/issues/new";
+const DOWNLOAD_URL = "https://github.com/babakhalid/Fihriya/releases";
+const ISSUE_URL = "https://github.com/babakhalid/Fihriya/issues/new";
 const LAST_FAILURE_KEY = "fihriya:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
 const MAX_CAUSES = 3;

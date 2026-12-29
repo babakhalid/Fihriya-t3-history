@@ -121,9 +121,9 @@ describe("applyOrchestrationV2ProjectionEvent", () => {
   it("applies a compact PR sync without replacing other links or thread metadata", () => {
     const link = (number: number): ThreadPullRequestLink => ({
       host: "github.com",
-      repository: "babakhalid/recursive_research",
+      repository: "babakhalid/Fihriya",
       number,
-      url: `https://github.com/babakhalid/recursive_research/pull/${number}`,
+      url: `https://github.com/babakhalid/Fihriya/pull/${number}`,
       source: "manual",
       linkedAt: DateTime.formatIso(now),
       snapshot: null,

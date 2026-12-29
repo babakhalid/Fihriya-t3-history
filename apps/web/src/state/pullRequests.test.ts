@@ -193,10 +193,10 @@ describe("pull request list answers across a reload", () => {
       host: "github.com",
       projectId: ProjectId.make("project-1"),
       projectTitle: "fihriya",
-      repository: "babakhalid/recursive_research",
+      repository: "babakhalid/Fihriya",
       number,
       title: `Pull request ${number}`,
-      url: `https://github.com/babakhalid/recursive_research/pull/${number}`,
+      url: `https://github.com/babakhalid/Fihriya/pull/${number}`,
       author: { login: "octocat", name: null, avatarUrl: null },
       headBranch: `feat/branch-${number}`,
       baseBranch: "main",
@@ -228,7 +228,7 @@ describe("pull request list answers across a reload", () => {
         { projectId: ProjectId.make("project-1"), projectTitle: "fihriya", message: "boom" },
       ],
       truncated: true,
-      nextCursors: { "babakhalid/recursive_research": "cursor-1" },
+      nextCursors: { "babakhalid/Fihriya": "cursor-1" },
     }) as PullRequestListResult;
   const local = EnvironmentId.make("env-local");
   const remote = EnvironmentId.make("env-remote");
@@ -239,7 +239,7 @@ describe("pull request list answers across a reload", () => {
     ...listEntry(7),
     provider: SourceControlProviderKind.make("gitlab"),
     host: "gitlab.com",
-    url: "https://gitlab.com/babakhalid/recursive_research/-/merge_requests/7",
+    url: "https://gitlab.com/babakhalid/Fihriya/-/merge_requests/7",
     workspaceRoot: "/repo",
     body: "",
     changedFiles: 1,
@@ -285,11 +285,11 @@ describe("pull request list answers across a reload", () => {
     title: "fihriya",
     workspaceRoot: "/repo",
     repositoryIdentity: {
-      canonicalKey: "gitlab.com/babakhalid/recursive_research",
+      canonicalKey: "gitlab.com/babakhalid/Fihriya",
       locator: {
         source: "git-remote",
         remoteName: "origin",
-        remoteUrl: "https://gitlab.com/babakhalid/recursive_research.git",
+        remoteUrl: "https://gitlab.com/babakhalid/Fihriya.git",
       },
       provider: openMergeRequest.provider,
     },

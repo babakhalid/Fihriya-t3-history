@@ -539,7 +539,7 @@ describe("change request media urls", () => {
   ])("resolves %s against the forge", (url, expected) => {
     const changeRequest = {
       provider: "gitcafe",
-      url: "https://git.cafe/babakhalid/recursive_research/pulls/31251",
+      url: "https://git.cafe/babakhalid/Fihriya/pulls/31251",
     };
     expect(resolveChangeRequestMediaUrl(url, changeRequest)).toBe(expected);
   });

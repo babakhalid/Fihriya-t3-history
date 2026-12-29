@@ -25,7 +25,7 @@ import {
 import * as ModelCatalog from "@fihriya/provider-core/server/ModelCatalog";
 
 const MODEL_MANIFEST_URL =
-  "https://raw.githubusercontent.com/babakhalid/recursive_research/fihriya-v3/apps/server/src/provider/model-manifest.json";
+  "https://raw.githubusercontent.com/babakhalid/Fihriya/fihriya-v3/apps/server/src/provider/model-manifest.json";
 
 const MANIFEST_TTL_MS = 60 * 60 * 1000;
 

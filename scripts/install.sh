@@ -2,7 +2,7 @@
 # Installs the Fihriya CLI from a GitHub Release archive. Needs only sh, tar,
 # sha256sum or shasum, and curl or wget; no Node, npm, or compiler.
 #
-#   curl -fsSL https://raw.githubusercontent.com/babakhalid/recursive_research/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/babakhalid/Fihriya/main/scripts/install.sh | sh
 #
 # Environment:
 #   FIHRIYA_CHANNEL           release train to follow: stable, nightly, or preview
@@ -17,7 +17,7 @@
 # instead of fetching the release again.
 set -eu
 
-repo="babakhalid/recursive_research"
+repo="babakhalid/Fihriya"
 base_url="${FIHRIYA_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
 fihriya_home="${FIHRIYA_HOME:-$HOME/.fihriya-app}"
 case "$fihriya_home" in
@@ -171,7 +171,7 @@ case "$(uname -m)" in
   *) fail "unsupported architecture $(uname -m)" ;;
 esac
 if [ "${platform}-${arch}" = darwin-x64 ]; then
-  fail "there is no fihriya CLI for Intel Macs. Install the desktop app from https://github.com/babakhalid/recursive_research/releases/latest, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#intel-macs"
+  fail "there is no fihriya CLI for Intel Macs. Install the desktop app from https://github.com/babakhalid/Fihriya/releases/latest, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#intel-macs"
 fi
 command -v tar >/dev/null 2>&1 || fail "tar is required"
 if command -v sha256sum >/dev/null 2>&1; then

@@ -484,7 +484,7 @@ export type FihriyaConnectTroubleshootingSection =
 export function fihriyaConnectTroubleshootingUrl(
   section: FihriyaConnectTroubleshootingSection,
 ): string {
-  return `https://github.com/babakhalid/recursive_research/blob/fihriya-v3/docs/user/fihriya-connect-troubleshooting.md#${section}`;
+  return `https://github.com/babakhalid/Fihriya/blob/fihriya-v3/docs/user/fihriya-connect-troubleshooting.md#${section}`;
 }
 
 const REACHABILITY_SECTION = {

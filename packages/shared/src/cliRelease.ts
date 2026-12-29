@@ -3,7 +3,7 @@ import * as Schema from "effect/Schema";
 
 import { compareSemverVersions } from "./semver.ts";
 
-const CLI_RELEASE_REPOSITORY = "babakhalid/recursive_research";
+const CLI_RELEASE_REPOSITORY = "babakhalid/Fihriya";
 export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
 export const CLI_RELEASE_BASE_URL_ENV = "FIHRIYA_RELEASE_BASE_URL";
@@ -105,8 +105,8 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
 
 export function desktopDownloadPage(channel: "latest" | "nightly"): string {
   return channel === "nightly"
-    ? "https://github.com/babakhalid/recursive_research/releases"
-    : "https://github.com/babakhalid/recursive_research/releases/latest";
+    ? "https://github.com/babakhalid/Fihriya/releases"
+    : "https://github.com/babakhalid/Fihriya/releases/latest";
 }
 
 /**

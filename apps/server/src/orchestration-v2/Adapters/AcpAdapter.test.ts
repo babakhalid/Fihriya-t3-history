@@ -2801,7 +2801,7 @@ describe("AcpAdapter", () => {
                     sources: [
                       { type: "url", url: "https://www.fihriya.com" },
                       { type: "url", url: "https://www.fihriya.com" },
-                      { type: "url", url: "https://github.com/babakhalid/recursive_research" },
+                      { type: "url", url: "https://github.com/babakhalid/Fihriya" },
                     ],
                   },
                   id: "grok-web-search",
@@ -2978,10 +2978,7 @@ describe("AcpAdapter", () => {
           "completed",
           "Web search: fihriya",
           ["fihriya"],
-          [
-            { url: "https://www.fihriya.com" },
-            { url: "https://github.com/babakhalid/recursive_research" },
-          ],
+          [{ url: "https://www.fihriya.com" }, { url: "https://github.com/babakhalid/Fihriya" }],
         ],
         [
           "antigravity-web-search",

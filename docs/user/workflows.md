@@ -12,7 +12,7 @@ Turn on **Settings → Labs → Workflows** on the server that will run them (or
 
 Place `.ts` files in `~/.fihriya-app/workflows/` (or the path in `FIHRIYA_WORKFLOWS`). The server watches the folder and hot-reloads valid edits.
 
-- **With an agent (recommended)**: Copy the [`fihriya-workflows` skill](https://github.com/babakhalid/recursive_research/blob/main/skills/fihriya-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
+- **With an agent (recommended)**: Copy the [`fihriya-workflows` skill](https://github.com/babakhalid/Fihriya/blob/main/skills/fihriya-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
 - **Directly**: Edit files in `~/.fihriya-app/workflows/` or use **Definitions** on the Workflows page (**Open workflows** in the command palette; saving/deleting in the app requires terminal access).
 
 Example (`~/.fihriya-app/workflows/release.ts`):

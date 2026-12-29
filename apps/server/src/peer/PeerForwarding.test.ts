@@ -363,7 +363,7 @@ const wrapBoxProjects = (seen: Ref.Ref<Seen>) =>
             })).pipe(
               Effect.as({
                 cwd: input.destinationPath,
-                remoteUrl: "https://github.com/babakhalid/recursive_research.git",
+                remoteUrl: "https://github.com/babakhalid/Fihriya.git",
                 repository: null,
               }),
             ),
@@ -911,7 +911,7 @@ it.effect("brings a repository to a linked environment, only through full access
     Effect.gen(function* () {
       const { a, b, seen } = yield* setupLinked("full-access");
       const clone = {
-        repository: "babakhalid/recursive_research",
+        repository: "babakhalid/Fihriya",
         destinationPath: "/home/box/fihriya",
       };
       const register = { title: "fihriya", workspaceRoot: "/home/box/fihriya" };

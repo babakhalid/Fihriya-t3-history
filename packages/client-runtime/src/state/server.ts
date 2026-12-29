@@ -635,7 +635,7 @@ export function serverUpdateFailureText(
 
 const MORE_INFO_TRAILER_RE = /\s+More info:\s+(https:\/\/\S+)\s*$/;
 const FIHRIYA_DOCS_ORIGIN = "https://github.com";
-const FIHRIYA_DOCS_PATH_PREFIX = "/babakhalid/recursive_research/blob/fihriya-v3/docs/";
+const FIHRIYA_DOCS_PATH_PREFIX = "/babakhalid/Fihriya/blob/fihriya-v3/docs/";
 
 export interface MoreInfoLinkParts {
   readonly text: string;

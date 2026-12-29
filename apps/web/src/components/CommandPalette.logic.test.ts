@@ -353,7 +353,7 @@ describe("buildThreadActionItems", () => {
   });
 });
 
-it.each(["#10839", "https://github.com/babakhalid/recursive_research/pull/10839"])(
+it.each(["#10839", "https://github.com/babakhalid/Fihriya/pull/10839"])(
   "finds linked threads from PR query %s",
   (query) => {
     const items = buildThreadActionItems({
@@ -363,9 +363,9 @@ it.each(["#10839", "https://github.com/babakhalid/recursive_research/pull/10839"
           pullRequests: [
             {
               host: "github.com",
-              repository: "babakhalid/recursive_research",
+              repository: "babakhalid/Fihriya",
               number: 10839,
-              url: "https://github.com/babakhalid/recursive_research/pull/10839",
+              url: "https://github.com/babakhalid/Fihriya/pull/10839",
               source: "manual",
               linkedAt: "2026-09-08T00:00:00Z",
               snapshot: null,

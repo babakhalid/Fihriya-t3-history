@@ -9,10 +9,10 @@
 <p align="center">Write research papers with agents that check each other.</p>
 
 <p align="center">
-  <a href="https://github.com/babakhalid/recursive_research/releases/latest"><strong>Download for Mac</strong></a> ·
+  <a href="https://github.com/babakhalid/Fihriya/releases/latest"><strong>Download for Mac</strong></a> ·
   <a href="https://www.fihriya.com">Website</a> ·
   <a href="./docs/README.md">Docs</a> ·
-  <a href="https://github.com/babakhalid/recursive_research/issues">Report a problem</a>
+  <a href="https://github.com/babakhalid/Fihriya/issues">Report a problem</a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ Agents never accept a paper and never submit one. You do.
 
 You need a Mac with Apple Silicon (M1 or later).
 
-1. Download the `.dmg` from the [latest release](https://github.com/babakhalid/recursive_research/releases/latest).
+1. Download the `.dmg` from the [latest release](https://github.com/babakhalid/Fihriya/releases/latest).
 2. Open it and drag Fihriya to Applications.
 3. Follow the setup: choose a model for each role, then start a paper or bring your own.
 
@@ -57,8 +57,8 @@ Experiments run on your Mac or on a cluster you reach with SSH. Docker, Modal, D
 You need Node 26 and pnpm 12.
 
 ```sh
-git clone https://github.com/babakhalid/recursive_research.git
-cd recursive_research
+git clone https://github.com/babakhalid/Fihriya.git
+cd Fihriya
 pnpm install
 node scripts/dev-runner.ts dev:desktop --home-dir ./.fihriya-dev
 ```

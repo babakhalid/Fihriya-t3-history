@@ -126,9 +126,9 @@ describe("applyShellStreamEvent", () => {
 describe("reuseUnchangedThreadShells", () => {
   const link: ThreadPullRequestLink = {
     host: "github.com",
-    repository: "babakhalid/recursive_research",
+    repository: "babakhalid/Fihriya",
     number: 3,
-    url: "https://github.com/babakhalid/recursive_research/pull/3",
+    url: "https://github.com/babakhalid/Fihriya/pull/3",
     source: "agent",
     linkedAt: "2026-06-20T00:00:00.000Z",
     snapshot: null,
@@ -360,9 +360,9 @@ describe("decodeShellSnapshotDeferringPullRequests with compact wire", () => {
   const decodeHttp = Schema.decodeUnknownSync(Schema.toCodecJson(OrchestrationV2ShellHttpSnapshot));
   const link: ThreadPullRequestLink = {
     host: "github.com",
-    repository: "babakhalid/recursive_research",
+    repository: "babakhalid/Fihriya",
     number: 99,
-    url: "https://github.com/babakhalid/recursive_research/pull/99",
+    url: "https://github.com/babakhalid/Fihriya/pull/99",
     source: "agent",
     linkedAt: "2026-06-20T00:00:00.000Z",
     snapshot: null,

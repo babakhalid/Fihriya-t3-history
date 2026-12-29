@@ -46,9 +46,9 @@ function entry(
     host: "github.com",
     projectId: "project-1",
     projectTitle: "fihriya",
-    repository: "babakhalid/recursive_research",
+    repository: "babakhalid/Fihriya",
     title: "Add the pull requests page",
-    url: `https://github.com/babakhalid/recursive_research/pull/${overrides.number}`,
+    url: `https://github.com/babakhalid/Fihriya/pull/${overrides.number}`,
     author: { login: "octocat", name: null, avatarUrl: null },
     headBranch: `feat/branch-${overrides.number}`,
     baseBranch: "main",
@@ -78,7 +78,7 @@ describe("visible pull request line-count targets", () => {
       {
         environmentId: ENV_1,
         projectId: "project-1",
-        repository: "babakhalid/recursive_research",
+        repository: "babakhalid/Fihriya",
         number: 1,
         additions: 1,
         deletions: 1,
@@ -96,7 +96,7 @@ describe("visible pull request line-count targets", () => {
       {
         projectId: "project-1",
         host: "github.com",
-        repository: "babakhalid/recursive_research",
+        repository: "babakhalid/Fihriya",
         number: 2,
       },
     ]);
@@ -562,7 +562,7 @@ describe("pull request list overrides", () => {
   const entry = (number: number, state: "open" | "closed" | "merged") =>
     ({
       host: "github.com",
-      repository: "babakhalid/recursive_research",
+      repository: "babakhalid/Fihriya",
       number,
       state,
       isDraft: false,

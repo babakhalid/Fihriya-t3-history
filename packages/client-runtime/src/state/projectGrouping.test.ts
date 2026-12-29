@@ -73,11 +73,11 @@ describe("load balancing shared project machines", () => {
   });
 });
 const repositoryIdentity = {
-  canonicalKey: "github.com/babakhalid/recursive_research",
+  canonicalKey: "github.com/babakhalid/Fihriya",
   locator: {
     source: "git-remote" as const,
     remoteName: "upstream",
-    remoteUrl: "https://github.com/babakhalid/recursive_research.git",
+    remoteUrl: "https://github.com/babakhalid/Fihriya.git",
   },
   provider: SourceControlProviderKind.make("github"),
   owner: "fihriya",
@@ -349,15 +349,13 @@ describe("buildProjectGroups", () => {
       settings: settings("repository_path"),
     });
     expect(groups.map((group) => group.key)).toEqual([
-      "github.com/babakhalid/recursive_research",
-      "github.com/babakhalid/recursive_research::apps/web",
-      "github.com/babakhalid/recursive_research::apps/api",
+      "github.com/babakhalid/Fihriya",
+      "github.com/babakhalid/Fihriya::apps/web",
+      "github.com/babakhalid/Fihriya::apps/api",
     ]);
     expect(isRepositoryRootProject(root)).toBe(true);
     expect(isRepositoryRootProject(web)).toBe(false);
-    expect(isSubfolderOfRepositoryGroup("github.com/babakhalid/recursive_research", web)).toBe(
-      true,
-    );
+    expect(isSubfolderOfRepositoryGroup("github.com/babakhalid/Fihriya", web)).toBe(true);
   });
 
   it("does not treat other shares, sibling folders or POSIX `//` roots as UNC repository members", () => {
@@ -374,9 +372,7 @@ describe("buildProjectGroups", () => {
       }),
     ];
     for (const project of cases) {
-      expect(
-        isSubfolderOfRepositoryGroup("github.com/babakhalid/recursive_research", project),
-      ).toBe(false);
+      expect(isSubfolderOfRepositoryGroup("github.com/babakhalid/Fihriya", project)).toBe(false);
     }
   });
 
@@ -397,7 +393,7 @@ describe("buildProjectGroups", () => {
 
     const groups = buildProjectGroups({ projects, settings: settings("repository") });
     expect(groups.map((group) => group.key)).toEqual([
-      "github.com/babakhalid/recursive_research",
+      "github.com/babakhalid/Fihriya",
       "github.com/julius/fihriya-fork",
     ]);
     expect(groups[1]?.members.map((member) => member.project.id)).toEqual(["fork", "fork-2"]);

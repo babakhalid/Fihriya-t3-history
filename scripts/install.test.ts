@@ -30,10 +30,10 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chan
       if (failures-- > 0) return response.writeHead(504).end();
       const url = new URL(request.url ?? "/", "http://fixture");
       const body =
-        url.pathname === "/babakhalid/recursive_research/releases/latest" &&
+        url.pathname === "/babakhalid/Fihriya/releases/latest" &&
         request.headers.accept === "application/json"
           ? { tag_name: "v1.2.3" }
-          : url.pathname === "/repos/babakhalid/recursive_research/releases"
+          : url.pathname === "/repos/babakhalid/Fihriya/releases"
             ? {
                 "1": nightlies,
                 "2": [{ tag_name: "v1.2.4-preview.20261019.50" }, { tag_name: "v1.2.3" }],

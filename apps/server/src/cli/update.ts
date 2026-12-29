@@ -173,7 +173,7 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
       reason:
         githubToken === undefined
           ? `No published preview release was found. If it's behind auth, run \`${command}\`.`
-          : "No preview release was found. Make sure your GitHub token has access to babakhalid/recursive_research.",
+          : "No preview release was found. Make sure your GitHub token has access to babakhalid/Fihriya.",
     });
   }
   return yield* new CliUpdateError({ reason: `No published ${channel} release was found.` });
@@ -688,7 +688,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
       }
       return Effect.fail(
         new CliUpdateError({
-          reason: `No release archive was found for fihriya@${targetVersion}. Make sure the release exists and your GitHub token has access to babakhalid/recursive_research.`,
+          reason: `No release archive was found for fihriya@${targetVersion}. Make sure the release exists and your GitHub token has access to babakhalid/Fihriya.`,
         }),
       );
     }),

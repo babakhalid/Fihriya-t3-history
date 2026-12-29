@@ -758,15 +758,15 @@ describe("branch pull requests linked elsewhere", () => {
   const WORKTREE = ThreadId.make("worktree");
   const pr = (number: number) => ({
     projectId: PROJECT_ID,
-    repository: "babakhalid/recursive_research",
+    repository: "babakhalid/Fihriya",
     number,
-    url: `https://github.com/babakhalid/recursive_research/pull/${number}`,
+    url: `https://github.com/babakhalid/Fihriya/pull/${number}`,
   });
   const linkTo = (number: number) => ({
     host: "github.com",
-    repository: "babakhalid/recursive_research",
+    repository: "babakhalid/Fihriya",
     number,
-    url: `https://github.com/babakhalid/recursive_research/pull/${number}`,
+    url: `https://github.com/babakhalid/Fihriya/pull/${number}`,
     source: "manual" as const,
     linkedAt: "2026-01-01T00:00:00.000Z",
     snapshot: null,

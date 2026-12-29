@@ -352,14 +352,14 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         {
           provider: "github",
           owner: "babakhalid",
-          repo: "recursive_research",
+          repo: "Fihriya",
           releaseType: "release",
         },
       ]);
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "babakhalid/recursive_research" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "babakhalid/Fihriya" } }),
         ),
       ),
     ),
@@ -409,7 +409,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "babakhalid/recursive_research" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "babakhalid/Fihriya" } }),
         ),
       ),
     ),

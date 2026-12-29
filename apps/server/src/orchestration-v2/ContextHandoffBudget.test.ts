@@ -1098,7 +1098,7 @@ describe("handoff delivery", () => {
     }),
   );
 
-  // https://github.com/babakhalid/recursive_research/issues/48600
+  // https://github.com/babakhalid/Fihriya/issues/48600
   it.effect("fits a short retry handoff into a large window that has not reached compaction", () =>
     Effect.gen(function* () {
       const resumed: OrchestrationV2ProviderThread = {

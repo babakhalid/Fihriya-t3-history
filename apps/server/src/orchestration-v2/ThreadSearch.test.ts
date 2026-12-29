@@ -929,10 +929,10 @@ it.layer(layerTest)("ThreadSearch.searchOlderSettled", (it) => {
               {
                 tracker: IssueTrackerKind.make("github"),
                 host: "github.com",
-                scope: "babakhalid/recursive_research",
+                scope: "babakhalid/Fihriya",
                 key: "41",
                 projectId: project,
-                url: "https://github.com/babakhalid/recursive_research/issues/41",
+                url: "https://github.com/babakhalid/Fihriya/issues/41",
                 source: "manual",
                 linkedAt: DateTime.formatIso(old),
                 displayKey: "#41",

@@ -4369,7 +4369,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     description:
       "Fihriya helps researchers write and review papers with a team of agents they lead.",
     license: "MIT",
-    homepage: "https://github.com/babakhalid/recursive_research",
+    homepage: "https://github.com/babakhalid/Fihriya",
     author: "Khalid Baba",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(

@@ -729,7 +729,7 @@ if ! fihriya_runtime_ready; then
     elif command -v wget >/dev/null 2>&1; then wget -q --timeout=30 --tries=1 "$1" -O "$2"
     else printf 'Remote host needs curl or wget to download %s.\\n' "$FIHRIYA_ARCHIVE" >&2; exit 1
     fi || {
-      printf 'Could not download fihriya %s from %s. If this host cannot reach it, install fihriya %s on it with https://raw.githubusercontent.com/babakhalid/recursive_research/main/scripts/install.sh (FIHRIYA_VERSION=%s; FIHRIYA_RELEASE_BASE_URL selects a mirror).\\n' "$FIHRIYA_ARCHIVE_VERSION" "$FIHRIYA_RELEASE_BASE_URL_SHOWN" "$FIHRIYA_ARCHIVE_VERSION" "$FIHRIYA_ARCHIVE_VERSION" >&2
+      printf 'Could not download fihriya %s from %s. If this host cannot reach it, install fihriya %s on it with https://raw.githubusercontent.com/babakhalid/Fihriya/main/scripts/install.sh (FIHRIYA_VERSION=%s; FIHRIYA_RELEASE_BASE_URL selects a mirror).\\n' "$FIHRIYA_ARCHIVE_VERSION" "$FIHRIYA_RELEASE_BASE_URL_SHOWN" "$FIHRIYA_ARCHIVE_VERSION" "$FIHRIYA_ARCHIVE_VERSION" >&2
       exit 1
     }
   }

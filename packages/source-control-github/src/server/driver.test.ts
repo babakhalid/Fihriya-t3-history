@@ -9,7 +9,7 @@ import * as GitHubRest from "./GitHubRest.ts";
 describe("starred", () => {
   it.effect("checks and stars only a valid repository, true only on 204", () => {
     const paths: Array<string> = [];
-    const starred = new Set(["user/starred/babakhalid/recursive_research"]);
+    const starred = new Set(["user/starred/babakhalid/Fihriya"]);
     const api = Layer.mock(GitHubRest.GitHubRest)({
       rest: (input) => {
         paths.push(`${input.method ?? "GET"} ${input.path}`);
@@ -32,18 +32,18 @@ describe("starred", () => {
     return Effect.gen(function* () {
       const isStarred = yield* makeIsRepositoryStarred;
       const star = yield* makeStarRepository;
-      assert.isTrue(yield* isStarred("github.com", "babakhalid/recursive_research"));
+      assert.isTrue(yield* isStarred("github.com", "babakhalid/Fihriya"));
       assert.isFalse(yield* isStarred("github.com", "pingdotgg/uploadthing"));
-      assert.isFalse(yield* isStarred("github.com", "babakhalid/recursive_research/../../user"));
+      assert.isFalse(yield* isStarred("github.com", "babakhalid/Fihriya/../../user"));
       assert.isFalse(yield* isStarred("github.com", "../repos"));
-      assert.isTrue(yield* star("github.com", "babakhalid/recursive_research"));
+      assert.isTrue(yield* star("github.com", "babakhalid/Fihriya"));
       assert.isFalse(yield* star("github.com", "pingdotgg/uploadthing"));
-      assert.isFalse(yield* star("github.com", "babakhalid/recursive_research/../../user"));
+      assert.isFalse(yield* star("github.com", "babakhalid/Fihriya/../../user"));
       assert.isFalse(yield* star("github.com", "../repos"));
       assert.deepStrictEqual(paths, [
-        "GET user/starred/babakhalid/recursive_research",
+        "GET user/starred/babakhalid/Fihriya",
         "GET user/starred/pingdotgg/uploadthing",
-        "PUT user/starred/babakhalid/recursive_research",
+        "PUT user/starred/babakhalid/Fihriya",
         "PUT user/starred/pingdotgg/uploadthing",
       ]);
     }).pipe(Effect.provide(api));

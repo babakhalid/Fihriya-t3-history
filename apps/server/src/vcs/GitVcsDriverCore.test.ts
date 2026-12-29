@@ -10462,45 +10462,40 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         yield* initRepoWithCommit(cwd);
         const driver = yield* GitVcsDriver.GitVcsDriver;
 
-        yield* git(cwd, [
-          "remote",
-          "add",
-          "origin",
-          "https://github.com/babakhalid/recursive_research.git",
-        ]);
+        yield* git(cwd, ["remote", "add", "origin", "https://github.com/babakhalid/Fihriya.git"]);
 
         const reusedForSsh = yield* driver.ensureRemote({
           cwd,
           preferredName: "pingdotgg",
-          url: "git@github.com:babakhalid/recursive_research.git",
+          url: "git@github.com:babakhalid/Fihriya.git",
         });
         assert.equal(reusedForSsh, "origin");
 
         const reusedForSshScheme = yield* driver.ensureRemote({
           cwd,
           preferredName: "pingdotgg",
-          url: "ssh://git@github.com/babakhalid/recursive_research",
+          url: "ssh://git@github.com/babakhalid/Fihriya",
         });
         assert.equal(reusedForSshScheme, "origin");
 
         const reusedForBareSshScheme = yield* driver.ensureRemote({
           cwd,
           preferredName: "pingdotgg",
-          url: "ssh://github.com/babakhalid/recursive_research",
+          url: "ssh://github.com/babakhalid/Fihriya",
         });
         assert.equal(reusedForBareSshScheme, "origin");
 
         const reusedForSshPort = yield* driver.ensureRemote({
           cwd,
           preferredName: "pingdotgg",
-          url: "ssh://git@github.com:22/babakhalid/recursive_research",
+          url: "ssh://git@github.com:22/babakhalid/Fihriya",
         });
         assert.equal(reusedForSshPort, "origin");
 
         const reusedForSshWithPort = yield* driver.ensureRemote({
           cwd,
           preferredName: "pingdotgg",
-          url: "ssh://git@github.com:22/babakhalid/recursive_research.git",
+          url: "ssh://git@github.com:22/babakhalid/Fihriya.git",
         });
         assert.equal(reusedForSshWithPort, "origin");
 

@@ -47,10 +47,10 @@ const LIST_RESULT: PullRequestListResult = {
       host: "github.com",
       projectId: "project-1" as PullRequestListResult["entries"][number]["projectId"],
       projectTitle: "fihriya",
-      repository: "babakhalid/recursive_research",
+      repository: "babakhalid/Fihriya",
       number: 1,
       title: "Add a pull requests page",
-      url: "https://github.com/babakhalid/recursive_research/pull/1",
+      url: "https://github.com/babakhalid/Fihriya/pull/1",
       author: { login: "octocat", name: null, avatarUrl: null },
       headBranch: "feat/page",
       baseBranch: "main",
@@ -67,7 +67,7 @@ const LIST_RESULT: PullRequestListResult = {
   ],
   errors: [],
   truncated: false,
-  nextCursors: { "github.com babakhalid/recursive_research": "2026-07-02T00:00:00Z|1|1" },
+  nextCursors: { "github.com babakhalid/Fihriya": "2026-07-02T00:00:00Z|1|1" },
 };
 
 describe("PullRequestListResult", () => {

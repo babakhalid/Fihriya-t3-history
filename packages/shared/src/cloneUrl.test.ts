@@ -112,11 +112,11 @@ describe("cloneUrlForProtocol", () => {
   });
 
   it("switches between scp-style SSH and HTTPS", () => {
-    expect(cloneUrlForProtocol("git@github.com:babakhalid/recursive_research.git", "https")).toBe(
-      "https://github.com/babakhalid/recursive_research.git",
+    expect(cloneUrlForProtocol("git@github.com:babakhalid/Fihriya.git", "https")).toBe(
+      "https://github.com/babakhalid/Fihriya.git",
     );
-    expect(cloneUrlForProtocol("https://github.com/babakhalid/recursive_research.git", "ssh")).toBe(
-      "git@github.com:babakhalid/recursive_research.git",
+    expect(cloneUrlForProtocol("https://github.com/babakhalid/Fihriya.git", "ssh")).toBe(
+      "git@github.com:babakhalid/Fihriya.git",
     );
     expect(cloneUrlForProtocol("ssh://git@gitlab.com/group/sub/repo.git", "https")).toBe(
       "https://gitlab.com/group/sub/repo.git",

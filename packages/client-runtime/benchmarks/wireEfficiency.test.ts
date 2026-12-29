@@ -839,10 +839,10 @@ const measurePullRequestUnrelatedRefreshRefetches = Effect.fn(
   const makeSummary = (number: number): PullRequestSummary => ({
     provider: SourceControlProviderKind.make("github"),
     projectId: PROJECT_ID,
-    repository: "babakhalid/recursive_research",
+    repository: "babakhalid/Fihriya",
     number,
     title: `PR #${number}`,
-    url: `https://github.com/babakhalid/recursive_research/pull/${number}`,
+    url: `https://github.com/babakhalid/Fihriya/pull/${number}`,
     state: "open",
     headBranch: `feat/pr-${number}`,
     baseBranch: "main",
@@ -884,7 +884,7 @@ const measurePullRequestUnrelatedRefreshRefetches = Effect.fn(
           const linkedSummaries = createLinkedPullRequestSummaryAtomFamily(runtime);
           const refs = prNumbers.map((number): PullRequestRef => ({
             projectId: PROJECT_ID,
-            repository: "babakhalid/recursive_research",
+            repository: "babakhalid/Fihriya",
             number,
           }));
           const atoms = refs.map((input) => linkedSummaries({ environmentId: ENV_ID, input }));
@@ -909,9 +909,7 @@ const measurePullRequestUnrelatedRefreshRefetches = Effect.fn(
                   scope: {
                     projectId: PROJECT_ID,
                     projectIds: [PROJECT_ID],
-                    repositories: [
-                      { host: "github.com", repository: "babakhalid/recursive_research" },
-                    ],
+                    repositories: [{ host: "github.com", repository: "babakhalid/Fihriya" }],
                     reference: refs[0],
                   },
                   reason: "mutation",

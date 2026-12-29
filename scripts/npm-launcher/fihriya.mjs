@@ -82,7 +82,7 @@ async function install(dir, key) {
   const archive = `fihriya-${version}-${key}.${process.platform === "win32" ? "zip" : "tar.gz"}`;
   const base = (
     process.env.FIHRIYA_RELEASE_BASE_URL ||
-    "https://github.com/babakhalid/recursive_research/releases/download"
+    "https://github.com/babakhalid/Fihriya/releases/download"
   ).replace(/\/+$/, "");
   const sums = await (await get(`${base}/v${version}/SHA256SUMS`)).text();
   const expected = /^([0-9a-f]{64})\s+\*?(.+)$/im;
@@ -182,7 +182,7 @@ async function main() {
   if (!SUPPORTED.includes(key)) {
     throw new Error(
       `no Fihriya CLI build is available for ${key} (supported: ${SUPPORTED.join(", ")}).\n` +
-        "The desktop app is at https://github.com/babakhalid/recursive_research/releases",
+        "The desktop app is at https://github.com/babakhalid/Fihriya/releases",
     );
   }
   const dir = path.join(fihriyaHome(), "runtime", "versions", version);

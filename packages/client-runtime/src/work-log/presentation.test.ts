@@ -184,7 +184,7 @@ describe("resolveWorkEntryToolPresentation", () => {
     expect(workEntryDisplayIndicatesToolFailure(childFailure)).toBe(false);
   });
   it.each(["merged", "closed"])("does not claim a watch on a pull request already %s", (state) => {
-    const input = { url: "https://github.com/babakhalid/recursive_research/pull/12" };
+    const input = { url: "https://github.com/babakhalid/Fihriya/pull/12" };
     // Clients only receive the compact form of a tool's output.
     const watchCall = (output: Record<string, unknown>) =>
       resolveWorkEntryToolPresentation({

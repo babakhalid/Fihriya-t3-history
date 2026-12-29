@@ -78,9 +78,9 @@ describe("resolveActiveReferenceCopyTarget", () => {
   };
   const linkedPr: ThreadPullRequestLink = {
     host: "github.com",
-    repository: "babakhalid/recursive_research",
+    repository: "babakhalid/Fihriya",
     number: 99,
-    url: "https://github.com/babakhalid/recursive_research/pull/99",
+    url: "https://github.com/babakhalid/Fihriya/pull/99",
     source: "manual",
     linkedAt: "2026-01-01T00:00:00.000Z",
     snapshot: null,
@@ -141,10 +141,10 @@ describe("resolveActiveReferenceCopyTarget", () => {
     expect(
       resolveActiveReferenceCopyTarget({
         activeSurface: {
-          id: "pull-request:github.com:babakhalid/recursive_research#14",
+          id: "pull-request:github.com:babakhalid/Fihriya#14",
           kind: "pull-request",
           projectId: "proj-1",
-          repository: "babakhalid/recursive_research",
+          repository: "babakhalid/Fihriya",
           number: 14,
         },
         pullRequestUrl: null,

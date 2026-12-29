@@ -85,17 +85,11 @@ describe("GitCafe repository page URLs", () => {
 
   it("reads repository URLs from commits, releases and list pages but not reserved paths", () => {
     for (const [pageUrl, expected] of [
+      ["https://git.cafe/babakhalid/Fihriya/commits/main", "https://git.cafe/babakhalid/Fihriya"],
+      ["https://git.cafe/babakhalid/Fihriya/releases", "https://git.cafe/babakhalid/Fihriya"],
       [
-        "https://git.cafe/babakhalid/recursive_research/commits/main",
-        "https://git.cafe/babakhalid/recursive_research",
-      ],
-      [
-        "https://git.cafe/babakhalid/recursive_research/releases",
-        "https://git.cafe/babakhalid/recursive_research",
-      ],
-      [
-        "https://alice:tok@staging.git.cafe:8443/babakhalid/recursive_research/pulls/?state=open#top",
-        "https://alice:tok@staging.git.cafe:8443/babakhalid/recursive_research",
+        "https://alice:tok@staging.git.cafe:8443/babakhalid/Fihriya/pulls/?state=open#top",
+        "https://alice:tok@staging.git.cafe:8443/babakhalid/Fihriya",
       ],
     ] as const) {
       expect(repositoryUrl(pageUrl), pageUrl).toBe(expected);

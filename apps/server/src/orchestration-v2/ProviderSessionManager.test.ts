@@ -2448,9 +2448,9 @@ it.effect("a pull request watch started by the current run counts as a pending w
                 pullRequests: [
                   {
                     host: "github.com",
-                    repository: "babakhalid/recursive_research",
+                    repository: "babakhalid/Fihriya",
                     number: 1,
-                    url: "https://github.com/babakhalid/recursive_research/pull/1",
+                    url: "https://github.com/babakhalid/Fihriya/pull/1",
                     source: "agent",
                     linkedAt: later,
                     snapshot: null,

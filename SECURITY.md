@@ -1,6 +1,6 @@
 # Security
 
-Please report a vulnerability in private, through [GitHub's security advisories](https://github.com/babakhalid/recursive_research/security/advisories/new). Do not open a public issue.
+Please report a vulnerability in private, through [GitHub's security advisories](https://github.com/babakhalid/Fihriya/security/advisories/new). Do not open a public issue.
 
 ## What to know
 

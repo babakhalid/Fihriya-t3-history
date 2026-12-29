@@ -1,7 +1,7 @@
 # Installs the Fihriya CLI from a GitHub Release archive on Windows. Needs
 # only PowerShell 5.1+; no Node, npm, or compiler.
 #
-#   irm https://raw.githubusercontent.com/babakhalid/recursive_research/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/babakhalid/Fihriya/main/scripts/install.ps1 | iex
 #
 # Environment:
 #   FIHRIYA_CHANNEL           release train to follow: stable, nightly, or preview
@@ -16,7 +16,7 @@
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = "babakhalid/recursive_research"
+$repo = "babakhalid/Fihriya"
 $baseUrl = if ($env:FIHRIYA_RELEASE_BASE_URL) { $env:FIHRIYA_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
 $fihriyaHome = if ($env:FIHRIYA_HOME) { $env:FIHRIYA_HOME } else { Join-Path $HOME ".fihriya-app" }
 $binDir = if ($env:FIHRIYA_INSTALL_BIN_DIR) { $env:FIHRIYA_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }

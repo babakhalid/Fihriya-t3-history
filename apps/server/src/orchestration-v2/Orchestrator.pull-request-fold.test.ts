@@ -34,8 +34,8 @@ const link = (
 });
 
 it("keeps a visible, watched companion duplicate over a dismissed first link", () => {
-  const dismissed = link("babakhalid/recursive_research.private", { source: "stack-dismissed" });
-  const visible = link("babakhalid/recursive_research", { watch });
+  const dismissed = link("babakhalid/Fihriya.private", { source: "stack-dismissed" });
+  const visible = link("babakhalid/Fihriya", { watch });
   const other = link("pingdotgg/other");
 
   const folded = foldDuplicatesInto(dismissed, [dismissed, other, visible]);
@@ -45,8 +45,8 @@ it("keeps a visible, watched companion duplicate over a dismissed first link", (
 });
 
 it("moves a duplicate's watch onto the first visible link", () => {
-  const first = link("babakhalid/recursive_research.private");
-  const watched = link("babakhalid/recursive_research", { watch });
+  const first = link("babakhalid/Fihriya.private");
+  const watched = link("babakhalid/Fihriya", { watch });
 
   const folded = foldDuplicatesInto(first, [first, watched]);
 

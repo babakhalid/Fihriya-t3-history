@@ -8,7 +8,7 @@ import type { ProjectScopedServerSettingKey, ServerSettings } from "./settings.t
 export const FIHRIYA_PROJECT_FILE_NAME = "fihriya.project.json";
 
 export const FIHRIYA_PROJECT_FILE_SCHEMA_URL =
-  "https://raw.githubusercontent.com/babakhalid/recursive_research/main/docs/fihriya.project.schema.json";
+  "https://raw.githubusercontent.com/babakhalid/Fihriya/main/docs/fihriya.project.schema.json";
 
 const FIHRIYA_PROJECT_FILE_PATH_MAX_LENGTH = 512;
 const FIHRIYA_PROJECT_FILE_COMMAND_MAX_LENGTH = 4096;

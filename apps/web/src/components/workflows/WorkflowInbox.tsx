@@ -101,7 +101,7 @@ const EVERY_KIND = "*";
 const EVERY_WORKFLOW = "";
 const SKELETON_ROWS = Array.from({ length: 14 }, (_, index) => index);
 const WORKFLOWS_GUIDE_URL =
-  "https://github.com/babakhalid/recursive_research/blob/fihriya-v3/docs/user/workflows.md";
+  "https://github.com/babakhalid/Fihriya/blob/fihriya-v3/docs/user/workflows.md";
 
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
