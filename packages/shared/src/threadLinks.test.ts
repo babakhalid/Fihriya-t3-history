@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { EnvironmentId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@fihriya/contracts/environment";
 import { mSource } from "gt-i18n";
 import type { Nodes } from "mdast";
 import remarkParse from "remark-parse";
@@ -56,54 +56,54 @@ describe("thread link destinations", () => {
 
 describe("thread links", () => {
   it("takes the ids verbatim, percent escapes included", () => {
-    expect(parseThreadLinkHref("t3-thread://v1/mcp:1234")).toEqual(v1("mcp:1234"));
-    expect(parseThreadLinkHref("t3-thread://v1/thread:delegated-task:mcp%3A1")).toEqual(
+    expect(parseThreadLinkHref("fihriya-thread://v1/mcp:1234")).toEqual(v1("mcp:1234"));
+    expect(parseThreadLinkHref("fihriya-thread://v1/thread:delegated-task:mcp%3A1")).toEqual(
       v1("thread:delegated-task:mcp%3A1"),
     );
-    expect(parseThreadLinkHref("t3-thread://v2/env-1/thread:a/b%3A1")).toEqual(
+    expect(parseThreadLinkHref("fihriya-thread://v2/env-1/thread:a/b%3A1")).toEqual(
       ref("env-1", "thread:a/b%3A1"),
     );
   });
 
   it("rejects other links and an empty id", () => {
-    expect(parseThreadLinkHref("https://t3.codes")).toBeNull();
-    expect(parseThreadLinkHref("t3-thread://v1/")).toBeNull();
-    expect(parseThreadLinkHref("t3-thread://v1/ ")).toBeNull();
-    expect(parseThreadLinkHref("t3-thread://v2/env-1")).toBeNull();
-    expect(parseThreadLinkHref("t3-thread://v2/env-1/")).toBeNull();
-    expect(parseThreadLinkHref("t3-thread://v2//chat-1")).toBeNull();
+    expect(parseThreadLinkHref("https://www.fihriya.com")).toBeNull();
+    expect(parseThreadLinkHref("fihriya-thread://v1/")).toBeNull();
+    expect(parseThreadLinkHref("fihriya-thread://v1/ ")).toBeNull();
+    expect(parseThreadLinkHref("fihriya-thread://v2/env-1")).toBeNull();
+    expect(parseThreadLinkHref("fihriya-thread://v2/env-1/")).toBeNull();
+    expect(parseThreadLinkHref("fihriya-thread://v2//chat-1")).toBeNull();
   });
 
   it("titles a v2 link from its own environment and writes it with that title", () => {
     const title = titlesIn({ local: { t1: "Here" }, there: { t1: "There" } });
     expect(
       relabelThreadLinks(
-        "<t3-thread://v2/there/t1> and [old](t3-thread://v2/local/t1)",
+        "<fihriya-thread://v2/there/t1> and [old](fihriya-thread://v2/local/t1)",
         local,
         title,
       ),
-    ).toBe("[There](t3-thread://v2/there/t1) and [Here](t3-thread://v2/local/t1)");
+    ).toBe("[There](fihriya-thread://v2/there/t1) and [Here](fihriya-thread://v2/local/t1)");
   });
 
   it("turns a v2 link it cannot resolve into plain text, never the raw link", () => {
     expect(
       relabelThreadLinks(
-        "<t3-thread://v2/there/t1>, <t3-thread://v2/local/t1>, [Old title](t3-thread://v2/there/t1)",
+        "<fihriya-thread://v2/there/t1>, <fihriya-thread://v2/local/t1>, [Old title](fihriya-thread://v2/there/t1)",
         local,
         () => undefined,
       ),
     ).toBe("Thread on another machine, Thread no longer available, Old title");
-    expect(relabelThreadLinks("[Old](t3-thread://v1/t1)", local, () => undefined)).toBe(
-      "[Old](t3-thread://v1/t1)",
+    expect(relabelThreadLinks("[Old](fihriya-thread://v1/t1)", local, () => undefined)).toBe(
+      "[Old](fihriya-thread://v1/t1)",
     );
-    expect(relabelThreadLinks("See <t3-thread://v1/gone>", local, () => undefined, japanese)).toBe(
-      "See スレッドは利用できなくなりました",
-    );
+    expect(
+      relabelThreadLinks("See <fihriya-thread://v1/gone>", local, () => undefined, japanese),
+    ).toBe("See スレッドは利用できなくなりました");
   });
 
   it("shows a title with square brackets as written", () => {
     const relabeled = relabelThreadLinks(
-      "See <t3-thread://v2/local/t1>",
+      "See <fihriya-thread://v2/local/t1>",
       local,
       () => "[Project] Set up API key",
     );
@@ -120,79 +120,83 @@ describe("thread links", () => {
 
   it("leaves links inside code spans and fences as written", () => {
     const markdown = [
-      "Live [old](t3-thread://v1/t1), literal `[old](t3-thread://v1/t1)`.",
+      "Live [old](fihriya-thread://v1/t1), literal `[old](fihriya-thread://v1/t1)`.",
       "```md",
-      "<t3-thread://v2/local/t1>",
+      "<fihriya-thread://v2/local/t1>",
       "```",
-      "After <t3-thread://v2/local/t1>",
+      "After <fihriya-thread://v2/local/t1>",
     ].join("\n");
     expect(relabelThreadLinks(markdown, local, () => "New")).toBe(
       [
-        "Live [New](t3-thread://v1/t1), literal `[old](t3-thread://v1/t1)`.",
+        "Live [New](fihriya-thread://v1/t1), literal `[old](fihriya-thread://v1/t1)`.",
         "```md",
-        "<t3-thread://v2/local/t1>",
+        "<fihriya-thread://v2/local/t1>",
         "```",
-        "After [New](t3-thread://v2/local/t1)",
+        "After [New](fihriya-thread://v2/local/t1)",
       ].join("\n"),
     );
     const nested = [
       "> > ```md",
-      ">> <t3-thread://v2/local/t1>",
+      ">> <fihriya-thread://v2/local/t1>",
       ">>```",
-      "> > <t3-thread://v2/local/t1>",
+      "> > <fihriya-thread://v2/local/t1>",
     ];
     expect(relabelThreadLinks(nested.join("\n"), local, () => "New")).toBe(
-      [...nested.slice(0, 3), "> > [New](t3-thread://v2/local/t1)"].join("\n"),
+      [...nested.slice(0, 3), "> > [New](fihriya-thread://v2/local/t1)"].join("\n"),
     );
-    const deepNested = "> > > > > ```\n> > > > > <t3-thread://v2/local/t1> ```";
+    const deepNested = "> > > > > ```\n> > > > > <fihriya-thread://v2/local/t1> ```";
     expect(relabelThreadLinks(deepNested, local, () => "New")).toBe(deepNested);
     const labels: Array<string | undefined> = [];
-    const separated = "[Label\u2028> > example](t3-thread://v1/t1)";
+    const separated = "[Label\u2028> > example](fihriya-thread://v1/t1)";
     expect(replaceThreadLinks(separated, (_link, label) => void labels.push(label))).toBe(
       separated,
     );
     expect(labels).toEqual(["Label\u2028> > example"]);
-    for (const escaped of ["\\``<t3-thread://v2/env-1/t1>`", "\\```<t3-thread://v2/env-1/t1>``"]) {
+    for (const escaped of [
+      "\\``<fihriya-thread://v2/env-1/t1>`",
+      "\\```<fihriya-thread://v2/env-1/t1>``",
+    ]) {
       expect(threadLinkRefs(escaped, local)).toEqual([]);
     }
-    const indented = "    <t3-thread://v2/local/demo>\n\nSee <t3-thread://v2/local/prose>";
+    const indented =
+      "    <fihriya-thread://v2/local/demo>\n\nSee <fihriya-thread://v2/local/prose>";
     expect(threadLinkRefs(indented, local)).toEqual([ref("local", "prose")]);
     expect(relabelThreadLinks(indented, local, () => "New")).toBe(
-      "    <t3-thread://v2/local/demo>\n\nSee [New](t3-thread://v2/local/prose)",
+      "    <fihriya-thread://v2/local/demo>\n\nSee [New](fihriya-thread://v2/local/prose)",
     );
-    expect(relabelThreadLinks("\t<t3-thread://v2/local/demo>", local, () => "New")).toBe(
-      "\t<t3-thread://v2/local/demo>",
+    expect(relabelThreadLinks("\t<fihriya-thread://v2/local/demo>", local, () => "New")).toBe(
+      "\t<fihriya-thread://v2/local/demo>",
     );
-    expect(relabelThreadLinks(">     <t3-thread://v2/local/demo>", local, () => "New")).toBe(
-      ">     <t3-thread://v2/local/demo>",
+    expect(relabelThreadLinks(">     <fihriya-thread://v2/local/demo>", local, () => "New")).toBe(
+      ">     <fihriya-thread://v2/local/demo>",
     );
-    expect(relabelThreadLinks("Intro\n    <t3-thread://v2/local/prose>", local, () => "New")).toBe(
-      "Intro\n    [New](t3-thread://v2/local/prose)",
-    );
+    expect(
+      relabelThreadLinks("Intro\n    <fihriya-thread://v2/local/prose>", local, () => "New"),
+    ).toBe("Intro\n    [New](fihriya-thread://v2/local/prose)");
     for (const eol of ["\n", "\r\n", "\r"]) {
-      const unclosed = `Open \`tick${eol}${eol}See <t3-thread://v2/local/t1> \``;
+      const unclosed = `Open \`tick${eol}${eol}See <fihriya-thread://v2/local/t1> \``;
       expect(threadLinkRefs(unclosed, local)).toEqual([ref("local", "t1")]);
-      const closed = `Open \`tick${eol}See <t3-thread://v2/local/t1> \``;
+      const closed = `Open \`tick${eol}See <fihriya-thread://v2/local/t1> \``;
       expect(threadLinkRefs(closed, local)).toEqual([]);
     }
     // Code spans and autolinks bind tighter than link brackets.
     for (const literal of [
-      "See [label `](t3-thread://v2/local/t1)`",
-      "[see <https://example.com/a](t3-thread://v2/local/t1)>",
+      "See [label `](fihriya-thread://v2/local/t1)`",
+      "[see <https://example.com/a](fihriya-thread://v2/local/t1)>",
     ]) {
       expect(relabelThreadLinks(literal, local, () => "New")).toBe(literal);
     }
     expect(
       relabelThreadLinks(
-        "Note [x `a](b)` see <t3-thread://v2/local/t1> in `src/app.ts`",
+        "Note [x `a](b)` see <fihriya-thread://v2/local/t1> in `src/app.ts`",
         local,
         () => "New",
       ),
-    ).toBe("Note [x `a](b)` see [New](t3-thread://v2/local/t1) in `src/app.ts`");
+    ).toBe("Note [x `a](b)` see [New](fihriya-thread://v2/local/t1) in `src/app.ts`");
   });
 
   it("reads fences next to lists as Markdown does", () => {
-    const link = (id: string) => `<t3-thread://v2/local/${id}>`;
+    const link = (id: string) => `<fihriya-thread://v2/local/${id}>`;
     const refs = (lines: string[]) =>
       threadLinkRefs(lines.join("\n"), local).map(({ threadId }) => threadId);
     expect(refs(["- See " + link("item"), "```", link("code"), "```", link("after")])).toEqual([
@@ -212,7 +216,7 @@ describe("thread links", () => {
   it("lists the threads a message's links can name, outside code", () => {
     expect(
       threadLinkRefs(
-        "<t3-thread://v2/there/t1> [a](t3-thread://v1/t%3A2) `<t3-thread://v2/code/t3>`",
+        "<fihriya-thread://v2/there/t1> [a](fihriya-thread://v1/t%3A2) `<fihriya-thread://v2/code/fihriya>`",
         local,
       ),
     ).toEqual([ref("there", "t1"), ref("local", "t%3A2"), ref("local", "t:2")]);
@@ -229,18 +233,18 @@ describe("thread links", () => {
         return match;
       });
     });
-    expect(threadLinkRefs("<t3-thread://v2/local/t1> [a](t3-thread://v2/there/t2)", local)).toEqual(
-      [ref("local", "t1"), ref("there", "t2")],
-    );
+    expect(
+      threadLinkRefs("<fihriya-thread://v2/local/t1> [a](fihriya-thread://v2/there/t2)", local),
+    ).toEqual([ref("local", "t1"), ref("there", "t2")]);
   });
 
   it("keeps a title's backslashes and markup characters as written", () => {
     const title = String.raw`C:\*draft [x] snake\_case *em* C:\draft*notes*&copy;[x]`;
-    const link = String.raw`[C:&#92;&#42;draft \[x\] snake\\\_case \*em\* C:&#92;draft&#42;notes&#42;&#38;copy;&#91;x&#93;](t3-thread://v2/there/t1)`;
+    const link = String.raw`[C:&#92;&#42;draft \[x\] snake\\\_case \*em\* C:&#92;draft&#42;notes&#42;&#38;copy;&#91;x&#93;](fihriya-thread://v2/there/t1)`;
     expect(formatThreadLink(ref("there", "t1"), title)).toBe(link);
     expect(threadLinkLabelText(link.slice(1, link.indexOf("](")))).toBe(title);
     expect(threadLinkRefs(link, local)).toEqual([ref("there", "t1")]);
-    expect(relabelThreadLinks("<t3-thread://v2/there/t1>", local, () => title)).toBe(link);
+    expect(relabelThreadLinks("<fihriya-thread://v2/there/t1>", local, () => title)).toBe(link);
     expect(relabelThreadLinks(link, local, () => title)).toBe(link);
   });
 
@@ -265,14 +269,14 @@ describe("thread links", () => {
 
   it("keeps a link whose title ends a drive path with a backslash", () => {
     for (const title of ["C:\\draft\\", "C:\\", "C:\\*draft\\"]) {
-      const link = relabelThreadLinks("<t3-thread://v2/there/t1>", local, () => title);
+      const link = relabelThreadLinks("<fihriya-thread://v2/there/t1>", local, () => title);
       expect(threadLinkRefs(link, local)).toEqual([ref("there", "t1")]);
       expect(threadLinkLabelText(link.slice(1, link.lastIndexOf("](")))).toBe(title);
     }
   });
 
   it("escapes a written label once when it stands in for the title", () => {
-    const written = String.raw`[\*draft\* \[Data\] back\\slash](t3-thread://v2/there/t1)`;
+    const written = String.raw`[\*draft\* \[Data\] back\\slash](fihriya-thread://v2/there/t1)`;
     expect(relabelThreadLinks(written, local, (_ref, label) => label)).toBe(written);
     expect(relabelThreadLinks(written, local, () => "")).toBe(written);
   });
@@ -280,22 +284,22 @@ describe("thread links", () => {
   it("reads a written label as the text it shows when it stands in for the title", () => {
     const title = (_ref: ScopedThreadRef, label: string | undefined) => label;
     expect(
-      relabelThreadLinks("[R&amp;D *notes* `v2`](t3-thread://v2/there/t1)", local, title),
-    ).toBe("[R\\&D notes v2](t3-thread://v2/there/t1)");
-    expect(relabelThreadLinks("[# Plan](t3-thread://v2/there/t1)", local, title)).toBe(
-      "[# Plan](t3-thread://v2/there/t1)",
+      relabelThreadLinks("[R&amp;D *notes* `v2`](fihriya-thread://v2/there/t1)", local, title),
+    ).toBe("[R\\&D notes v2](fihriya-thread://v2/there/t1)");
+    expect(relabelThreadLinks("[# Plan](fihriya-thread://v2/there/t1)", local, title)).toBe(
+      "[# Plan](fihriya-thread://v2/there/t1)",
     );
-    expect(relabelThreadLinks("[first\\\nsecond](t3-thread://v2/there/t1)", local, title)).toBe(
-      "[first second](t3-thread://v2/there/t1)",
-    );
-    expect(relabelThreadLinks("[![Logo](logo.png)](t3-thread://v2/there/t1)", local, title)).toBe(
-      "[Logo](t3-thread://v2/there/t1)",
-    );
+    expect(
+      relabelThreadLinks("[first\\\nsecond](fihriya-thread://v2/there/t1)", local, title),
+    ).toBe("[first second](fihriya-thread://v2/there/t1)");
+    expect(
+      relabelThreadLinks("[![Logo](logo.png)](fihriya-thread://v2/there/t1)", local, title),
+    ).toBe("[Logo](fihriya-thread://v2/there/t1)");
   });
 
   it("writes a titleless autolink that opens that exact thread", () => {
     const link = formatThreadLink(ref("env-1", "thread:delegated-task:mcp%3A1"));
-    expect(link).toBe("<t3-thread://v2/env-1/thread:delegated-task:mcp%3A1>");
+    expect(link).toBe("<fihriya-thread://v2/env-1/thread:delegated-task:mcp%3A1>");
     expect(parseThreadLinkHref(link.slice(1, -1))).toEqual(
       ref("env-1", "thread:delegated-task:mcp%3A1"),
     );
@@ -304,16 +308,20 @@ describe("thread links", () => {
 
 describe("hosted thread links", () => {
   it("reads either thread route on an app origin, and nothing else there", () => {
-    const origins = ["https://t3.example.com:8443"];
+    const origins = ["https://fihriya.example.com:8443"];
     const thread = { environmentId: "env-1", threadId: "thread-1", hosted: true };
     for (const path of ["/threads/env-1/thread-1", "/env-1/thread-1"]) {
-      expect(parseThreadLinkHref(`https://t3.example.com:8443${path}`, origins)).toEqual(thread);
-      expect(parseThreadLinkHref(`https://t3.example.com:8443${path}`)).toBeNull();
-      expect(parseThreadLinkHref(`https://t3.example.com:9443${path}`, origins)).toBeNull();
-      expect(parseThreadLinkHref(`https://t3.example.com:8443${path}?x=1`, origins)).toBeNull();
+      expect(parseThreadLinkHref(`https://fihriya.example.com:8443${path}`, origins)).toEqual(
+        thread,
+      );
+      expect(parseThreadLinkHref(`https://fihriya.example.com:8443${path}`)).toBeNull();
+      expect(parseThreadLinkHref(`https://fihriya.example.com:9443${path}`, origins)).toBeNull();
+      expect(
+        parseThreadLinkHref(`https://fihriya.example.com:8443${path}?x=1`, origins),
+      ).toBeNull();
     }
     for (const path of ["/api/environment", "/settings/about", "/draft/draft-1", "/a/b/c"]) {
-      expect(parseThreadLinkHref(`https://t3.example.com:8443${path}`, origins)).toBeNull();
+      expect(parseThreadLinkHref(`https://fihriya.example.com:8443${path}`, origins)).toBeNull();
     }
   });
 
@@ -322,8 +330,8 @@ describe("hosted thread links", () => {
     const link = hostedThreadLink(thread);
     expect(link).toBe("https://fihriya.invalid/threads/env%2E1/thread%3Adelegated%2Fmcp%253A1%2E");
     expect(parseThreadLinkHref(link)).toEqual({ ...thread, hosted: true });
-    expect(hostedThreadLink(thread, "https://preview.t3.codes/")).toMatch(
-      /^https:\/\/preview\.t3\.codes\/threads\//,
+    expect(hostedThreadLink(thread, "https://preview.fihriya.com/")).toMatch(
+      /^https:\/\/preview\.fihriya\.com\/threads\//,
     );
 
     const literal = ref("local", "task%3A1");
@@ -340,7 +348,7 @@ describe("hosted thread links", () => {
         local,
         titlesIn({ local: { "task%3A1": "Literal", "task:1": "Other" } }),
       ),
-    ).toBe("[Literal](t3-thread://v2/local/task%3A1)");
+    ).toBe("[Literal](fihriya-thread://v2/local/task%3A1)");
   });
 
   it("reads only a bare thread path on the hosted app", () => {
@@ -390,13 +398,13 @@ describe("hosted thread links", () => {
       ),
     ).toBe(
       [
-        "See [There](t3-thread://v2/there/t1).",
-        "See [Dotted](t3-thread://v2/local/task.foo).",
-        "Did you check [There](t3-thread://v2/there/t1)?",
-        "([There](t3-thread://v2/there/t1)?)",
+        "See [There](fihriya-thread://v2/there/t1).",
+        "See [Dotted](fihriya-thread://v2/local/task.foo).",
+        "Did you check [There](fihriya-thread://v2/there/t1)?",
+        "([There](fihriya-thread://v2/there/t1)?)",
         "https://fihriya.invalid/threads/there/t1?.x",
-        "[There](t3-thread://v2/there/t1)",
-        "[There](t3-thread://v2/there/t1)",
+        "[There](fihriya-thread://v2/there/t1)",
+        "[There](fihriya-thread://v2/there/t1)",
         "`https://fihriya.invalid/threads/there/t1`",
         "https://fihriya.invalid/threads/there/t1?prompt=go",
         "https://fihriya.invalid/threads/local/task.foo?prompt=go",
@@ -404,9 +412,9 @@ describe("hosted thread links", () => {
         "https://fihriya.invalid/threads/local/mcp:launch:1234",
         "https://fihriya.invalid/threads/there/t1+extra https://fihriya.invalid/threads/there/t1&a=1",
         "https://fihriya.invalid/threads/there/t1;v=2 https://fihriya.invalid/threads/there/t1!v2",
-        "[[There](t3-thread://v2/there/t1)] [There](t3-thread://v2/there/t1)。",
-        '[There](t3-thread://v2/there/t1)&amp; [There](t3-thread://v2/there/t1)<a title="https://fihriya.invalid/threads/there/t1">x</a>',
-        "“[There](t3-thread://v2/there/t1)” [There](t3-thread://v2/there/t1)’s [There](t3-thread://v2/there/t1)… [There](t3-thread://v2/there/t1)🎉",
+        "[[There](fihriya-thread://v2/there/t1)] [There](fihriya-thread://v2/there/t1)。",
+        '[There](fihriya-thread://v2/there/t1)&amp; [There](fihriya-thread://v2/there/t1)<a title="https://fihriya.invalid/threads/there/t1">x</a>',
+        "“[There](fihriya-thread://v2/there/t1)” [There](fihriya-thread://v2/there/t1)’s [There](fihriya-thread://v2/there/t1)… [There](fihriya-thread://v2/there/t1)🎉",
       ].join("\n"),
     );
     expect(

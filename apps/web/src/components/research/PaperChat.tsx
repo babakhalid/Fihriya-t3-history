@@ -2,9 +2,9 @@ import {
   scopedThreadKey,
   scopeProjectRef,
   scopeThreadRef,
-} from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+} from "@fihriya/client-runtime/environment";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@fihriya/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef } from "react";
@@ -76,7 +76,7 @@ export function PaperChat({
     if (draft === null) opened.current = false;
     else showPaperBeside(scopeThreadRef(environmentId, draft.threadId));
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a paper's address leads to its chat, which can open only once the project has synced
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- a paper's address leads to its chat, which can open only once the project has synced
   useEffect(() => {
     if (ready) void open();
   }, [ready]);

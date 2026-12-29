@@ -1,11 +1,11 @@
-import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
-import { DEFAULT_SIGNAL_EXPORT } from "@t3tools/shared/observability";
+import * as OtelEnvironment from "@fihriya/shared/otelEnvironment";
+import { DEFAULT_SIGNAL_EXPORT } from "@fihriya/shared/observability";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { ManagedPolicyDocument } from "@t3tools/contracts/managedPolicy";
-import type { ProviderReplayTranscript } from "@t3tools/contracts/orchestrationV2";
-import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { ResponseStreamingMode } from "@t3tools/contracts/settings";
+import type { ManagedPolicyDocument } from "@fihriya/contracts/managedPolicy";
+import type { ProviderReplayTranscript } from "@fihriya/contracts/orchestrationV2";
+import type { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type { ResponseStreamingMode } from "@fihriya/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
@@ -17,10 +17,10 @@ import type * as SqlClient from "effect/sql/SqlClient";
 import type * as Migrator from "effect/sql/Migrator";
 import type * as SqlError from "effect/sql/SqlError";
 
-import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import * as TestSourceControlHost from "@t3tools/source-control-testing/TestSourceControlHost";
+import { checkpointWorkspace } from "@fihriya/provider-testing/replayWorkspace";
+import * as McpProviderSessions from "@fihriya/provider-core/server/McpProviderSessions";
+import * as ProviderContinuationRequests from "@fihriya/provider-core/server/ProviderContinuationRequests";
+import * as TestSourceControlHost from "@fihriya/source-control-testing/TestSourceControlHost";
 import * as CheckpointStore from "../src/checkpointing/CheckpointStore.ts";
 import * as ServerConfig from "../src/config.ts";
 import * as McpSessionRegistryTestkit from "../src/mcp/McpSessionRegistry.testkit.ts";
@@ -62,7 +62,7 @@ import {
 import {
   makeProviderReplayGate,
   type ProviderReplayGate,
-} from "@t3tools/provider-testing/replayGate";
+} from "@fihriya/provider-testing/replayGate";
 
 export function makeReplayServerConfig(
   scenario: string,
@@ -76,7 +76,7 @@ export function makeReplayServerConfig(
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const baseDir = yield* fs.makeTempDirectoryScoped({
-      prefix: `t3-orchestration-v2-replay-${safeScenario}-`,
+      prefix: `fihriya-orchestration-v2-replay-${safeScenario}-`,
     });
     const stateDir = path.join(baseDir, "userdata");
     const logsDir = path.join(stateDir, "logs");
@@ -338,7 +338,7 @@ export function layerWithRegistry<Error>(
           ProjectionStore.ProjectionStoreV2,
           Effect.map(ProjectionStore.ProjectionStoreV2, wrapProjectionStore),
         ).pipe(Layer.provide(ProjectionStore.layer));
-  // Replays were recorded without T3's MCP server, so no provider session is handed one.
+  // Replays were recorded without Fihriya's MCP server, so no provider session is handed one.
   const layerMcpProviderSessions = Layer.effect(
     McpProviderSessions.McpProviderSessions,
     Effect.map(McpProviderSessions.McpProviderSessions, (sessions) => ({

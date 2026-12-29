@@ -1,6 +1,6 @@
-import { scriptNumber } from "@t3tools/shared/scriptNumber";
+import { scriptNumber } from "@fihriya/shared/scriptNumber";
 import * as Function from "effect/Function";
-import { IMAGE_DIMENSIONS_HEADER_BYTES } from "@t3tools/shared/imageDimensions";
+import { IMAGE_DIMENSIONS_HEADER_BYTES } from "@fihriya/shared/imageDimensions";
 import {
   RTF_CHARACTERS,
   RTF_LIST_BULLETS,
@@ -16,10 +16,10 @@ import {
   type RtfCharacterStyle,
   type RtfDecoder,
   type RtfParagraph,
-} from "@t3tools/shared/rtf";
-import { rtfDropDownChoices } from "@t3tools/shared/rtfFormField";
-import { notebookOutputGroups } from "@t3tools/shared/notebookOutput";
-import { terminalOutputPlainText } from "@t3tools/shared/terminalOutput";
+} from "@fihriya/shared/rtf";
+import { rtfDropDownChoices } from "@fihriya/shared/rtfFormField";
+import { notebookOutputGroups } from "@fihriya/shared/notebookOutput";
+import { terminalOutputPlainText } from "@fihriya/shared/terminalOutput";
 import { decodeHTMLAttribute } from "entities";
 import type JSZip from "jszip";
 
@@ -27,7 +27,7 @@ import { base64Bytes } from "../../lib/base64";
 import { type OfficeWorkerResult, type NotebookCell } from "./officePreviewProtocol";
 import { isPreviewError, PreviewError } from "./previewFailure";
 import { officeXmlDecoder } from "./officeArchive";
-import { isSignedNumberDisplay } from "@t3tools/client-runtime/signed-number";
+import { isSignedNumberDisplay } from "@fihriya/client-runtime/signed-number";
 import {
   archivePath,
   escape,

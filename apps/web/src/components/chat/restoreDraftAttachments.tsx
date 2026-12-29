@@ -1,5 +1,5 @@
-import { removeInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
+import { removeInlineContextReference } from "@fihriya/client-runtime/composer-editor/inline-context-references";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@fihriya/contracts/chatAttachment";
 import { msg, type Msg, useMessages } from "gt-react";
 
 import {

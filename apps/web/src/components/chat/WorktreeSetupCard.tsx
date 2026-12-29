@@ -1,9 +1,9 @@
 import { T, msg, useGT, useMessages } from "gt-react";
 import { type MessageResolver } from "~/i18n/messages";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { WorktreeSetupSnapshot, WorktreeSetupStage } from "@t3tools/contracts/worktreeSetup";
-import { worktreeSetupStageLabel } from "@t3tools/client-runtime/contract-labels";
-import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { WorktreeSetupSnapshot, WorktreeSetupStage } from "@fihriya/contracts/worktreeSetup";
+import { worktreeSetupStageLabel } from "@fihriya/client-runtime/contract-labels";
+import { formatDuration } from "@fihriya/shared/orchestrationTimingCopy";
 import {
   CheckIcon,
   CircleAlertIcon,

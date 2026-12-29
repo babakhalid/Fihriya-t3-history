@@ -2,16 +2,16 @@ import {
   parseScopedThreadKey,
   scopedThreadKey,
   scopeThreadRef,
-} from "@t3tools/client-runtime/environment";
-import { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+} from "@fihriya/client-runtime/environment";
+import { EnvironmentId, RunId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@fihriya/contracts/environment";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { useClosedViewStore } from "./closedViewStore";
 import { createTabMergedStorage } from "./lib/storage";
-import type { LinkedThreadTarget } from "@t3tools/client-runtime/linked-thread";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
+import type { LinkedThreadTarget } from "@fihriya/client-runtime/linked-thread";
+import { sourceControlClients } from "@fihriya/client-runtime/source-control-clients";
 import {
   decodeLinkedThreadSurface,
   linkedThreadSurface,
@@ -150,7 +150,7 @@ export function decodeThreadSurface(surface: object): ThreadSurface | null {
   return threadId === "" ? null : threadSurface(ThreadId.make(threadId));
 }
 
-const RIGHT_PANEL_STORAGE_KEY = "t3code:right-panel-state:v2";
+const RIGHT_PANEL_STORAGE_KEY = "fihriya:right-panel-state:v2";
 const RIGHT_PANEL_STORAGE_VERSION = 18;
 /** From this version on, a chat with the Team tab got the Experiments tab beside it. */
 const EXPERIMENTS_TAB_VERSION = 18;

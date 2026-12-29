@@ -3,15 +3,15 @@ import {
   getProviderUpdatedDescription,
   type ProviderUpdateCandidate,
   providerUpdateTargets,
-} from "@t3tools/client-runtime/provider-update-all";
+} from "@fihriya/client-runtime/provider-update-all";
 import {
   getProviderRestartNotice,
   isProviderUpdateActive,
-} from "@t3tools/client-runtime/provider-update";
-import { formatConjunctionList } from "@t3tools/client-runtime/list-format";
-import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
-import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
-import type { ServerProvider } from "@t3tools/contracts/server";
+} from "@fihriya/client-runtime/provider-update";
+import { formatConjunctionList } from "@fihriya/client-runtime/list-format";
+import { PROVIDER_DISPLAY_NAMES } from "@fihriya/contracts/model";
+import type { ProviderDriverKind } from "@fihriya/contracts/providerInstance";
+import type { ServerProvider } from "@fihriya/contracts/server";
 import { getLocale, mSource, msg, plural, part } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";

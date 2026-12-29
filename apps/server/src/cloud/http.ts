@@ -2,18 +2,18 @@ import {
   AuthRelayReadScope,
   AuthRelayConfigureScope,
   AuthRelayWriteScope,
-} from "@t3tools/contracts/auth";
+} from "@fihriya/contracts/auth";
 import {
   EnvironmentHttpBadRequestError,
   EnvironmentHttpConflictError,
   EnvironmentHttpForbiddenError,
   EnvironmentHttpInternalServerError,
   EnvironmentHttpUnauthorizedError,
-} from "@t3tools/contracts/environmentConnectHttp";
+} from "@fihriya/contracts/environmentConnectHttp";
 import {
   EnvironmentCloudEndpointUnavailableError,
   EnvironmentHttpApi,
-} from "@t3tools/contracts/environmentHttp";
+} from "@fihriya/contracts/environmentHttp";
 import * as Effect from "effect/Effect";
 import * as HttpEffect from "effect/http/HttpEffect";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
@@ -172,7 +172,7 @@ export const layer = HttpApiBuilder.group(
           Effect.tap(() => appendCloudCredentialResponseHeaders),
         ),
       )
-      .handle("t3MintCredential", ({ payload }) =>
+      .handle("fihriyaMintCredential", ({ payload }) =>
         traceRelayRequest(
           toHttpError(cloudLink.mintCredential(payload)).pipe(
             Effect.tap(() => appendCloudCredentialResponseHeaders),

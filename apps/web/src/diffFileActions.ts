@@ -1,13 +1,13 @@
-import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
-import { joinPath } from "@t3tools/shared/fileLinks";
+import { projectPanelPath } from "@fihriya/client-runtime/project-entry-path";
+import type { ScopedThreadRef } from "@fihriya/contracts/environment";
+import { joinPath } from "@fihriya/shared/fileLinks";
 import {
   isAbsolutePath,
   isPosixAbsolutePath,
   isWindowsAbsolutePath,
   normalizeFileMetadataPath,
   workspaceRelativeFilePath,
-} from "@t3tools/shared/path";
+} from "@fihriya/shared/path";
 
 import { useRightPanelStore } from "./rightPanelStore";
 

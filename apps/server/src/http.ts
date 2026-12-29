@@ -2,33 +2,33 @@ import * as NodeZlib from "node:zlib";
 
 import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
 import * as Mime from "effect/http/Mime";
-import { AuthOrchestrationOperateScope, AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
-import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@t3tools/contracts/chatAttachment";
-import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
-import { isDevProxiedPath } from "@t3tools/shared/devProxy";
+import { AuthOrchestrationOperateScope, AuthOrchestrationReadScope } from "@fihriya/contracts/auth";
+import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@fihriya/contracts/chatAttachment";
+import { EnvironmentHttpApi } from "@fihriya/contracts/environmentHttp";
+import { isDevProxiedPath } from "@fihriya/shared/devProxy";
 import {
   injectMcpAppCookieBootstrap,
   injectMcpAppDocumentBootstrap,
   injectMcpAppThemeBootstrap,
   MCP_APP_MAX_HTML_BYTES,
-} from "@t3tools/shared/mcpApp";
+} from "@fihriya/shared/mcpApp";
 import {
   FILE_PREVIEW_SCROLL_SCRIPT,
   HTML_RENDER_ESCAPE_SCRIPT,
   HTML_RENDER_FULLSCREEN_PARAM,
   HTML_RENDER_SELECTION_PARAM,
   HTML_RENDER_SELECTION_SCRIPT,
-} from "@t3tools/shared/htmlRender";
-import { hostPreviewMimeTypeFromExtension } from "@t3tools/shared/filePreview";
-import { mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
+} from "@fihriya/shared/htmlRender";
+import { hostPreviewMimeTypeFromExtension } from "@fihriya/shared/filePreview";
+import { mediaMimeTypeFromExtension } from "@fihriya/shared/mediaPreview";
 import {
   DESKTOP_READINESS_CHALLENGE_MAX_LENGTH,
   DESKTOP_READINESS_CHALLENGE_PARAM,
   DESKTOP_READINESS_PROOF_PATH,
   desktopReadinessProof,
-} from "@t3tools/shared/desktopReadinessProof";
-import { decodeOtlpTraceRecords } from "@t3tools/shared/observability";
-import * as HttpObservability from "@t3tools/shared/httpObservability";
+} from "@fihriya/shared/desktopReadinessProof";
+import { decodeOtlpTraceRecords } from "@fihriya/shared/observability";
+import * as HttpObservability from "@fihriya/shared/httpObservability";
 import * as ByteSize from "effect/ByteSize";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -348,7 +348,7 @@ export const assetFileResponse = Effect.fn("assetFileResponse")(function* (
     const info = yield* fs.stat(asset.path);
     const modifiedAt = Option.getOrUndefined(info.mtime);
     if (modifiedAt !== undefined) {
-      // The page is the file plus the script, so a T3 update that changes the script must miss.
+      // The page is the file plus the script, so a Fihriya update that changes the script must miss.
       const scriptHash = Hash.string(asset.htmlRenderScript).toString(16);
       headers.ETag = weakFileEtag(info.size, modifiedAt.getTime(), `${scriptHash}-`);
     }

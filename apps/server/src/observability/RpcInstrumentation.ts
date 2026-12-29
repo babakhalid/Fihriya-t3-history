@@ -1,5 +1,5 @@
-import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
-import { WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
+import { ORCHESTRATION_V2_WS_METHODS } from "@fihriya/contracts/orchestrationV2";
+import { WS_METHODS, WsRpcGroup } from "@fihriya/contracts/rpc";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -118,7 +118,6 @@ const RPC_AGGREGATES = {
   [WS_METHODS.serverListTextGeneratorModels]: "server",
   [WS_METHODS.serverPrepareTriage]: "server",
   [WS_METHODS.serverGetUsageSummary]: "server",
-  [WS_METHODS.serverGetWrappedHistory]: "server",
   [WS_METHODS.serverRefreshUsageRates]: "server",
   [WS_METHODS.serverSignalProcess]: "server",
   [WS_METHODS.serverReportClientActivity]: "server",
@@ -299,6 +298,33 @@ const RPC_AGGREGATES = {
   [WS_METHODS.subscribeServerConfig]: "server",
   [WS_METHODS.subscribeServerLifecycle]: "server",
   [WS_METHODS.subscribeAuthAccess]: "auth",
+  [WS_METHODS.researchList]: "research",
+  [WS_METHODS.researchExperiments]: "research",
+  [WS_METHODS.researchExperimentLog]: "research",
+  [WS_METHODS.researchApproveExperiment]: "research",
+  [WS_METHODS.researchDeclineExperiment]: "research",
+  [WS_METHODS.researchRunExperiment]: "research",
+  [WS_METHODS.researchStopExperiment]: "research",
+  [WS_METHODS.researchCompute]: "research",
+  [WS_METHODS.researchConnectCompute]: "research",
+  [WS_METHODS.researchDisconnectCompute]: "research",
+  [WS_METHODS.researchModels]: "research",
+  [WS_METHODS.researchFindModels]: "research",
+  [WS_METHODS.researchConnectModels]: "research",
+  [WS_METHODS.researchDisconnectModels]: "research",
+  [WS_METHODS.researchCreate]: "research",
+  [WS_METHODS.researchSetTeam]: "research",
+  [WS_METHODS.researchVersion]: "research",
+  [WS_METHODS.researchHistory]: "research",
+  [WS_METHODS.researchSaveEdits]: "research",
+  [WS_METHODS.researchExport]: "research",
+  [WS_METHODS.researchRemarks]: "research",
+  [WS_METHODS.researchPutRemark]: "research",
+  [WS_METHODS.researchDeleteRemark]: "research",
+  [WS_METHODS.researchRepository]: "research",
+  [WS_METHODS.researchPublish]: "research",
+  [WS_METHODS.researchSetVisibility]: "research",
+  [WS_METHODS.researchGitHubSignIn]: "research",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 /** Every RPC method name. A method tag outside this set is not a name from the code. */
@@ -325,7 +351,7 @@ const RPC_METHODS_WITH_TRACING_DISABLED: ReadonlySet<string> = new Set([
 
 /** Add after RpcScopeAuthorization to wrap authorization and record rejected calls. */
 export class RpcInstrumentation extends RpcMiddleware.Service<RpcInstrumentation>()(
-  "t3/server/RpcInstrumentation",
+  "fihriya/server/RpcInstrumentation",
 ) {}
 
 const MAX_USER_AGENT_LENGTH = 256;
@@ -340,7 +366,7 @@ export const makeRpcInstrumentationLayer = (client: {
     ...(client.userAgent
       ? { "user_agent.original": client.userAgent.slice(0, MAX_USER_AGENT_LENGTH) }
       : {}),
-    ...(client.surface === undefined ? {} : { "t3.client.surface": client.surface }),
+    ...(client.surface === undefined ? {} : { "fihriya.client.surface": client.surface }),
   };
   return Layer.succeed(RpcInstrumentation)((effect, { rpc, payload }) => {
     const method = rpc._tag;

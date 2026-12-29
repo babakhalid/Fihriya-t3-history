@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { T3Wordmark } from "./T3Wordmark";
+import { FihriyaWordmark } from "./FihriyaWordmark";
 
 // Every mark starts at the page's own time zero, so one that replaces another goes on where it was.
 function keepPace(mark: HTMLDivElement | null) {
@@ -11,7 +11,7 @@ function keepPace(mark: HTMLDivElement | null) {
 function LoadingMark() {
   return (
     <div ref={keepPace} data-loading-mark aria-hidden>
-      <T3Wordmark />
+      <FihriyaWordmark />
       <div>
         <i />
         <i />

@@ -1,24 +1,24 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ThreadId } from "@fihriya/contracts/baseSchemas";
 import type {
   OrchestrationV2PendingBackgroundTask,
   OrchestrationV2ProviderGoal,
   OrchestrationV2ProviderSession,
-} from "@t3tools/contracts/orchestrationV2";
-import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
-import type { EnvironmentThreadShell, ThreadStructure } from "@t3tools/client-runtime/state/shell";
+} from "@fihriya/contracts/orchestrationV2";
+import type { ProviderDriverKind } from "@fihriya/contracts/providerInstance";
+import type { EnvironmentThreadShell, ThreadStructure } from "@fihriya/client-runtime/state/shell";
 import {
   sideThreadOpenIntentOf,
   type SideThreadOpenIntent,
-} from "@t3tools/client-runtime/side-thread";
+} from "@fihriya/client-runtime/side-thread";
 import {
   compactBackgroundWorkLabels,
   presentPendingBackgroundWork,
   presentProviderGoal,
   providerGoalControls,
   type RunStopPresentation,
-} from "@t3tools/client-runtime/state/thread-execution";
-import { childThreadInputsTitle } from "@t3tools/client-runtime/state/threads";
-import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
+} from "@fihriya/client-runtime/state/thread-execution";
+import { childThreadInputsTitle } from "@fihriya/client-runtime/state/threads";
+import { commandDisplayText } from "@fihriya/client-runtime/work-log/command-label";
 import * as DateTime from "effect/DateTime";
 import { mSource, msg, T, Var } from "gt-react";
 import {

@@ -1,4 +1,4 @@
-import type { Experiment, ExperimentRun } from "@t3tools/contracts/experiment";
+import type { Experiment, ExperimentRun } from "@fihriya/contracts/experiment";
 
 export type ExperimentState = "running" | "approval" | "declined" | "ready" | "done" | "failed";
 

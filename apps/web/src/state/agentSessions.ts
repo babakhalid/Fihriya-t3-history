@@ -1,8 +1,8 @@
-import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { WS_METHODS } from "@fihriya/contracts/rpc";
 import {
   createEnvironmentRpcCommand,
   createEnvironmentRpcQueryAtomFamily,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@fihriya/client-runtime/state/runtime";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 

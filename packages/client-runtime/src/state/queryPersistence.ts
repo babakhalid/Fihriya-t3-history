@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -14,7 +14,7 @@ export class EnvironmentQueryStore extends Context.Reference<{
     key: string,
     payload: string,
   ) => Effect.Effect<void>;
-} | null>("@t3tools/client-runtime/EnvironmentQueryStore", {
+} | null>("@fihriya/client-runtime/EnvironmentQueryStore", {
   defaultValue: () => null,
 }) {}
 

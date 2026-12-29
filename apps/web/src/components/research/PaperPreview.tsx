@@ -1,5 +1,5 @@
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { squashAtomCommandFailure } from "@fihriya/client-runtime/state/runtime";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
 import { T, useGT } from "gt-react";
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from "react";
 
@@ -42,7 +42,7 @@ export function PaperPreview({
       ),
     );
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the server prints the pages, so new text is sent to it once it has settled
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- the server prints the pages, so new text is sent to it once it has settled
   useEffect(() => {
     let live = true;
     const timer = setTimeout(
@@ -54,7 +54,7 @@ export function PaperPreview({
       clearTimeout(timer);
     };
   }, [contents]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a blob address keeps its bytes until it is released
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- a blob address keeps its bytes until it is released
   useEffect(() => () => void (pages !== null && URL.revokeObjectURL(pages)), [pages]);
 
   if (error !== null) {

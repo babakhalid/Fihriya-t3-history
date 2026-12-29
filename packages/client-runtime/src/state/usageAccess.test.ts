@@ -1,6 +1,6 @@
-import { AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { ServerConfig } from "@t3tools/contracts/server";
+import { AuthOrchestrationReadScope } from "@fihriya/contracts/auth";
+import { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type { ServerConfig } from "@fihriya/contracts/server";
 import { describe, expect, it } from "vite-plus/test";
 
 import { resolveUsageAccess, unansweredUsageAccessRequests } from "./usageAccess.ts";

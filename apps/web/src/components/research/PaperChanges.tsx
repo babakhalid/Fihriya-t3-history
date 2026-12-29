@@ -1,5 +1,5 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ResearchVersion } from "@t3tools/contracts/research";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ResearchVersion } from "@fihriya/contracts/research";
 import { useGT } from "gt-react";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -47,7 +47,7 @@ export function PaperChanges({
   );
   // The history follows the rounds; the researcher's own edits come in between.
   const refresh = useEffectEvent(history.refresh);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- edits are kept as versions outside this view, so opening it reads them again
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- edits are kept as versions outside this view, so opening it reads them again
   useEffect(() => refresh(), []);
 
   const version = (commit: string | null) =>

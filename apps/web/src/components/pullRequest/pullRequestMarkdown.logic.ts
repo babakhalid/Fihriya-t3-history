@@ -1,11 +1,11 @@
-import { changeRequestReferenceAutolinker } from "@t3tools/client-runtime/pull-request-references";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
+import { changeRequestReferenceAutolinker } from "@fihriya/client-runtime/pull-request-references";
+import { sourceControlClients } from "@fihriya/client-runtime/source-control-clients";
 import type { Nodes } from "hast";
 
 import {
   splitPullRequestBody as splitBody,
   type PullRequestBodySegment as BodySegment,
-} from "@t3tools/client-runtime/pull-request-markdown";
+} from "@fihriya/client-runtime/pull-request-markdown";
 import {
   markdownFootnoteCitations,
   markdownFootnoteLabels,
@@ -13,7 +13,7 @@ import {
   wordsHast,
   type MarkdownExtensions,
 } from "~/markdown/wordsHast";
-import { scriptNumber } from "@t3tools/shared/scriptNumber";
+import { scriptNumber } from "@fihriya/shared/scriptNumber";
 
 type FootnoteMode = NonNullable<MarkdownExtensions["footnotes"]>;
 

@@ -1,14 +1,14 @@
-import { GitRefName, MessageId, ThreadId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { GitRefName, MessageId, ThreadId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
 import {
   linkOriginIsFenced,
   type OrchestrationV2ThreadLaunchWorkspaceStrategy,
-} from "@t3tools/contracts/orchestrationV2";
-import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
-import type { Project as ProjectRecord } from "@t3tools/contracts/project";
-import type { ServerProvider } from "@t3tools/contracts/server";
-import { T3_PROJECT_FILE_NAME } from "@t3tools/contracts/t3ProjectFile";
-import type { TaskFolderError } from "@t3tools/contracts/workspaceFolders";
+} from "@fihriya/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@fihriya/contracts/orchestratorMcp";
+import type { Project as ProjectRecord } from "@fihriya/contracts/project";
+import type { ServerProvider } from "@fihriya/contracts/server";
+import { FIHRIYA_PROJECT_FILE_NAME } from "@fihriya/contracts/fihriyaProjectFile";
+import type { TaskFolderError } from "@fihriya/contracts/workspaceFolders";
 import type * as Tool from "effect/ai/Tool";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -31,14 +31,14 @@ import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
 import * as ServerSettings from "../../../serverSettings.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as DateTime from "effect/DateTime";
-import { replaceHiddenModel } from "@t3tools/shared/listedModels";
-import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
+import { replaceHiddenModel } from "@fihriya/shared/listedModels";
+import { resolveNewThreadModelSelection } from "@fihriya/shared/usageLimits";
 import {
   resolveProjectFileBackedSetting,
   resolveProjectSettings,
-} from "@t3tools/shared/projectSettings";
-import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+} from "@fihriya/shared/projectSettings";
+import { resolveProjectScripts } from "@fihriya/shared/projectScripts";
+import { parseFihriyaProjectFile } from "@fihriya/shared/fihriyaProjectFile";
 import {
   providerOptionDescriptors,
   refuseAgentModePick,
@@ -124,22 +124,22 @@ const projectWorktreePath = Effect.fn("mcp.assertProjectWorktree")(function* (
   return yield* new OrchestratorMcpFailure({
     code: "invalid_request",
     message:
-      "worktreePath must be one of the project's git worktrees. t3_worktree_list shows them.",
+      "worktreePath must be one of the project's git worktrees. fihriya_worktree_list shows them.",
   });
 });
 
-/** The composer falls back to the project's t3.json when no setting picks the mode. */
+/** The composer falls back to the project's fihriya.project.json when no setting picks the mode. */
 const projectFileThreadEnvMode = Effect.fn("mcp.projectFileThreadEnvMode")(function* (
   workspaceRoot: string,
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
   const contents = yield* fileSystem
-    .readFileString(`${workspaceRoot}/${T3_PROJECT_FILE_NAME}`)
+    .readFileString(`${workspaceRoot}/${FIHRIYA_PROJECT_FILE_NAME}`)
     .pipe(Effect.orElseSucceed(() => null));
   return resolveProjectFileBackedSetting(
     "defaultThreadEnvMode",
     null,
-    contents === null ? null : parseT3ProjectFile(contents),
+    contents === null ? null : parseFihriyaProjectFile(contents),
   ).value;
 });
 
@@ -243,7 +243,7 @@ const agentProjectRow = ({
 });
 
 const launchesThread = McpToolAccess.startsThreads(
-  (input: Tool.Parameters<typeof ProjectToolkit.tools.t3_thread_launch>) => input,
+  (input: Tool.Parameters<typeof ProjectToolkit.tools.fihriya_thread_launch>) => input,
   (input, { runtimeMode, interactionMode, linkOrigin }) =>
     Effect.gen(function* () {
       const scope = yield* McpInvocationContext.McpInvocationContext;
@@ -500,7 +500,7 @@ const launchesThread = McpToolAccess.startsThreads(
           ? yield* defaultWorktreeStrategy(project.workspaceRoot)
           : workspaceStrategy;
       // An omitted startFromOrigin follows the new-worktree setting, as the composer and
-      // t3_worktree_handoff do. Otherwise a stale local branch silently becomes the base.
+      // fihriya_worktree_handoff do. Otherwise a stale local branch silently becomes the base.
       const strategy =
         projectSettings !== undefined &&
         requestedStrategy?.type === "worktree" &&
@@ -674,7 +674,7 @@ const launchesThread = McpToolAccess.startsThreads(
 );
 
 export const layer = McpToolAccess.toLayer(ProjectToolkit, {
-  t3_thread_launch: McpToolAccess.afterForwarding(
+  fihriya_thread_launch: McpToolAccess.afterForwarding(
     launchesThread,
     (input, environmentId, launched) =>
       Effect.gen(function* () {
@@ -703,7 +703,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
           threads,
           caller.id,
           (group) =>
-            forwarding.value.call(scope, ThreadToolkit.tools.t3_thread_group, environmentId, {
+            forwarding.value.call(scope, ThreadToolkit.tools.fihriya_thread_group, environmentId, {
               threadId: launched.threadId,
               action: "group",
               group,
@@ -713,7 +713,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
         return launched;
       }).pipe(Effect.orElseSucceed(() => launched)),
   ),
-  t3_thread_import: McpToolAccess.startsThreads(
+  fihriya_thread_import: McpToolAccess.startsThreads(
     (input) => input,
     (input, { runtimeMode, interactionMode, linkOrigin }) =>
       Effect.gen(function* () {
@@ -825,7 +825,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
     // A moved thread carries the link that moved it, like a launch.
     "stamped",
   ),
-  t3_project_list: McpToolAccess.afterForwarding(
+  fihriya_project_list: McpToolAccess.afterForwarding(
     McpToolAccess.reads((input) =>
       Effect.gen(function* () {
         const projects = yield* access;
@@ -846,7 +846,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
           : { ...listed, projects: listed.projects.map(agentProjectRow) },
       ),
   ),
-  t3_project_read: McpToolAccess.reads((input) =>
+  fihriya_project_read: McpToolAccess.reads((input) =>
     Effect.gen(function* () {
       const projects = yield* access;
       const result = yield* projects.getById(input.projectId).pipe(Effect.mapError(unavailable));
@@ -858,7 +858,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
       return (yield* withSavedProjectSettings)(result.value);
     }),
   ),
-  t3_project_create: McpToolAccess.writesEnvironment(
+  fihriya_project_create: McpToolAccess.writesEnvironment(
     ({ workspaceRoot, ...input }) =>
       Effect.gen(function* () {
         const projects = yield* Project.ProjectService;
@@ -873,7 +873,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
             return yield* new OrchestratorMcpFailure({
               code: "invalid_request",
               message:
-                "A project started from its title takes only a title; set scripts or defaultModelSelection afterwards with t3_project_update.",
+                "A project started from its title takes only a title; set scripts or defaultModelSelection afterwards with fihriya_project_update.",
             });
           const folders = yield* ManagedProjectFolders.ManagedProjectFolders;
           const created = yield* folders
@@ -907,7 +907,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
           return yield* new OrchestratorMcpFailure({
             code: "invalid_request",
             message:
-              "Creating a project does not set its default model; set defaultModelSelection afterwards with t3_project_update.",
+              "Creating a project does not set its default model; set defaultModelSelection afterwards with fihriya_project_update.",
           });
         const commandId = yield* newCommandId();
         const created = yield* projects
@@ -919,7 +919,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
     // registered workspace is still refused.
     { linkedCallers: "allowed" },
   ),
-  t3_project_update: McpToolAccess.writesEnvironment((input) =>
+  fihriya_project_update: McpToolAccess.writesEnvironment((input) =>
     Effect.gen(function* () {
       const projects = yield* Project.ProjectService;
       const updated = yield* projects
@@ -928,7 +928,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
       return (yield* withSavedProjectSettings)(updated);
     }),
   ),
-  t3_project_delete: McpToolAccess.writesEnvironment((input) =>
+  fihriya_project_delete: McpToolAccess.writesEnvironment((input) =>
     Effect.gen(function* () {
       const folders = yield* ManagedProjectFolders.ManagedProjectFolders;
       if (yield* folders.isScratchProject(input.projectId))
@@ -946,7 +946,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
       }).pipe(Effect.mapError(projectFailure));
     }),
   ),
-  t3_project_clone: McpToolAccess.writesEnvironment(
+  fihriya_project_clone: McpToolAccess.writesEnvironment(
     (input) =>
       Effect.gen(function* () {
         const repositories = yield* Repositories.SourceControlRepositoryService;

@@ -1,4 +1,4 @@
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { thrownErrorMessage } from "@fihriya/client-runtime/errors";
 
 import { useEnvironmentScope } from "../../state/session";
 import { useEnvironmentsWithScope, readEnvironmentScope } from "../../state/session";
@@ -26,28 +26,28 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { T, useGT, useMessages } from "gt-react";
-import { AuthOrchestrationOperateScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import { AuthOrchestrationOperateScope, AuthSettingsWriteScope } from "@fihriya/contracts/auth";
 import type {
   KeybindingCommand,
   KeybindingShortcut,
   KeybindingWhenNode,
-} from "@t3tools/contracts/keybindings";
+} from "@fihriya/contracts/keybindings";
 import type {
   ServerRemoveKeybindingInput,
   ServerUpsertKeybindingInput,
-} from "@t3tools/contracts/server";
+} from "@fihriya/contracts/server";
 import {
   mergeWithDefaultKeybindings,
   parseKeybindingWhenExpression,
-} from "@t3tools/shared/keybindings";
+} from "@fihriya/shared/keybindings";
 import {
   omitUnsetWhenConditions,
   unsetWhenCondition,
-} from "@t3tools/client-runtime/keybinding-when";
+} from "@fihriya/client-runtime/keybinding-when";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@fihriya/client-runtime/state/runtime";
 
 import { isElectron } from "../../env";
 import { useOpenInPreferredEditor } from "../../editorPreferences";
@@ -273,7 +273,7 @@ function UnknownWhenVariableWarning({
   return (
     <WarningTooltipIcon label={label} focusable={focusable} className="size-4.5">
       <T>
-        T3 Code does not recognize this condition yet. It can still be saved, but it may not match
+        Fihriya does not recognize this condition yet. It can still be saved, but it may not match
         unless the runtime provides it.
       </T>
     </WarningTooltipIcon>

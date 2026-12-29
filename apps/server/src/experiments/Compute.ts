@@ -3,10 +3,10 @@ import {
   type ComputeConnectInput,
   type ComputeId,
   type ComputeTarget,
-} from "@t3tools/contracts/experiment";
-import { ResearchError } from "@t3tools/contracts/research";
-import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@fihriya/contracts/experiment";
+import { ResearchError } from "@fihriya/contracts/research";
+import { writeFileStringAtomically } from "@fihriya/shared/atomicWrite";
+import * as HostProcess from "@fihriya/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -101,7 +101,7 @@ export class Compute extends Context.Service<
     /** The program on this computer that carries the run through, wherever the run itself is. */
     readonly launch: (job: ComputeJob) => Effect.Effect<ComputeLaunch, ResearchError>;
   }
->()("t3/experiments/Compute") {}
+>()("fihriya/experiments/Compute") {}
 
 /** What a program needs to work, without the app's own variables, which can hold keys. */
 const PASSED_ON = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "TMPDIR"] as const;

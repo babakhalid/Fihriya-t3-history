@@ -11,38 +11,38 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@t3tools/contracts/baseSchemas";
+} from "@fihriya/contracts/baseSchemas";
 import {
   ChatAttachmentId,
   ChatFileAttachment,
   ChatImageAttachment,
-} from "@t3tools/contracts/chatAttachment";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+} from "@fihriya/contracts/chatAttachment";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
 import type {
   OrchestrationV2ProviderFailure,
   OrchestrationV2ProviderThread,
   OrchestrationV2ProviderTurn,
   ProviderReplayEntry,
-} from "@t3tools/contracts/orchestrationV2";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import { PROVIDER_RETRY_BUDGET_MS } from "@t3tools/provider-core/server/failure";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
+} from "@fihriya/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import * as IdAllocator from "@fihriya/provider-core/server/IdAllocator";
+import { PROVIDER_RETRY_BUDGET_MS } from "@fihriya/provider-core/server/failure";
+import * as McpProviderSessions from "@fihriya/provider-core/server/McpProviderSessions";
+import * as ProviderContinuationRequests from "@fihriya/provider-core/server/ProviderContinuationRequests";
+import { buildRuntimeInstructions } from "@fihriya/provider-core/server/runtimeInstructions";
 import {
   OPENCODE_2_STILL_STOPPING,
   OPENCODE_PROVIDER,
-  t3McpServerName,
-} from "@t3tools/provider-opencode/testing";
-import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
-import { makeProviderReplayGate } from "@t3tools/provider-testing/replayGate";
-import { T3_MCP_TOOL_NAMES } from "@t3tools/shared/t3McpToolPresentation";
+  fihriyaMcpServerName,
+} from "@fihriya/provider-opencode/testing";
+import * as AdapterHarness from "@fihriya/provider-testing/adapterHarness";
+import { makeProviderReplayGate } from "@fihriya/provider-testing/replayGate";
+import { FIHRIYA_MCP_TOOL_NAMES } from "@fihriya/shared/fihriyaMcpToolPresentation";
 import {
   htmlRenderFromToolItem,
   sentMessageFromToolItem,
   toolOutputImages,
-} from "@t3tools/shared/toolOutput";
+} from "@fihriya/shared/toolOutput";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -70,9 +70,9 @@ const instanceId = ProviderInstanceId.make("opencode");
 const threadId = ThreadId.make("thread:opencode2-adapter");
 const providerSessionId = ProviderSessionId.make("provider-session:opencode2-adapter");
 const STEER_MSG_ID = MessageId.make(`message:${threadId}:steer:1`);
-const STEER_ID = `msg_t3_steer_${SESSION}:${STEER_MSG_ID}`;
+const STEER_ID = `msg_fihriya_steer_${SESSION}:${STEER_MSG_ID}`;
 const turnNativeId = (n: number, sentAt: DateTime.Utc) =>
-  `msg_t3_turn_${SESSION}:attempt:${threadId}:${n}:${DateTime.toEpochMillis(sentAt)}`;
+  `msg_fihriya_turn_${SESSION}:attempt:${threadId}:${n}:${DateTime.toEpochMillis(sentAt)}`;
 const bigPickle: ModelSelection = { instanceId, model: "opencode/big-pickle" };
 const defaultModel = { id: "big-pickle", providerID: "opencode", variant: "default" };
 const testLayer = AdapterHarness.testLayer();
@@ -128,9 +128,9 @@ const ev = (
 });
 
 const externalMcpRules = [
-  rule("t3-code-*", "*", "deny"),
-  rule("t3-code-c26f2f1fb6fbbcc2_*", "*", "allow"),
-  rule("t3u-*", "*", "deny"),
+  rule("fihriya-app-*", "*", "deny"),
+  rule("fihriya-app-c26f2f1f_*", "*", "allow"),
+  rule("fhu-*", "*", "deny"),
 ];
 const automationRules = [
   rule("automation_create", "*", "deny"),
@@ -139,11 +139,11 @@ const automationRules = [
   rule("automation_resume", "*", "deny"),
   rule("automation_delete", "*", "deny"),
 ];
-// Only a server T3 started lacks the desktop window OpenCode's browser tools need.
+// Only a server Fihriya started lacks the desktop window OpenCode's browser tools need.
 const browserRule = rule("browser", "*", "deny");
 const mcpRules = [...externalMcpRules, browserRule, ...automationRules];
-const externalT3Rules = [rule("*", "*", "allow"), ...externalMcpRules];
-const t3Rules = [rule("*", "*", "allow"), ...mcpRules];
+const externalFihriyaRules = [rule("*", "*", "allow"), ...externalMcpRules];
+const fihriyaRules = [rule("*", "*", "allow"), ...mcpRules];
 const buildPaths = [
   rule("external_directory", "/home/.local/share/opencode/tool-output/*", "allow"),
 ];
@@ -157,7 +157,7 @@ const supervisedRules = [
 const sessionInfo = (ov: Record<string, unknown> = {}) => ({
   id: SESSION,
   title: TITLE,
-  permissions: t3Rules,
+  permissions: fihriyaRules,
   projectID: "global",
   model: defaultModel,
   cost: 0,
@@ -384,7 +384,7 @@ const dirModels = (dir: string) =>
     { ...modelCatalog, location: { directory: dir } },
   );
 const instructionsPut = (sessionID: string, value = "<any>") =>
-  req("session.instructions.entry.put", { sessionID, key: "t3-code", value });
+  req("session.instructions.entry.put", { sessionID, key: "fihriya-app", value });
 const withInstructions = (
   entries: ReadonlyArray<ProviderReplayEntry>,
 ): ReadonlyArray<ProviderReplayEntry> => {
@@ -532,7 +532,7 @@ const openResumed = Effect.fn("openResumed")(function* (
       ...reqData(
         "session.get",
         { sessionID: SESSION },
-        sessionInfo({ permissions: opts?.external ? externalT3Rules : t3Rules }),
+        sessionInfo({ permissions: opts?.external ? externalFihriyaRules : fihriyaRules }),
       ),
       ...openRequests(),
       ...(opts?.external ? [] : activeSeq()),
@@ -549,7 +549,7 @@ const openResumed = Effect.fn("openResumed")(function* (
         ...(opts?.supervised
           ? [
               ...req("agent.list", "<any>", agentList),
-              // T3's MCP rule holds a hash of the thread id.
+              // Fihriya's MCP rule holds a hash of the thread id.
               ...req(
                 "session.update",
                 opts.appThreadId === undefined
@@ -878,7 +878,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             { sessionID: SESSION },
             sessionInfo({ permissions: planRules }),
           ),
-          ...req("session.update", { sessionID: SESSION, permissions: t3Rules }),
+          ...req("session.update", { sessionID: SESSION, permissions: fihriyaRules }),
           ...req("session.switchAgent", { sessionID: SESSION, agent: "build" }),
           ...promptSeq(),
           execOk(),
@@ -1915,7 +1915,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       }),
   );
 
-  it.effect("gives native subagents T3 Code's instructions without the thread's model", () =>
+  it.effect("gives native subagents Fihriya's instructions without the thread's model", () =>
     Effect.gen(function* () {
       const forSubagents = buildRuntimeInstructions({ harness: "OpenCode" });
       const { thread } = yield* openResumed([
@@ -1925,7 +1925,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         returnedRunning("call-middle", MIDDLE),
         execStart(MIDDLE),
         ...subagentStart(MIDDLE, "call-deep", DEEP, "Deep", true, forSubagents),
-        // A child of a session T3 Code does not own gets nothing.
+        // A child of a session Fihriya does not own gets nothing.
         ev("session.created", childCreated(CHILD, { parentID: "ses_unowned" })),
         execOk(),
       ]);
@@ -2225,54 +2225,56 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     }),
   );
 
-  it.effect("moves session on worktree change and forgets thread when deleted outside T3", () =>
-    Effect.gen(function* () {
-      const target = "/work/opencode2-feature";
-      const h = yield* openHarness(
-        withInstructions([
-          ...opening,
-          ...dirModels(target),
-          ...reqData("session.get", { sessionID: SESSION }, sessionInfo()),
-          ...openRequests(),
-          ...activeSeq(),
-          ...req("session.move", { sessionID: SESSION, directory: target }),
-          ...launchedAndRunning,
-          ev("form.created", { form: { ...colorForm, sessionID: CHILD } }),
-          execOk(),
-          ...req("session.update", { sessionID: CHILD, permissions: "<any>" }),
-          ...req(
-            "session.prompt",
-            { sessionID: SESSION, text: "<any>" },
-            {
-              status: 404,
-              body: {
-                _tag: "SessionNotFoundError",
-                sessionID: SESSION,
-                message: `Session not found: ${SESSION}`,
+  it.effect(
+    "moves session on worktree change and forgets thread when deleted outside Fihriya",
+    () =>
+      Effect.gen(function* () {
+        const target = "/work/opencode2-feature";
+        const h = yield* openHarness(
+          withInstructions([
+            ...opening,
+            ...dirModels(target),
+            ...reqData("session.get", { sessionID: SESSION }, sessionInfo()),
+            ...openRequests(),
+            ...activeSeq(),
+            ...req("session.move", { sessionID: SESSION, directory: target }),
+            ...launchedAndRunning,
+            ev("form.created", { form: { ...colorForm, sessionID: CHILD } }),
+            execOk(),
+            ...req("session.update", { sessionID: CHILD, permissions: "<any>" }),
+            ...req(
+              "session.prompt",
+              { sessionID: SESSION, text: "<any>" },
+              {
+                status: 404,
+                body: {
+                  _tag: "SessionNotFoundError",
+                  sessionID: SESSION,
+                  message: `Session not found: ${SESSION}`,
+                },
               },
-            },
-          ),
-        ]),
-      );
-      const thread = yield* h.ensureThread({
-        existingProviderThread: baseProviderThread(yield* DateTime.now),
-        runtimePolicy: policy("full-access", target),
-      });
-      assert.equal((yield* thread.turn("hi")).terminal.status, "completed");
-      assert.equal(h.subagents()[0]?.status, "running");
-      yield* thread.startTurn("hi").pipe(Effect.ignore);
-      assert.deepInclude(yield* h.awaitEventOf("turn.terminal", (e) => e.status === "failed"), {
-        threadDisposition: "broken",
-      });
-      assert.equal(h.subagents()[0]?.status, "failed");
-      assert.deepEqual(
-        h.requests().map((request) => request.status),
-        ["cancelled"],
-      );
-      const again = yield* thread.startTurn("hi").pipe(Effect.flip);
-      assert.equal(again._tag, "ProviderAdapterProtocolError");
-      assert.include(again.message, "not registered");
-    }),
+            ),
+          ]),
+        );
+        const thread = yield* h.ensureThread({
+          existingProviderThread: baseProviderThread(yield* DateTime.now),
+          runtimePolicy: policy("full-access", target),
+        });
+        assert.equal((yield* thread.turn("hi")).terminal.status, "completed");
+        assert.equal(h.subagents()[0]?.status, "running");
+        yield* thread.startTurn("hi").pipe(Effect.ignore);
+        assert.deepInclude(yield* h.awaitEventOf("turn.terminal", (e) => e.status === "failed"), {
+          threadDisposition: "broken",
+        });
+        assert.equal(h.subagents()[0]?.status, "failed");
+        assert.deepEqual(
+          h.requests().map((request) => request.status),
+          ["cancelled"],
+        );
+        const again = yield* thread.startTurn("hi").pipe(Effect.flip);
+        assert.equal(again._tag, "ProviderAdapterProtocolError");
+        assert.include(again.message, "not registered");
+      }),
   );
 
   it.effect.each([
@@ -2312,7 +2314,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       assert.equal(ended.status, "failed");
       assert.equal(
         ended.failure?.message,
-        "OpenCode is waiting on a request T3 Code couldn't answer.",
+        "OpenCode is waiting on a request Fihriya couldn't answer.",
       );
       assert.equal(response._tag, s.outcome);
     }),
@@ -2381,7 +2383,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
   it.effect("reads own attachments without asking and keeps asking for another thread's", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-oc2-own-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "fihriya-oc2-own-" });
       const attachmentsDir = `${root}/attachments`;
       yield* fs.makeDirectory(attachmentsDir);
       yield* fs.symlink(attachmentsDir, `${root}/link`);
@@ -2881,7 +2883,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     (delivery) =>
       Effect.gen(function* () {
         const nextId = MessageId.make(`message:${threadId}:steer:2`);
-        const nextInbox = `msg_t3_steer_${SESSION}:${nextId}`;
+        const nextInbox = `msg_fihriya_steer_${SESSION}:${nextId}`;
         const reconnect = reconnected(
           {},
           "succeeded",
@@ -3208,10 +3210,10 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         [
           ...promptSeq("<any>", PROMPT_ID),
           execStart(),
-          ...steerSeq(`msg_t3_steer_${SESSION}:${firstMessage}`, "steered"),
+          ...steerSeq(`msg_fihriya_steer_${SESSION}:${firstMessage}`, "steered"),
           execOk(),
           ...inbox,
-          ...steerSeq(`msg_t3_steer_${SESSION}:${secondMessage}`, "steered"),
+          ...steerSeq(`msg_fihriya_steer_${SESSION}:${secondMessage}`, "steered"),
           ...history,
           ...inbox,
           ...history,
@@ -4022,11 +4024,11 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     }),
   );
 
-  it.effect.each(["html_preview", "mcp__acme__edit_document", "t3u-1a2b3c4d-github_search_issues"])(
+  it.effect.each(["html_preview", "mcp__acme__edit_document", "fhu-1a2b3c4d-github_search_issues"])(
     "keeps MCP %s as a dynamic tool through its lifecycle",
     (toolName) =>
       Effect.gen(function* () {
-        const name = toolName === "html_preview" ? `t3-code-web_${toolName}` : toolName;
+        const name = toolName === "html_preview" ? `fihriya-app-web_${toolName}` : toolName;
         const input = { html: "<p>Preview</p>" };
         const { harness, thread } = yield* openResumed([
           ...promptSeq(),
@@ -4162,7 +4164,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       Effect.gen(function* () {
         const mcp = yield* McpProviderSessions.McpProviderSessions;
         yield* Effect.addFinalizer(() => mcp.clear(threadId));
-        const server = "t3-code-c26f2f1fb6fbbcc2";
+        const server = "fihriya-app-c26f2f1f";
         const pages = [
           { html: "<p>orbits</p>", title: "Orbits", height: 480 },
           { html: "<p>scale</p>", title: "Scale", height: 1490 },
@@ -4239,7 +4241,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
                 tc("search", { query: "html" }),
                 tc(`${server}.html_preview`, { html: pages[0]!.html, width: 728 }),
                 tc(`${server}.html_render`, pages[0]!),
-                tc("t3-code-thread_other.html_render", pages[1]!),
+                tc("fihriya-app-thread_other.html_render", pages[1]!),
                 tc(`${server}.html_render`, pages[1]!),
               ],
               truncated: false,
@@ -4373,14 +4375,14 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
   );
 
   it.effect(
-    "re-registers T3 MCP each turn, drops instructions on failure, and names servers within limits",
+    "re-registers Fihriya MCP each turn, drops instructions on failure, and names servers within limits",
     () =>
       Effect.gen(function* () {
         const mcp = yield* McpProviderSessions.McpProviderSessions;
         yield* Effect.addFinalizer(() => mcp.clear(threadId));
         yield* setMcpSession(mcp);
-        const server = "t3-code-c26f2f1fb6fbbcc2";
-        const addT3 = out("mcp.add", {
+        const server = "fihriya-app-c26f2f1f";
+        const addFihriya = out("mcp.add", {
           server,
           "location[directory]": WORK,
           config: {
@@ -4393,16 +4395,16 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         const prompts: Array<unknown> = [];
         const { thread } = yield* openResumed(
           [
-            addT3,
+            addFihriya,
             reply("mcp.add", null),
             ...listMcp(server, "connected"),
             ...promptSeq(),
             execOk(),
-            addT3,
+            addFihriya,
             reply("mcp.add", { status: 500, body: { message: "MCP unavailable" } }),
             ...req("session.instructions.entry.put", {
               sessionID: SESSION,
-              key: "t3-code",
+              key: "fihriya-app",
               value: buildRuntimeInstructions({ harness: "OpenCode", model: bigPickle.model }),
             }),
             ...promptSeq(),
@@ -4425,23 +4427,23 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           "thread:project:ce04e4e2-6c29-4ff0-a1d7-b089dd63e258:d3b2d715-c4a1-4b63-bb65-1634c3a3a8c5",
           "d4ecfe87-382d-47a5-80cc-e86859fc985e",
         ];
-        const names = yield* Effect.forEach(ids, t3McpServerName);
+        const names = yield* Effect.forEach(ids, fihriyaMcpServerName);
         for (const name of names) {
-          assert.match(name, /^t3-code-[0-9a-f]{16}$/);
-          for (const tool of T3_MCP_TOOL_NAMES) assert.isAtMost(`${name}_${tool}`.length, 64);
+          assert.match(name, /^fihriya-app-[0-9a-f]{8}$/);
+          for (const tool of FIHRIYA_MCP_TOOL_NAMES) assert.isAtMost(`${name}_${tool}`.length, 64);
         }
         assert.equal(new Set(names).size, ids.length);
-        assert.equal(names[0], "t3-code-63abb5df2b188bdd");
-        assert.equal(yield* t3McpServerName(threadId), server);
+        assert.equal(names[0], "fihriya-app-63abb5df");
+        assert.equal(yield* fihriyaMcpServerName(threadId), server);
       }),
   );
 
-  it.effect("reconnects T3 MCP that OpenCode left failed before prompting", () =>
+  it.effect("reconnects Fihriya MCP that OpenCode left failed before prompting", () =>
     Effect.gen(function* () {
       const mcp = yield* McpProviderSessions.McpProviderSessions;
       yield* Effect.addFinalizer(() => mcp.clear(threadId));
       yield* setMcpSession(mcp);
-      const target = { server: "t3-code-c26f2f1fb6fbbcc2", "location[directory]": WORK };
+      const target = { server: "fihriya-app-c26f2f1f", "location[directory]": WORK };
       const { thread } = yield* openResumed(
         [
           // OpenCode ignores an unchanged config, so the add succeeds and the server stays failed.
@@ -4459,7 +4461,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           ...listMcp(target.server, "failed"),
           ...req("session.instructions.entry.put", {
             sessionID: SESSION,
-            key: "t3-code",
+            key: "fihriya-app",
             value: buildRuntimeInstructions({ harness: "OpenCode", model: bigPickle.model }),
           }),
           ...promptSeq(),
@@ -4473,20 +4475,20 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     }),
   );
 
-  it.effect("registers T3 MCP where the agent moved its session", () =>
+  it.effect("registers Fihriya MCP where the agent moved its session", () =>
     Effect.gen(function* () {
       const mcp = yield* McpProviderSessions.McpProviderSessions;
       yield* Effect.addFinalizer(() => mcp.clear(threadId));
       yield* setMcpSession(mcp);
-      const server = "t3-code-c26f2f1fb6fbbcc2";
+      const server = "fihriya-app-c26f2f1f";
       const moved = "/work/opencode2-moved";
-      const addT3 = (directory: string) => [
+      const addFihriya = (directory: string) => [
         ...req("mcp.add", { server, "location[directory]": directory, config: "<any>" }),
         ...listMcp(server, "connected", directory),
       ];
       const { thread } = yield* openResumed(
         [
-          ...addT3(WORK),
+          ...addFihriya(WORK),
           ...promptSeq(),
           ev("session.moved", {
             sessionID: SESSION,
@@ -4495,7 +4497,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           }),
           execOk(),
           ...req("mcp.remove", { server, "location[directory]": WORK }),
-          ...addT3(moved),
+          ...addFihriya(moved),
           ...promptSeq(),
           execOk(),
           ...req("mcp.remove", { server, "location[directory]": moved }),
@@ -4507,14 +4509,14 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     }),
   );
 
-  it.effect("registers T3 MCP where the session moved while the event stream was down", () =>
+  it.effect("registers Fihriya MCP where the session moved while the event stream was down", () =>
     Effect.gen(function* () {
       const mcp = yield* McpProviderSessions.McpProviderSessions;
       yield* Effect.addFinalizer(() => mcp.clear(threadId));
       yield* setMcpSession(mcp);
-      const server = "t3-code-c26f2f1fb6fbbcc2";
+      const server = "fihriya-app-c26f2f1f";
       const moved = "/work/opencode2-moved";
-      const addT3 = (directory: string) => [
+      const addFihriya = (directory: string) => [
         ...req("mcp.add", { server, "location[directory]": directory, config: "<any>" }),
         ...listMcp(server, "connected", directory),
       ];
@@ -4526,7 +4528,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       let refreshing = false;
       const { thread } = yield* openResumed(
         [
-          ...addT3(WORK),
+          ...addFihriya(WORK),
           ...promptSeq("<any>", PROMPT_ID),
           ...reconnected({}, "succeeded", {}, [], inventory),
           // A second gap hides the move while the first directory read is in flight.
@@ -4539,7 +4541,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             { sessionID: SESSION },
             sessionInfo({ location: { directory: moved } }),
           ),
-          ...addT3(moved),
+          ...addFihriya(moved),
           ...promptSeq(),
           execOk(),
           ...req("mcp.remove", { server, "location[directory]": moved }),
@@ -4565,7 +4567,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     Effect.gen(function* () {
       const mcp = yield* McpProviderSessions.McpProviderSessions;
       yield* Effect.addFinalizer(() => mcp.clear(threadId));
-      const uMcp = (s: string) => `t3u-c26f2f1f-${s}`;
+      const uMcp = (s: string) => `fhu-c26f2f1f-${s}`;
       const setTools = (servers: ReadonlyArray<string>, disabledSkills: ReadonlyArray<string>) =>
         setMcpSession(mcp, {
           servers: servers.map((name) => ({
@@ -4583,7 +4585,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         req("session.update", {
           sessionID: SESSION,
           permissions: [
-            ...externalT3Rules,
+            ...externalFihriyaRules,
             ...[
               ...servers.map((s) => rule(`${uMcp(s)}_*`, "*", "allow")),
               ...stale.map((s) => rule(`${uMcp(s)}_*`, "*", "deny")),
@@ -4610,19 +4612,19 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           ...reqData(
             "session.get",
             { sessionID: SESSION },
-            sessionInfo({ permissions: externalT3Rules }),
+            sessionInfo({ permissions: externalFihriyaRules }),
           ),
           ...openRequests(),
           ...rulesOut(["docs", "docs_wiki"], ["grill-me"]),
           ...addMcp("docs"),
           ...addMcp("docs_wiki"),
           ...listMcp(uMcp("docs"), "disabled"),
-          // Still up from before T3 restarted. Connecting it would restart it.
+          // Still up from before Fihriya restarted. Connecting it would restart it.
           ...listMcp(uMcp("docs_wiki"), "connected"),
           ...req("mcp.connect", { server: uMcp("docs"), "location[directory]": WORK }),
           ...req("session.instructions.entry.put", {
             sessionID: SESSION,
-            key: "t3-code",
+            key: "fihriya-app",
             value: "<any>",
           }),
           ...promptSeq(),
@@ -4669,7 +4671,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       Effect.gen(function* () {
         const mcp = yield* McpProviderSessions.McpProviderSessions;
         yield* Effect.addFinalizer(() => mcp.clear(threadId));
-        const uMcp = (s: string) => `t3u-c26f2f1f-${s}`;
+        const uMcp = (s: string) => `fhu-c26f2f1f-${s}`;
         const servers = ["alpha", "beta", "gamma"];
         yield* setMcpSession(mcp, {
           servers: servers.map((name) => ({
@@ -4694,13 +4696,13 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             ...reqData(
               "session.get",
               { sessionID: SESSION },
-              sessionInfo({ permissions: externalT3Rules }),
+              sessionInfo({ permissions: externalFihriyaRules }),
             ),
             ...openRequests(),
             ...req("session.update", {
               sessionID: SESSION,
               permissions: [
-                ...externalT3Rules,
+                ...externalFihriyaRules,
                 ...servers
                   .map((s) => rule(`${uMcp(s)}_*`, "*", "allow"))
                   .toSorted((x, y) => x.action.length - y.action.length),
@@ -4714,7 +4716,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             ...req("mcp.connect", target("gamma")),
             ...req("session.instructions.entry.put", {
               sessionID: SESSION,
-              key: "t3-code",
+              key: "fihriya-app",
               value: "<any>",
             }),
             ...promptSeq(),
@@ -4731,9 +4733,9 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           {
             external: true,
             beforeResponse: (path) =>
-              path.endsWith("/t3u-c26f2f1f-alpha")
+              path.endsWith("/fhu-c26f2f1f-alpha")
                 ? Deferred.await(addAlpha)
-                : unloading && path.endsWith("/t3u-c26f2f1f-gamma")
+                : unloading && path.endsWith("/fhu-c26f2f1f-gamma")
                   ? Deferred.succeed(othersRemoved, undefined)
                   : Effect.void,
           },
@@ -4761,7 +4763,9 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     (external) =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const attachmentsDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3 oc2 #images-" });
+        const attachmentsDir = yield* fs.makeTempDirectoryScoped({
+          prefix: "fihriya oc2 #images-",
+        });
         const [screenshot, chart, missing, unsupported] = [
           imgAttach("12345678", "screen shot.png"),
           imgAttach("abcdefab", "chart.webp", "image/webp"),
@@ -4836,7 +4840,9 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
   it.effect("runs a turn without an attached image OpenCode cannot decode", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const attachmentsDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-oc2-damaged-image-" });
+      const attachmentsDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "fihriya-oc2-damaged-image-",
+      });
       const good = imgAttach("12345678", "good.png");
       const damaged = imgAttach("abcdefab", "damaged.png");
       const paste = imgAttach("23456789", "image.png");
@@ -4900,7 +4906,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const attachmentsDir = yield* fs.makeTempDirectoryScoped({
-          prefix: "t3-oc2-refused-stop-",
+          prefix: "fihriya-oc2-refused-stop-",
         });
         const damaged = imgAttach("abcdefab", "damaged.png");
         yield* fs.writeFileString(
@@ -4958,7 +4964,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const attachmentsDir = yield* fs.makeTempDirectoryScoped({
-          prefix: "t3-oc2-stopped-image-",
+          prefix: "fihriya-oc2-stopped-image-",
         });
         const image = imgAttach("12345678", "screen.png");
         const path = resolveAttachmentPath({ attachmentsDir, attachment: image })!;
@@ -5064,7 +5070,9 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
   it.effect("does not prompt after Stop when a steer waits on the adapter lock", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const attachmentsDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-oc2-stop-lock-" });
+      const attachmentsDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "fihriya-oc2-stop-lock-",
+      });
       const image = imgAttach("12345678", "screen.png");
       const path = resolveAttachmentPath({ attachmentsDir, attachment: image })!;
       yield* fs.writeFileString(path, "data");
@@ -5550,7 +5558,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     () =>
       Effect.gen(function* () {
         const now = yield* DateTime.now;
-        const dropped = "msg_t3_turn_run-attempt:dropped:1";
+        const dropped = "msg_fihriya_turn_run-attempt:dropped:1";
         const rollbackHeld = yield* Deferred.make<void>();
         const releaseRollback = yield* Deferred.make<void>();
         let listCount = 0;
@@ -5657,8 +5665,8 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     Effect.gen(function* () {
       const now = yield* DateTime.now;
       const [tFirst, tSecond] = [
-        `msg_t3_turn_${SESSION}:attempt:first`,
-        `msg_t3_turn_${SESSION}:attempt:second`,
+        `msg_fihriya_turn_${SESSION}:attempt:first`,
+        `msg_fihriya_turn_${SESSION}:attempt:second`,
       ];
       const harness = yield* openHarness([
         ...opening,
@@ -5774,7 +5782,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         ...promptSeq("<any>", "msg_recorded_turn_a", SESSION),
         ...req("session.instructions.entry.put", {
           sessionID: OTHER,
-          key: "t3-code",
+          key: "fihriya-app",
           value: "<any>",
         }),
         ...promptSeq("<any>", "msg_recorded_turn_b", OTHER),
@@ -5815,9 +5823,9 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             sessionID: FORK,
             permissions: [
               rule("*", "*", "allow"),
-              rule("t3-code-*", "*", "deny"),
-              rule("t3-code-7c81f4ba96860743_*", "*", "allow"),
-              rule("t3u-*", "*", "deny"),
+              rule("fihriya-app-*", "*", "deny"),
+              rule("fihriya-app-7c81f4ba_*", "*", "allow"),
+              rule("fhu-*", "*", "deny"),
               browserRule,
               ...automationRules,
             ],
@@ -5889,7 +5897,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           sessionID: SESSION,
           item: { type: "user", payload: { text, files: [] }, delivery: "steer" },
         });
-      const late = `msg_t3_turn_${SESSION}:attempt:late`;
+      const late = `msg_fihriya_turn_${SESSION}:attempt:late`;
       const { harness, thread } = yield* openResumed([
         inboxPrompt(late, "mine"),
         inboxPrompt("msg_external_a", "first?"),

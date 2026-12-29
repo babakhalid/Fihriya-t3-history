@@ -1,6 +1,6 @@
-import { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { AtomCommandResult } from "@t3tools/client-runtime/state/runtime";
+import { EnvironmentId, RunId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type { AtomCommandResult } from "@fihriya/client-runtime/state/runtime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { expect, it, vi } from "vite-plus/test";
 

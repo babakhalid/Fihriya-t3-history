@@ -1,13 +1,13 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import {
   REVIEW_FILE_GROUP_LIMIT,
   type ReviewDiffFileStat,
   type ReviewDiffPreviewInput,
   type ReviewDiffPreviewResult,
   type ReviewDiffPreviewSource,
-} from "@t3tools/contracts/review";
-import { WS_METHODS } from "@t3tools/contracts/rpc";
-import { VcsUnsupportedOperationError } from "@t3tools/contracts/vcs";
+} from "@fihriya/contracts/review";
+import { WS_METHODS } from "@fihriya/contracts/rpc";
+import { VcsUnsupportedOperationError } from "@fihriya/contracts/vcs";
 import * as Arr from "effect/Array";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

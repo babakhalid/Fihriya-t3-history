@@ -5,15 +5,15 @@ import {
   RelayConnectionTarget,
   SshConnectionTarget,
   type ConnectionCatalogEntry,
-} from "@t3tools/client-runtime/connection";
-import type { EnvironmentCatalogState } from "@t3tools/client-runtime/state/connections";
-import { presentThreadShell } from "@t3tools/client-runtime/state/models";
-import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+} from "@fihriya/client-runtime/connection";
+import type { EnvironmentCatalogState } from "@fihriya/client-runtime/state/connections";
+import { presentThreadShell } from "@fihriya/client-runtime/state/models";
+import { resolveThreadListStatus } from "@fihriya/client-runtime/state/thread-status";
 import {
   EMPTY_ENVIRONMENT_THREAD_STATE,
   type EnvironmentThreadState,
   ThreadSyncError,
-} from "@t3tools/client-runtime/state/threads";
+} from "@fihriya/client-runtime/state/threads";
 import {
   EnvironmentId,
   MessageId,
@@ -21,12 +21,12 @@ import {
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts/baseSchemas";
+} from "@fihriya/contracts/baseSchemas";
 import type {
   OrchestrationV2PendingRuntimeRequestSummary,
   OrchestrationV2ThreadShell,
-} from "@t3tools/contracts/orchestrationV2";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+} from "@fihriya/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";

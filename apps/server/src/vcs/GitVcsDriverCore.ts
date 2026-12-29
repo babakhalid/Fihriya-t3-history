@@ -1,5 +1,5 @@
 // oxlint-disable effecttsgo/node-builtin-import -- index swaps hold Git's lock, review copies need ctime, and checkout defaults read host CPU parallelism
-import { graphemePrefix } from "@t3tools/shared/graphemes";
+import { graphemePrefix } from "@fihriya/shared/graphemes";
 import * as NodeBuffer from "node:buffer";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
@@ -34,13 +34,13 @@ import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { trimAsciiWhitespace } from "@t3tools/contracts/baseSchemas";
+import { trimAsciiWhitespace } from "@fihriya/contracts/baseSchemas";
 import {
   GitCommandError,
   type GitCommandFailureReason,
   type VcsCreateWorktreeInput,
   type VcsRef,
-} from "@t3tools/contracts/git";
+} from "@fihriya/contracts/git";
 import type {
   ReviewBranchCommitsInput,
   ReviewDiffChangeType,
@@ -49,19 +49,19 @@ import type {
   ReviewDiffPreviewInput,
   ReviewDiffFileStat,
   ReviewDiffPreviewSource,
-} from "@t3tools/contracts/review";
-import { T3_PROJECT_FILE_NAME } from "@t3tools/contracts/t3ProjectFile";
-import { createLegacyTextEncodingDetector } from "@t3tools/shared/filePreview";
-import { isOriginRefShadowedByLocal, refSearchMatcher } from "@t3tools/shared/git";
-import { unquoteGitPatchPath } from "@t3tools/shared/gitPatchPath";
-import { RAISE_OOM_SCORE_LINE } from "@t3tools/shared/AgentScope";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as KeyedLock from "@t3tools/shared/KeyedLock";
-import { compactTraceAttributes } from "@t3tools/shared/observability";
-import { decodeJsonResult } from "@t3tools/shared/schemaJson";
-import { resolveSpawnCommand, runsGitWithoutConsole } from "@t3tools/shared/shell";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
-import { resolveProjectFileBackedSetting } from "@t3tools/shared/projectSettings";
+} from "@fihriya/contracts/review";
+import { FIHRIYA_PROJECT_FILE_NAME } from "@fihriya/contracts/fihriyaProjectFile";
+import { createLegacyTextEncodingDetector } from "@fihriya/shared/filePreview";
+import { isOriginRefShadowedByLocal, refSearchMatcher } from "@fihriya/shared/git";
+import { unquoteGitPatchPath } from "@fihriya/shared/gitPatchPath";
+import { RAISE_OOM_SCORE_LINE } from "@fihriya/shared/AgentScope";
+import * as HostProcess from "@fihriya/shared/HostProcess";
+import * as KeyedLock from "@fihriya/shared/KeyedLock";
+import { compactTraceAttributes } from "@fihriya/shared/observability";
+import { decodeJsonResult } from "@fihriya/shared/schemaJson";
+import { resolveSpawnCommand, runsGitWithoutConsole } from "@fihriya/shared/shell";
+import { parseFihriyaProjectFile } from "@fihriya/shared/fihriyaProjectFile";
+import { resolveProjectFileBackedSetting } from "@fihriya/shared/projectSettings";
 import { gitCommandDuration, gitCommandsTotal, withMetrics } from "../observability/Metrics.ts";
 import { collapseBinaryFormatPatches, isBinaryFormat } from "./binaryFormatDiff.ts";
 import { gitBool } from "./checkpointCaptureIndex.ts";
@@ -71,7 +71,7 @@ import { branchNameFromHeadRef } from "./gitRefs.ts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";
 import { removeEmptyDirectory, type RemoveEmptyDirectoryError } from "./removeEmptyDirectory.ts";
 import { VcsAutomaticFetchInterval } from "./VcsAutomaticFetchInterval.ts";
-import { CHECKPOINT_REFS_PREFIX } from "./VcsDriver.ts";
+import { CHECKPOINT_REFS_PREFIX, LEGACY_REFS_PREFIX } from "./VcsDriver.ts";
 import {
   gitConfigEnv,
   serverGitConfigEnv,
@@ -98,8 +98,11 @@ import { windowsMountFor } from "../workspace/windowsDriveMount.ts";
 
 const CHECKPOINT_REFS_PREFIX_SLASH = `${CHECKPOINT_REFS_PREFIX}/`;
 
+const isCheckpointRef = (name: string) =>
+  name.startsWith(CHECKPOINT_REFS_PREFIX_SLASH) || name.startsWith(LEGACY_REFS_PREFIX);
+
 function filterPrivateCheckpointRefs(stdout: string): string {
-  if (!stdout.includes(CHECKPOINT_REFS_PREFIX_SLASH)) {
+  if (!stdout.includes(CHECKPOINT_REFS_PREFIX_SLASH) && !stdout.includes(LEGACY_REFS_PREFIX)) {
     return stdout;
   }
   const hasTrailingNewline = stdout.endsWith("\n");
@@ -107,7 +110,7 @@ function filterPrivateCheckpointRefs(stdout: string): string {
   const kept: Array<string> = [];
   for (const line of lines) {
     const spaceIndex = line.indexOf(" ");
-    if (spaceIndex !== -1 && line.slice(spaceIndex + 1).startsWith(CHECKPOINT_REFS_PREFIX_SLASH)) {
+    if (spaceIndex !== -1 && isCheckpointRef(line.slice(spaceIndex + 1))) {
       continue;
     }
     kept.push(line);
@@ -119,10 +122,10 @@ function filterPrivateCheckpointRefs(stdout: string): string {
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
-/** T3's record of the branch, named as on the host, that a branch was cut from. */
-const branchBaseConfigKey = (branch: string) => `branch.${branch}.t3-merge-base`;
+/** Fihriya's record of the branch, named as on the host, that a branch was cut from. */
+const branchBaseConfigKey = (branch: string) => `branch.${branch}.fihriya-merge-base`;
 /**
- * Where T3 kept that record before it had a key of its own, for every host alike: the GitHub
+ * Where Fihriya kept that record before it had a key of its own, for every host alike: the GitHub
  * CLI's key, which branches cut before then still carry instead.
  */
 const legacyBranchBaseConfigKey = (branch: string) => `branch.${branch}.gh-merge-base`;
@@ -136,7 +139,7 @@ export const isAliasOfUpstreamHead = (
   (branch.endsWith(`/${upstreamBranch}`) && upstreamRef.endsWith(`/${branch}`));
 const gitProcesses = Semaphore.makeUnsafe(8);
 const reviewDiffGitProcesses = Semaphore.makeUnsafe(4);
-const ReviewDiffGitWork = Context.Reference<boolean>("t3/vcs/ReviewDiffGitWork", {
+const ReviewDiffGitWork = Context.Reference<boolean>("fihriya/vcs/ReviewDiffGitWork", {
   defaultValue: () => false,
 });
 const backgroundGitProcesses = Semaphore.makeUnsafe(2);
@@ -250,7 +253,7 @@ const STATUS_UPSTREAM_REFRESH_ENV = Object.freeze({
   SSH_ASKPASS_REQUIRE: "never",
 } satisfies NodeJS.ProcessEnv);
 const upstreamRefreshEnvironment = Effect.map(HostProcess.Environment, (environment) =>
-  environment.T3CODE_GIT_PRESERVE_ASKPASS === "1"
+  environment.FIHRIYA_GIT_PRESERVE_ASKPASS === "1"
     ? { ...STATUS_UPSTREAM_REFRESH_ENV, GIT_ASKPASS: environment.GIT_ASKPASS ?? "" }
     : STATUS_UPSTREAM_REFRESH_ENV,
 );
@@ -1205,7 +1208,7 @@ const createTrace2Monitor = Effect.fnUntraced(function* (
   // Git's detached auto-maintenance inherits GIT_TRACE2_EVENT and can append after the command
   // exits, so removing the directory can fail with ENOTEMPTY. A leftover temp file is harmless.
   const traceFilePath = yield* Effect.acquireRelease(
-    fs.makeTempFile({ prefix: `t3code-git-trace2-${process.pid}-`, suffix: ".json" }),
+    fs.makeTempFile({ prefix: `fihriya-git-trace2-${process.pid}-`, suffix: ".json" }),
     (file) => Effect.ignore(fs.remove(path.dirname(file), { recursive: true })),
   );
   const hookStartByChildKey = new Map<
@@ -2025,7 +2028,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           });
         // cmd wrappers truncate multiline commits; leave git.cmd handling to Node lookup.
         const executable = resolved.shell ? "git" : resolved.command;
-        // Git would otherwise inherit the server's own score, which `t3 service protect` lowers.
+        // Git would otherwise inherit the server's own score, which `fihriya service protect` lowers.
         const [spawnCommand, spawnCommandArgs] =
           input.raisesOomScore && hostPlatform === "linux"
             ? [
@@ -2467,7 +2470,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         .filter(Boolean)
         .map((name) => name.toLowerCase()),
     );
-    // A branch nested under a name (`t3-fix/child`) blocks it as surely as one with the name.
+    // A branch nested under a name (`fihriya-fix/child`) blocks it as surely as one with the name.
     const blockedNames = new Set(branches);
     for (const branch of branches) {
       const segments = branch.split("/");
@@ -2664,7 +2667,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     );
   });
 
-  // T3's Git never starts auto maintenance (`SERVER_GIT_CONFIG`), so nothing else packs what
+  // Fihriya's Git never starts auto maintenance (`SERVER_GIT_CONFIG`), so nothing else packs what
   // background fetches add. A geometric repack merges loose objects and small packs and leaves
   // a large pack alone, unlike that maintenance's full rewrite. It corrupted repositories before
   // Git 2.37 and broke on alternates before 2.41; before 2.53 it fails in a partial clone.
@@ -2946,7 +2949,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     // named like Git's own quarantine so `git gc` prunes one a crash left. Refs must not point at
     // objects the repository does not hold yet.
     const isolatedFetch = Effect.acquireUseRelease(
-      fileSystem.makeTempDirectory({ directory: objectsPath, prefix: "tmp_objdir-t3code-" }),
+      fileSystem.makeTempDirectory({ directory: objectsPath, prefix: "tmp_objdir-fihriya-" }),
       Effect.fnUntraced(function* (privateObjects) {
         const sshEnv = yield* statusFetchSshEnv(fetchCwd, gitCommonDir);
         const refreshEnv = yield* upstreamRefreshEnvironment;
@@ -3007,7 +3010,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
               "for f in pack/pack-*.pack pack/pack-*.rev pack/pack-*.promisor [0-9a-f][0-9a-f]/* pack/pack-*.idx; do",
               '  test -f "$f" || continue',
               `  test -e ${target}/"$f" && continue`,
-              `  t=${target}/"\${f%/*}/tmp_t3code_\${f##*/}"`,
+              `  t=${target}/"\${f%/*}/tmp_fihriya_\${f##*/}"`,
               `  mkdir -p ${target}/"\${f%/*}" || exit 1`,
               `  ln "$f" ${target}/"$f" 2>/dev/null || { cp "$f" "$t" && mv "$t" ${target}/"$f"; } || exit 1`,
               "done",
@@ -3433,7 +3436,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     }
     const repository = yield* resolveCheckoutRepositoryPaths(cwd);
     if (repository?.worktreeRoot == null) return null;
-    // The cached branch outlives a checkout made outside T3 Code, so it is read fresh.
+    // The cached branch outlives a checkout made outside Fihriya, so it is read fresh.
     const currentBranch = needsCurrentBranch
       ? yield* readLiveCurrentBranch("GitVcsDriver.review.currentBranch", cwd, repository)
       : null;
@@ -3471,7 +3474,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       }),
     {
       capacity: 2_048,
-      // A remote added outside T3 Code must show on the next status read, so only a hit is kept.
+      // A remote added outside Fihriya must show on the next status read, so only a hit is kept.
       timeToLive: Exit.match({
         onSuccess: (exists) => (exists ? STATUS_ORIGIN_EXISTS_CACHE_TTL : Duration.zero),
         onFailure: () => Duration.zero,
@@ -3593,6 +3596,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
               "--include-root-refs",
               "--format=%(objectname) %(refname)",
               `--exclude=${CHECKPOINT_REFS_PREFIX_SLASH}**`,
+              `--exclude=${LEGACY_REFS_PREFIX}**`,
               "HEAD",
               "refs/",
             ]
@@ -4081,7 +4085,10 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     options?: { readonly allowRemoteOfCurrent?: boolean },
     trace?: { dependsOnRemoteOfCurrent: boolean; degraded: boolean },
   ) {
-    const configuredBaseRef = yield* readConfigValue(cwd, `branch.${refName}.t3-merge-base-ref`);
+    const configuredBaseRef = yield* readConfigValue(
+      cwd,
+      `branch.${refName}.fihriya-merge-base-ref`,
+    );
     if (
       configuredBaseRef?.startsWith("refs/heads/") ||
       configuredBaseRef?.startsWith("refs/remotes/")
@@ -4611,7 +4618,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       );
       const branchConfig = new Map(configRows.filter(([key]) => isCurrentBranchKey(key)));
       const configValue = (key: string) => trimAsciiWhitespace(branchConfig.get(key) ?? "");
-      const configuredBaseRef = configValue(`${branchPrefix}t3-merge-base-ref`);
+      const configuredBaseRef = configValue(`${branchPrefix}fihriya-merge-base-ref`);
       const configuredBase =
         configValue(branchBaseConfigKey(branch ?? "")) ||
         configValue(legacyBranchBaseConfigKey(branch ?? ""));
@@ -5313,7 +5320,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       ? fileSystem
           .makeTempDirectory({
             directory: path.join(repositoryPaths.gitCommonDir, "objects"),
-            prefix: "tmp_objdir-t3-status-",
+            prefix: "tmp_objdir-fihriya-status-",
           })
           .pipe(Effect.orElseSucceed(() => undefined))
       : Effect.undefined;
@@ -6156,7 +6163,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           const physicalCwd = yield* fileSystem.realPath(cwd);
           const indexPath = path.resolve(physicalCwd, indexValue);
           const directory = yield* fileSystem.makeTempDirectoryScoped({
-            prefix: "t3code-commit-index-",
+            prefix: "fihriya-commit-index-",
           });
           const tempIndexPath = path.join(directory, "index");
           // Staging writes blobs; put them in the temp directory so a draft leaves nothing behind.
@@ -6283,7 +6290,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         : path.join(yield* fileSystem.realPath(path.dirname(indexLink)), path.basename(indexLink));
       const directory = yield* fileSystem.makeTempDirectoryScoped({
         directory: path.dirname(indexPath),
-        prefix: "t3code-commit-index-",
+        prefix: "fihriya-commit-index-",
       });
       const backup = path.join(directory, "index");
       if (hasIndex) {
@@ -6404,7 +6411,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         const lockPath = `${indexPath}.lock`;
         const directory = yield* fileSystem.makeTempDirectoryScoped({
           directory: path.dirname(indexPath),
-          prefix: "t3code-commit-index-",
+          prefix: "fihriya-commit-index-",
         });
         const copy = path.join(directory, "index");
         // Git owns writes to the scratch index. Hold the real lock across the snapshot and install.
@@ -6988,10 +6995,10 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           key: branchBaseConfigKey(branch),
           value: upstream.branchName,
         });
-        if (!(yield* readConfigValue(cwd, `branch.${branch}.t3-merge-base-ref`))) {
+        if (!(yield* readConfigValue(cwd, `branch.${branch}.fihriya-merge-base-ref`))) {
           yield* writeConfigValue({
             cwd,
-            key: `branch.${branch}.t3-merge-base-ref`,
+            key: `branch.${branch}.fihriya-merge-base-ref`,
             value:
               upstream.remoteName === "."
                 ? `refs/heads/${upstream.branchName}`
@@ -7515,7 +7522,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       // prevents a late copy from recreating the file after this scope has closed.
       let published = false;
       const directory = yield* Effect.acquireRelease(
-        fileSystem.makeTempDirectory({ prefix: "t3code-review-indexes-" }),
+        fileSystem.makeTempDirectory({ prefix: "fihriya-review-indexes-" }),
         (dir) => (published ? Effect.void : removeReviewCopy(dir)),
       );
       yield* executeGit(
@@ -7718,7 +7725,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     const omitted = pathsToAdd.length < sizes.length;
     if (pathsToAdd.length === 0 || (omitted && !allowPartial)) return { env: undefined, omitted };
 
-    const prefix = `t3code-review-index-${process.pid}-`;
+    const prefix = `fihriya-review-index-${process.pid}-`;
     // The pathspec excludes every other entry, so an index holding only the added paths diffs
     // the same as a copy of the real one. Git reads the missing file as an empty index.
     const tempIndexPath = isolated
@@ -9983,7 +9990,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       Effect.map((trimmed) => (trimmed.length > 0 ? trimmed : null)),
     );
 
-  // Git never waits for .git/config.lock, and git run outside T3, such as an agent's, can hold it.
+  // Git never waits for .git/config.lock, and git run outside Fihriya, such as an agent's, can hold it.
   // Only writes that are safe to repeat retry.
   const retryWhileConfigLocked = <A>(effect: Effect.Effect<A, GitCommandError>) =>
     effect.pipe(
@@ -10409,7 +10416,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         };
       }
 
-      // Both caches outlive a checkout made outside T3 Code, so this checkout's branch is read
+      // Both caches outlive a checkout made outside Fihriya, so this checkout's branch is read
       // on every call and replaces whatever the cached snapshot claims for it.
       const [snapshot, currentBranch] = yield* Effect.all(
         [
@@ -10429,7 +10436,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       );
       const { worktreeRoot } = repositoryPaths;
       const views = snapshotRefViews(snapshot);
-      // The snapshot misses a branch created outside T3 Code until it refreshes. An unborn HEAD
+      // The snapshot misses a branch created outside Fihriya until it refreshes. An unborn HEAD
       // names a branch with no ref yet, so the ref must exist before it is listed.
       const currentBranchUnlisted = currentBranch !== null && !views.localNames.has(currentBranch);
       const unlistedCurrentBranch: ReadonlyArray<VcsRef> =
@@ -10445,7 +10452,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
               },
             ]
           : [];
-      // A refresh coalesces into a snapshot that still misses a branch created outside T3 Code
+      // A refresh coalesces into a snapshot that still misses a branch created outside Fihriya
       // without a checkout, so a refreshed query reads its exact name from Git.
       const queriedName = input.refresh === true ? input.query : undefined;
       const unlistedQueriedBranch: ReadonlyArray<VcsRef> =
@@ -10538,7 +10545,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     },
   );
 
-  // A new worktree has no files yet, so t3.json and its pattern file come from the ref itself.
+  // A new worktree has no files yet, so fihriya.project.json and its pattern file come from the ref itself.
   const readWorktreeSparsePatterns = Effect.fn("readWorktreeSparsePatterns")(function* (
     cwd: string,
     refName: string,
@@ -10548,13 +10555,16 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     const projectFile = yield* executeGit(
       "GitVcsDriver.createWorktree.readProjectFile",
       cwd,
-      ["show", `${ref}:${T3_PROJECT_FILE_NAME}`],
+      ["show", `${ref}:${FIHRIYA_PROJECT_FILE_NAME}`],
       { allowNonZeroExit: true },
     );
     if (projectFile.exitCode !== 0) return null;
-    const file = parseT3ProjectFile(projectFile.stdout);
+    const file = parseFihriyaProjectFile(projectFile.stdout);
     if (file === null) {
-      yield* Effect.logWarning("t3.json is invalid; checking out the full worktree", { cwd, ref });
+      yield* Effect.logWarning("fihriya.project.json is invalid; checking out the full worktree", {
+        cwd,
+        ref,
+      });
       return null;
     }
     if (file.worktreeSparsePatternsPath === undefined) return null;
@@ -10573,7 +10583,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         operation: "GitVcsDriver.createWorktree",
         command: "git worktree add",
         cwd,
-        detail: `t3.json names the sparse-checkout pattern file "${file.worktreeSparsePatternsPath}", which is not a file in ${refName}.`,
+        detail: `fihriya.project.json names the sparse-checkout pattern file "${file.worktreeSparsePatternsPath}", which is not a file in ${refName}.`,
       });
     }
     return patterns.stdout;
@@ -10581,7 +10591,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
 
   // A checkout stamps most files in the second it writes the index, and Git re-reads every file
   // stamped in the index's own second or later ("racily clean") on each status, diff and add.
-  // T3's own git calls never rewrite a worktree's index, so refresh it once.
+  // Fihriya's own git calls never rewrite a worktree's index, so refresh it once.
   const refreshNewWorktreeIndex = Effect.fn("refreshNewWorktreeIndex")(function* (
     worktreePath: string,
     // `started` refreshes now, but a second pass, when the first came too early, waits like `later`.
@@ -10758,20 +10768,23 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           options?.submodules ?? null,
           options?.submodules != null
             ? null
-            : // Read HEAD for the same reason: sparse patterns can leave t3.json out too.
+            : // Read HEAD for the same reason: sparse patterns can leave fihriya.project.json out too.
               yield* executeGit(
                 "GitVcsDriver.createWorktree.readProjectFile",
                 worktreePath,
-                ["show", `HEAD:${T3_PROJECT_FILE_NAME}`],
+                ["show", `HEAD:${FIHRIYA_PROJECT_FILE_NAME}`],
                 { allowNonZeroExit: true },
               ).pipe(
                 Effect.flatMap((result) => {
                   if (result.exitCode !== 0) return Effect.succeed(null);
-                  const file = parseT3ProjectFile(result.stdout);
+                  const file = parseFihriyaProjectFile(result.stdout);
                   return file === null
-                    ? Effect.logWarning("t3.json is invalid; initializing submodules recursively", {
-                        worktreePath,
-                      }).pipe(Effect.as(null))
+                    ? Effect.logWarning(
+                        "fihriya.project.json is invalid; initializing submodules recursively",
+                        {
+                          worktreePath,
+                        },
+                      ).pipe(Effect.as(null))
                     : Effect.succeed(file);
                 }),
                 Effect.orElseSucceed(() => null),
@@ -10779,7 +10792,8 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         );
     if (hasSubmodules && submoduleMode.value === "none" && progress?.onSubmodulesDisabled) {
       yield* progress.onSubmodulesDisabled({
-        source: submoduleMode.source === "t3.json" ? "t3.json" : "settings",
+        source:
+          submoduleMode.source === "fihriya.project.json" ? "fihriya.project.json" : "settings",
       });
     }
     if (submoduleMode.value !== "none") {
@@ -10996,7 +11010,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     linkedAdminDir(folder).pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(Path.Path, path),
-      Effect.map(Option.map((admin) => path.join(admin, "t3-early"))),
+      Effect.map(Option.map((admin) => path.join(admin, "fihriya-early"))),
       Effect.map(Option.getOrUndefined),
     );
 
@@ -11089,7 +11103,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     );
     const lockReason =
       addHelp && `${addHelp.stdout}\n${addHelp.stderr}`.includes("--reason")
-        ? `t3-create-${yield* random.uuidV4()}`
+        ? `fihriya-create-${yield* random.uuidV4()}`
         : undefined;
 
     const checkoutRef = newRefName ?? input.refName;
@@ -11361,7 +11375,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           // The base key names a branch on the host; this one keeps the remote it came from.
           yield* writeConfigValue({
             cwd: input.cwd,
-            key: `branch.${newRefName}.t3-merge-base-ref`,
+            key: `branch.${newRefName}.fihriya-merge-base-ref`,
             value: base.baseRef,
           });
         }
@@ -11550,7 +11564,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     const remoteName = input.remoteName ?? (yield* resolvePrimaryRemoteName(input.cwd));
     // A private ref, not a branch (it may be checked out elsewhere) and not FETCH_HEAD (any
     // other fetch in this worktree can replace it before it is read).
-    const fetchedRef = `refs/t3/fetch-ref/${yield* random.uuidV4()}`;
+    const fetchedRef = `refs/fihriya/fetch-ref/${yield* random.uuidV4()}`;
     const dropFetchedRef = executeGit(
       "GitVcsDriver.fetchRefCommit.dropRef",
       input.cwd,
@@ -11695,7 +11709,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           yield* executeGit(
             "GitVcsDriver.refreshCheckedOutBranch.keepPrevious",
             input.cwd,
-            ["update-ref", "refs/t3code/pre-refresh", headCommit],
+            ["update-ref", "refs/fihriya/pre-refresh", headCommit],
             { fallbackErrorDetail: "git failed to record the previous checkout commit" },
           );
         }
@@ -12176,7 +12190,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         { timeoutMs: 15_000, allowNonZeroExit: true },
       );
     const target = path.resolve(input.cwd, input.path);
-    const reason = `t3-forget ${target}`;
+    const reason = `fihriya-forget ${target}`;
     const { stderr } = yield* forget(target);
     if (stderr.includes("/.git' does not exist") || stderr.includes(reason)) {
       yield* withWorktreeCreationLock(reason, forgetEmptied(input.cwd, target, reason));

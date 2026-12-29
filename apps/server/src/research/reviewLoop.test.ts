@@ -1,10 +1,10 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import { ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { ResearchPaper } from "@t3tools/contracts/research";
+import { ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type { ResearchPaper } from "@fihriya/contracts/research";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -2,7 +2,7 @@ import {
   errorDisplayMessage,
   findErrorTraceId,
   thrownErrorMessage,
-} from "@t3tools/client-runtime/errors";
+} from "@fihriya/client-runtime/errors";
 import {
   connectionErrorText,
   type ConnectionTarget,
@@ -10,19 +10,19 @@ import {
   RelayConnectionRegistration,
   RelayConnectionTarget,
   orchestrationProtocolCompatibilityError,
-} from "@t3tools/client-runtime/connection";
-import { relayOfflineReasonMessage } from "@t3tools/client-runtime/relay";
+} from "@fihriya/client-runtime/connection";
+import { relayOfflineReasonMessage } from "@fihriya/client-runtime/relay";
 import {
   isAtomCommandInterrupted,
   settlePromise,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { resolveEnvironmentMachineKind, type ServerConfig } from "@t3tools/contracts/server";
+} from "@fihriya/client-runtime/state/runtime";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind, type ServerConfig } from "@fihriya/contracts/server";
 import type {
   RelayClientEnvironmentRecord,
   RelayEnvironmentStatusResponse,
-} from "@t3tools/contracts/relay";
+} from "@fihriya/contracts/relay";
 import * as Option from "effect/Option";
 import { T, useGT, useMessages } from "gt-react";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
@@ -144,7 +144,7 @@ export function CloudEnvironmentConnectRows({
       .map((environment) => environment.environmentId),
   );
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fetches relay discovery when its inputs change, unless hidden polling covers it, and reports readiness
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- fetches relay discovery when its inputs change, unless hidden polling covers it, and reports readiness
   useEffect(() => {
     let active = true;
     // A single row belongs to a view that already listed the machines; listing again empties it.
@@ -177,11 +177,11 @@ export function CloudEnvironmentConnectRows({
       toastManager.add({
         type: "success",
         title: savedWithoutRelay.has(environment.environmentId)
-          ? gt`T3 Connect route added`
+          ? gt`Fihriya Connect route added`
           : gt`Environment added`,
         description: savedWithoutRelay.has(environment.environmentId)
-          ? gt`${{ environment: environment.label }} falls back to T3 Connect when its other routes are unreachable.`
-          : gt`Connecting to ${{ environment: environment.label }} through T3 Connect.`,
+          ? gt`${{ environment: environment.label }} falls back to Fihriya Connect when its other routes are unreachable.`
+          : gt`Connecting to ${{ environment: environment.label }} through Fihriya Connect.`,
       });
       return true;
     }
@@ -190,9 +190,9 @@ export function CloudEnvironmentConnectRows({
     }
     const cause = squashAtomCommandFailure(result);
     const message =
-      thrownErrorMessage(cause, m) ?? gt`Could not connect the T3 Connect environment.`;
+      thrownErrorMessage(cause, m) ?? gt`Could not connect the Fihriya Connect environment.`;
     const traceId = findErrorTraceId(cause);
-    console.error("[t3-connect] Could not connect environment", { message, traceId, cause });
+    console.error("[fihriya-connect] Could not connect environment", { message, traceId, cause });
     toastManager.add({
       type: "error",
       title: gt`Could not connect environment`,
@@ -209,7 +209,7 @@ export function CloudEnvironmentConnectRows({
     return false;
   };
 
-  // Omit machines saved over other routes; onboarding selection must not add a T3 Connect route.
+  // Omit machines saved over other routes; onboarding selection must not add a Fihriya Connect route.
   const isVisibleEnvironment = (environmentId: EnvironmentId) =>
     (only === undefined || environmentId === only) &&
     environmentId !== primaryEnvironmentId &&
@@ -223,7 +223,7 @@ export function CloudEnvironmentConnectRows({
   const shouldRefreshWhileEmpty =
     refreshWhileEmpty && visibleEnvironments.length === 0 && !environmentsState.offline;
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- polls relay discovery on a timer, focus and visibility change while no machine is found
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- polls relay discovery on a timer, focus and visibility change while no machine is found
   useEffect(() => {
     if (!shouldRefreshWhileEmpty) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -281,7 +281,7 @@ export function CloudEnvironmentConnectRows({
       return (
         <div className={ITEM_ROW_CLASSNAME}>
           <p className="text-sm font-medium text-destructive">
-            <T>Could not load T3 Connect environments</T>
+            <T>Could not load Fihriya Connect environments</T>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{discoveryProblem}</p>
           <Button
@@ -344,23 +344,23 @@ export function CloudEnvironmentConnectRows({
             ? "bg-warning"
             : "bg-muted-foreground/35";
     const notAdded = savedWithoutRelay.has(environment.environmentId)
-      ? gt`Saved without T3 Connect`
+      ? gt`Saved without Fihriya Connect`
       : gt`Not added`;
     const statusText =
       unsupported && !savedEnvironment
-        ? `T3 Connect · ${notAdded} · ${gt`Client not supported`}`
+        ? `Fihriya Connect · ${notAdded} · ${gt`Client not supported`}`
         : offlineReason !== null
           ? offlineReason
           : savedConnection
             ? savedConnection.statusText
             : availability === "online"
-              ? `T3 Connect · ${notAdded} · ${gt`Relay online`}`
+              ? `Fihriya Connect · ${notAdded} · ${gt`Relay online`}`
               : availability === "offline"
-                ? `T3 Connect · ${notAdded} · ${gt`Relay offline`}`
+                ? `Fihriya Connect · ${notAdded} · ${gt`Relay offline`}`
                 : availability === "checking"
-                  ? `T3 Connect · ${notAdded} · ${gt`Checking relay status…`}`
+                  ? `Fihriya Connect · ${notAdded} · ${gt`Checking relay status…`}`
                   : (errorDisplayMessage(Option.getOrNull(error), m) ??
-                    `T3 Connect · ${notAdded} · ${gt`Relay status unavailable`}`);
+                    `Fihriya Connect · ${notAdded} · ${gt`Relay status unavailable`}`);
     if (selection) {
       return (
         <label

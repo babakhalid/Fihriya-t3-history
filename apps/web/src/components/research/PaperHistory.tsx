@@ -1,5 +1,5 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import { squashAtomCommandFailure } from "@fihriya/client-runtime/state/runtime";
 import { T, useGT } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import { useState } from "react";

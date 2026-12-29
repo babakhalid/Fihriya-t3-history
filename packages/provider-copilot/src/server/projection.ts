@@ -1,4 +1,4 @@
-import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadId } from "@fihriya/contracts/baseSchemas";
 import type {
   OrchestrationV2AppThread,
   OrchestrationV2ExecutionNode,
@@ -7,16 +7,16 @@ import type {
   OrchestrationV2ProviderTurn,
   OrchestrationV2Subagent,
   OrchestrationV2TurnItem,
-} from "@t3tools/contracts/orchestrationV2";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+} from "@fihriya/contracts/orchestrationV2";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
+import * as IdAllocator from "@fihriya/provider-core/server/IdAllocator";
+import type * as ProviderAdapter from "@fihriya/provider-core/server/ProviderAdapter";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@t3tools/provider-core/server/subagentProjection";
-import { appendGeneratedImageEmbeds } from "@t3tools/shared/generatedImageMarkdown";
+} from "@fihriya/provider-core/server/subagentProjection";
+import { appendGeneratedImageEmbeds } from "@fihriya/shared/generatedImageMarkdown";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 

@@ -1,9 +1,9 @@
 import {
   capitalizeTerm,
   sourceControlClients,
-} from "@t3tools/client-runtime/source-control-clients";
-import type { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ChatFileAttachment, ChatImageAttachment } from "@t3tools/contracts/chatAttachment";
+} from "@fihriya/client-runtime/source-control-clients";
+import type { EnvironmentId, MessageId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import type { ChatFileAttachment, ChatImageAttachment } from "@fihriya/contracts/chatAttachment";
 import {
   COMPOSER_CONTEXT_ELEMENT_STYLES_MAX_CHARS,
   COMPOSER_CONTEXT_PREVIEW_COMMENT_MAX_CHARS,
@@ -25,28 +25,28 @@ import {
   type ReviewCommentContextRecord,
   type TerminalContextRecord,
   type ThreadContextRecord,
-} from "@t3tools/contracts/composerContext";
-import type { PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
+} from "@fihriya/contracts/composerContext";
+import type { PreviewAnnotationPayload } from "@fihriya/contracts/ipc";
 import { mSource, msg, plural as gtPlural, part, select } from "gt-react";
-import { upgradeLegacyContextMessage } from "@t3tools/shared/composerContextLegacy";
-import { graphemeCutIndex, trimCutPrefix } from "@t3tools/shared/String";
-import { encodeComposerContextFragment } from "@t3tools/shared/composerContextClipboard";
+import { upgradeLegacyContextMessage } from "@fihriya/shared/composerContextLegacy";
+import { graphemeCutIndex, trimCutPrefix } from "@fihriya/shared/String";
+import { encodeComposerContextFragment } from "@fihriya/shared/composerContextClipboard";
 import {
   collectComposerContextReferences,
   sanitizeComposerContextLabel,
   toKindScopedComposerContextId,
-} from "@t3tools/shared/composerContextReferences";
+} from "@fihriya/shared/composerContextReferences";
 import {
   clampReviewCommentFenceLanguage,
   clampReviewCommentSectionId,
   clampReviewCommentShortString,
   clampReviewCommentText,
-} from "@t3tools/shared/reviewCommentFormat";
+} from "@fihriya/shared/reviewCommentFormat";
 
 import {
   type ComposerContextReference,
   producerIdFromComposerContextId,
-} from "@t3tools/client-runtime/composer-editor/inline-context-references";
+} from "@fihriya/client-runtime/composer-editor/inline-context-references";
 import type { ComposerFileAttachment, ComposerImageAttachment } from "~/composerDraftStore";
 import type { AttachmentUploadState } from "./attachmentUploadState";
 import {
@@ -63,7 +63,7 @@ import {
 } from "./terminalContext";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import type { MessageResolver } from "~/i18n/messages";
-import { voiceMessageDuration } from "@t3tools/shared/speech";
+import { voiceMessageDuration } from "@fihriya/shared/speech";
 import { changeRequestTermKind } from "~/components/pullRequest/changeRequestTerm";
 
 const PREVIEW_LABEL_MAX_CHARS = 48;

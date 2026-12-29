@@ -1,7 +1,7 @@
 import { assert, it } from "@effect/vitest";
 import * as Schema from "effect/Schema";
 
-import { LAYOUT_FIELDS, PaperLayout } from "@t3tools/shared/paperLayout";
+import { LAYOUT_FIELDS, PaperLayout } from "@fihriya/shared/paperLayout";
 
 import { headingPages, printTemplate, withPageNumbers } from "./exportLayout.ts";
 

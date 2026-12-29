@@ -3,14 +3,14 @@ import {
   type AcpRegistryDisableProviderInput,
   type AcpRegistryListProvidersInput,
   type AcpRegistrySetProviderInput,
-} from "@t3tools/contracts/acpRegistry";
-import { AgentToolsListError } from "@t3tools/contracts/agentTools";
-import type { ApplicationStoredEvent } from "@t3tools/contracts/applicationEvent";
+} from "@fihriya/contracts/acpRegistry";
+import { AgentToolsListError } from "@fihriya/contracts/agentTools";
+import type { ApplicationStoredEvent } from "@fihriya/contracts/applicationEvent";
 import {
   AssetWorkspaceContextNotFoundError,
   AssetWorkspaceContextResolutionError,
   SOURCE_CONTROL_MEDIA_ASSET,
-} from "@t3tools/contracts/assets";
+} from "@fihriya/contracts/assets";
 import {
   authScopeResponse,
   AuthAccessStreamError,
@@ -21,7 +21,7 @@ import {
   EnvironmentAuthorizationError,
   type AuthAccessStreamEvent,
   type AuthEnvironmentScope,
-} from "@t3tools/contracts/auth";
+} from "@fihriya/contracts/auth";
 import {
   CommandId,
   AuthSessionId,
@@ -33,17 +33,17 @@ import {
   RpcClientId,
   ThreadId,
   type MessageId,
-} from "@t3tools/contracts/baseSchemas";
+} from "@fihriya/contracts/baseSchemas";
 import {
   PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES,
   ChatAttachmentId,
   PersistChatAttachmentsError,
-} from "@t3tools/contracts/chatAttachment";
+} from "@fihriya/contracts/chatAttachment";
 import {
   OrchestrationGetFullThreadDiffError,
   OrchestrationGetTurnDiffError,
-} from "@t3tools/contracts/checkpointDiff";
-import type { EditorId, FileManagerRevealKind } from "@t3tools/contracts/editor";
+} from "@fihriya/contracts/checkpointDiff";
+import type { EditorId, FileManagerRevealKind } from "@fihriya/contracts/editor";
 import {
   type ExecutionEnvironmentCapabilities,
   ORCHESTRATION_PROTOCOL_QUERY_PARAM,
@@ -51,18 +51,18 @@ import {
   HTTP_USAGE_LIMIT_SOURCES_CAPABILITY,
   SETTINGS_SECRET_REFERENCES_CAPABILITY,
   ORCHESTRATION_PROTOCOL_VERSION,
-} from "@t3tools/contracts/environment";
-import { type FilesystemBrowseFailure, FilesystemBrowseError } from "@t3tools/contracts/filesystem";
+} from "@fihriya/contracts/environment";
+import { type FilesystemBrowseFailure, FilesystemBrowseError } from "@fihriya/contracts/filesystem";
 import {
   GitCommandError,
   type GitActionProgressEvent,
   type GitManagerServiceError,
   type GitRunStackedActionInput,
   type GitRunStackedActionResult,
-} from "@t3tools/contracts/git";
-import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
-import { OrchestrationDispatchCommandError } from "@t3tools/contracts/orchestrationDispatch";
-import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+} from "@fihriya/contracts/git";
+import type { ResolvedKeybindingsConfig } from "@fihriya/contracts/keybindings";
+import { OrchestrationDispatchCommandError } from "@fihriya/contracts/orchestrationDispatch";
+import type { OrchestrationProjectShell } from "@fihriya/contracts/orchestrationProject";
 import {
   type OrchestrationV2Command,
   type OrchestrationV2SearchThreadInput,
@@ -77,8 +77,8 @@ import {
   OrchestrationV2GetShellSnapshotError,
   OrchestrationV2GetThreadProjectionError,
   OrchestrationV2ThreadLaunchError,
-} from "@t3tools/contracts/orchestrationV2";
-import type { DiscoveredLocalServerList } from "@t3tools/contracts/preview";
+} from "@fihriya/contracts/orchestrationV2";
+import type { DiscoveredLocalServerList } from "@fihriya/contracts/preview";
 import {
   type ProjectEntriesFailure,
   type ProjectFileFailure,
@@ -90,18 +90,18 @@ import {
   ProjectSearchEntriesError,
   ProjectWriteFileError,
   ProjectMutationError,
-} from "@t3tools/contracts/project";
-import { ProviderUploadFeedbackError } from "@t3tools/contracts/provider";
-import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
-import { ProviderSetupError } from "@t3tools/contracts/providerSetup";
-import type { UsageLimitSourceSnapshot } from "@t3tools/contracts/providerUsageLimits";
-import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
+} from "@fihriya/contracts/project";
+import { ProviderUploadFeedbackError } from "@fihriya/contracts/provider";
+import { ProviderDriverKind } from "@fihriya/contracts/providerInstance";
+import { ProviderSetupError } from "@fihriya/contracts/providerSetup";
+import type { UsageLimitSourceSnapshot } from "@fihriya/contracts/providerUsageLimits";
+import type { PullRequestRef } from "@fihriya/contracts/pullRequest";
 import {
   RelayClientInstallFailedError,
   type RelayClientInstallProgressEvent,
-} from "@t3tools/contracts/relayClient";
-import { type RpcScopeAuthorization, WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
-import type { ScheduledTaskListResult } from "@t3tools/contracts/scheduledTask";
+} from "@fihriya/contracts/relayClient";
+import { type RpcScopeAuthorization, WS_METHODS, WsRpcGroup } from "@fihriya/contracts/rpc";
+import type { ScheduledTaskListResult } from "@fihriya/contracts/scheduledTask";
 import {
   type CompactServerConfig,
   type ServerConfig as ClientServerConfig,
@@ -117,26 +117,26 @@ import {
   serverProviderCheckStamps,
   serverProviderDeltas,
   usageLimitSourceCheckStamps,
-} from "@t3tools/contracts/server";
+} from "@fihriya/contracts/server";
 import {
   CLIENT_LABS_SETTING_KEYS,
   SERVER_SETTINGS_DEFAULTS_DIGEST,
   diffServerSettingsWire,
   encodeSparseServerSettings,
   type ServerSettings as ContractServerSettings,
-} from "@t3tools/contracts/settings";
-import type { TerminalMetadataStreamEvent } from "@t3tools/contracts/terminal";
-import { OrchestrationSearchThreadsError } from "@t3tools/contracts/threadSearch";
-import { WorkflowRequestError } from "@t3tools/contracts/workflow";
+} from "@fihriya/contracts/settings";
+import type { TerminalMetadataStreamEvent } from "@fihriya/contracts/terminal";
+import { OrchestrationSearchThreadsError } from "@fihriya/contracts/threadSearch";
+import { WorkflowRequestError } from "@fihriya/contracts/workflow";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- A synchronous digest inside the pure provider mapping.
 import * as NodeCrypto from "node:crypto";
-import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as HttpObservability from "@t3tools/shared/httpObservability";
+import * as FeatureFlags from "@fihriya/shared/FeatureFlags";
+import * as HostProcess from "@fihriya/shared/HostProcess";
+import * as HttpObservability from "@fihriya/shared/httpObservability";
 import {
   KEYBINDINGS_DEFAULTS_DIGEST,
   extractKeybindingOverrides,
-} from "@t3tools/shared/keybindings";
+} from "@fihriya/shared/keybindings";
 import * as Context from "effect/Context";
 import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -257,7 +257,7 @@ import {
   projectThreadProjectionForWire,
   threadStreamEventItem,
 } from "./orchestration-v2/WireProjection.ts";
-import { dedupeSnapshotBodies } from "@t3tools/shared/orchestrationV2DedupedBodies";
+import { dedupeSnapshotBodies } from "@fihriya/shared/orchestrationV2DedupedBodies";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
 import * as ThreadSearch from "./orchestration-v2/ThreadSearch.ts";
 import * as OrchestrationEventStore from "./persistence/OrchestrationEventStore.ts";
@@ -270,8 +270,8 @@ import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
 import * as SecretCheck from "./secrets/SecretCheck.ts";
 import * as AcpRegistrySessions from "./provider/AcpRegistrySessions.ts";
 import * as ProviderInstanceRegistry from "./provider/ProviderInstanceRegistry.ts";
-import * as AcpRegistrySupport from "@t3tools/provider-acp-registry/server/AcpRegistrySupport";
-import * as AcpRegistryRuntimeCoordinator from "@t3tools/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
+import * as AcpRegistrySupport from "@fihriya/provider-acp-registry/server/AcpRegistrySupport";
+import * as AcpRegistryRuntimeCoordinator from "@fihriya/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as ProviderMaintenanceRunner from "./provider/providerMaintenanceRunner.ts";
 import * as ProviderAuthService from "./provider/ProviderAuthService.ts";
 import * as ProviderInstallation from "./provider/providerInstallation.ts";
@@ -280,8 +280,8 @@ import * as NpmRelease from "./cloud/npmRelease.ts";
 import * as RelayTracing from "./cloud/relayTracing.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
 import * as ServerRuntimeStartup from "./serverRuntimeStartup.ts";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
+import * as McpProviderSessions from "@fihriya/provider-core/server/McpProviderSessions";
+import * as SecretResolver from "@fihriya/secret-provider-core/server/SecretResolver";
 import * as ManagedProviders from "./policy/managedProviders.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import { invalidateSettingsSecrets } from "./sourceControl/sourceControlHostSecrets.ts";
@@ -347,7 +347,6 @@ import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
 import { commandFeatureUsage, featureUsage } from "./telemetry/FeatureUsage.ts";
 import type { TelemetryOwner } from "./telemetry/Identify.ts";
 import * as UsageService from "./usage/UsageService.ts";
-import * as WrappedService from "./wrapped/WrappedService.ts";
 import * as TraceDiagnostics from "./diagnostics/TraceDiagnostics.ts";
 import * as TriageService from "./triage/TriageService.ts";
 import * as PullRequestService from "./pullRequest/PullRequestService.ts";
@@ -373,20 +372,20 @@ import * as PairingGrantStore from "./auth/PairingGrantStore.ts";
 import * as SessionStore from "./auth/SessionStore.ts";
 import { failEnvironmentAuthInvalid, failEnvironmentInternal } from "./auth/http.ts";
 import { isDirectRouteRequest, isTailscalePeerRequest } from "./auth/utils.ts";
-import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
-import { isNetworkPath } from "@t3tools/shared/path";
-import * as RelayClient from "@t3tools/shared/relayClient";
+import * as SourceControlRateLimit from "@fihriya/source-control-core/server/SourceControlRateLimit";
+import { isNetworkPath } from "@fihriya/shared/path";
+import * as RelayClient from "@fihriya/shared/relayClient";
 import {
   parseSocketAckWindow,
   SOCKET_ACK_WINDOW_QUERY_PARAM,
   SOCKET_FRAME_PARTS_QUERY_PARAM,
   splitLargeSocketFrames,
-} from "@t3tools/shared/socketFrameParts";
-import { isTelemetryIdHash } from "@t3tools/shared/telemetryId";
+} from "@fihriya/shared/socketFrameParts";
+import { isTelemetryIdHash } from "@fihriya/shared/telemetryId";
 import {
   sameUsageLimitCommandCoverage,
   withUsageLimitsCommands,
-} from "@t3tools/shared/usageLimits";
+} from "@fihriya/shared/usageLimits";
 import * as AgentSessionScanner from "./project/AgentSessionScanner.ts";
 import * as AgentSessionImporter from "./project/AgentSessionImporter.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
@@ -1529,7 +1528,7 @@ function readClientAnalyticsProps(request: HttpServerRequest.HttpServerRequest) 
 }
 
 /**
- * Owners a connecting client reports: its hashed T3 Connect account and its
+ * Owners a connecting client reports: its hashed Fihriya Connect account and its
  * hashed device id. Only hashes are accepted, so a raw id never reaches analytics.
  */
 function readClientOwners(
@@ -3533,7 +3532,6 @@ const layerWsRpc = (
                 Effect.orElseSucceed(() => null),
               );
         const usage = yield* UsageService.UsageService;
-        const wrapped = yield* WrappedService.WrappedService;
         const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
         const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
         const repositoryIdentityResolver =
@@ -4545,7 +4543,6 @@ const layerWsRpc = (
             processResourceMonitor.readHistory(input),
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
-          [WS_METHODS.serverGetWrappedHistory]: () => wrapped.read(),
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),

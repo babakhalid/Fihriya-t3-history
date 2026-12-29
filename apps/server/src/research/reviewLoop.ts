@@ -7,8 +7,8 @@ import {
   ResearchTasks,
   ResearchTeam,
   researchRunTag,
-} from "@t3tools/contracts/research";
-import { ProjectId } from "@t3tools/contracts/baseSchemas";
+} from "@fihriya/contracts/research";
+import { ProjectId } from "@fihriya/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

@@ -1,18 +1,18 @@
 import * as Function from "effect/Function";
-import type { ProjectId } from "@t3tools/contracts/baseSchemas";
-import { DEFAULT_MODEL_BY_PROVIDER } from "@t3tools/contracts/model";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProjectId } from "@fihriya/contracts/baseSchemas";
+import { DEFAULT_MODEL_BY_PROVIDER } from "@fihriya/contracts/model";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
 import {
   defaultInstanceIdForDriver,
   ProviderInstanceId,
   type ProviderDriverKind,
-} from "@t3tools/contracts/providerInstance";
+} from "@fihriya/contracts/providerInstance";
 import type {
   ServerProvider,
   ServerProviderModel,
   ServerProviderState,
-} from "@t3tools/contracts/server";
-import { resolveReportedProviderEnabled, type ServerSettings } from "@t3tools/contracts/settings";
+} from "@fihriya/contracts/server";
+import { resolveReportedProviderEnabled, type ServerSettings } from "@fihriya/contracts/settings";
 import {
   isProviderSnapshotHealthy,
   isProviderSnapshotPickerReady,
@@ -20,13 +20,13 @@ import {
   resolveProviderInstanceDisplayName,
   resolveProviderInstanceInitials,
   shouldShowInstanceBadge,
-} from "@t3tools/client-runtime/state/provider-instance-display";
+} from "@fihriya/client-runtime/state/provider-instance-display";
 
 export { normalizeProviderAccentColor, resolveProviderInstanceInitials, shouldShowInstanceBadge };
 
 /** Placeholder for untargetable drafts. Never persist or dispatch it; disable send until replaced. */
 export const NO_PROVIDER_MODEL_SELECTION: ModelSelection = {
-  instanceId: ProviderInstanceId.make("t3code_no_provider"),
+  instanceId: ProviderInstanceId.make("fihriya_no_provider"),
   model: "",
 };
 

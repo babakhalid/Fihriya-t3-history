@@ -1,7 +1,7 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { ExecutionEnvironmentDescriptor } from "@t3tools/contracts/environment";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { WS_METHODS } from "@t3tools/contracts/rpc";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@fihriya/contracts/environment";
+import { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import { WS_METHODS } from "@fihriya/contracts/rpc";
 import {
   ServerLifecycleStreamEvent,
   ServerSelfUpdateError,
@@ -10,8 +10,8 @@ import {
   type ServerLifecycleStreamEvent as ServerLifecycleStreamEventType,
   type ServerLifecycleStreamReadyEvent,
   type ServerSelfUpdateOutcome,
-} from "@t3tools/contracts/server";
-import { ServerSettings } from "@t3tools/contracts/settings";
+} from "@fihriya/contracts/server";
+import { ServerSettings } from "@fihriya/contracts/settings";
 import {
   USAGE_CONTRACT_VERSION,
   UsageDay,
@@ -20,7 +20,7 @@ import {
   UsageSummary,
   UsageSummaryInput,
   type UsageSource,
-} from "@t3tools/contracts/usage";
+} from "@fihriya/contracts/usage";
 import { expect } from "@effect/vitest";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";

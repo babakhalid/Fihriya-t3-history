@@ -1,19 +1,19 @@
 import { useMessages, msg } from "gt-react";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { thrownErrorMessage } from "@fihriya/client-runtime/errors";
 
-import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@t3tools/contracts/auth";
-import type { ProjectId, EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
-import type { ProjectScript } from "@t3tools/contracts/project";
-import type { ServerSettings, UnifiedSettings } from "@t3tools/contracts/settings";
+import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@fihriya/contracts/auth";
+import type { ProjectId, EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { KeybindingCommand } from "@fihriya/contracts/keybindings";
+import type { ProjectScript } from "@fihriya/contracts/project";
+import type { ServerSettings, UnifiedSettings } from "@fihriya/contracts/settings";
 import {
   isAtomCommandInterrupted,
   mapAtomCommandResult,
   squashAtomCommandFailure,
   type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
+} from "@fihriya/client-runtime/state/runtime";
+import type { EnvironmentProject } from "@fihriya/client-runtime/state/shell";
+import { resolveProjectScripts } from "@fihriya/shared/projectScripts";
 import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useRef } from "react";

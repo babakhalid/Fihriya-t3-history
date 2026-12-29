@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
 import type { ReactNode } from "react";
 
 import { FileRemarksContext, useRemarks } from "./remarks";

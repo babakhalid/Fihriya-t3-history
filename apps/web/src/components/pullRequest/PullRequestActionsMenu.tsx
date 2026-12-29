@@ -3,17 +3,17 @@ import {
   canEditPullRequestMaintainerEdits,
   maintainerEditsChoiceInForce,
   type MaintainerEditsChoice,
-} from "@t3tools/client-runtime/pull-request-editing";
-import type { ChangeRequestTerminology } from "@t3tools/client-runtime/source-control-clients";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+} from "@fihriya/client-runtime/pull-request-editing";
+import type { ChangeRequestTerminology } from "@fihriya/client-runtime/source-control-clients";
+import { squashAtomCommandFailure } from "@fihriya/client-runtime/state/runtime";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@fihriya/contracts/environment";
 import type {
   PullRequestAction,
   PullRequestDetail,
   PullRequestMergeMethod,
   PullRequestRef,
-} from "@t3tools/contracts/pullRequest";
+} from "@fihriya/contracts/pullRequest";
 import {
   ArrowUpRightIcon,
   BookOpenIcon,

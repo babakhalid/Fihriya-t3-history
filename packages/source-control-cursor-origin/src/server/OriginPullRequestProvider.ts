@@ -12,8 +12,8 @@ import type {
   PullRequestMergeability,
   PullRequestReviewThread,
   PullRequestViewerPermissions,
-} from "@t3tools/contracts/pullRequest";
-import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
+} from "@fihriya/contracts/pullRequest";
+import { SourceControlProviderKind } from "@fihriya/contracts/sourceControl";
 import {
   PullRequestProviderError,
   type ProviderChangeRequest,
@@ -21,7 +21,7 @@ import {
   type ProviderChangeRequestDetail,
   type ProviderRepositoryRef,
   type PullRequestProviderApi,
-} from "@t3tools/source-control-core/server/PullRequestProvider";
+} from "@fihriya/source-control-core/server/PullRequestProvider";
 
 import * as OriginCli from "./OriginCli.ts";
 import {

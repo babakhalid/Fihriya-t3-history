@@ -1,13 +1,13 @@
 import {
   managedCapabilityDenial,
   type ManagedPolicySummary,
-} from "@t3tools/contracts/managedPolicy";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { isProviderAvailable, type ServerProvider } from "@t3tools/contracts/server";
+} from "@fihriya/contracts/managedPolicy";
+import { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import { isProviderAvailable, type ServerProvider } from "@fihriya/contracts/server";
 import {
   resolveProjectProviderInstanceEnabled,
   type ServerSettings,
-} from "@t3tools/contracts/settings";
+} from "@fihriya/contracts/settings";
 
 import { getOnboardingProviderState } from "./providerReadiness.logic";
 
@@ -120,19 +120,19 @@ export function groupWelcomeAgents(
   };
 }
 
-/** A CLI the server knows is too old or otherwise broken for T3 Code; Settings updates it. */
+/** A CLI the server knows is too old or otherwise broken for Fihriya; Settings updates it. */
 export function isBrokenVersion(provider: ServerProvider) {
   return provider.installed && provider.compatibilityAdvisory?.status === "broken";
 }
 
 /**
- * The phone joins by signing in to T3 Connect, which shares the primary computer. Another
- * computer, a build without T3 Connect, or a policy that turns it off gets no Phone section.
+ * The phone joins by signing in to Fihriya Connect, which shares the primary computer. Another
+ * computer, a build without Fihriya Connect, or a policy that turns it off gets no Phone section.
  */
 export function welcomeOffersPhone(input: {
   readonly isPrimary: boolean;
   readonly cloud: boolean;
-  // Relay read and write access, which sharing this computer through T3 Connect needs.
+  // Relay read and write access, which sharing this computer through Fihriya Connect needs.
   readonly canShare: boolean;
   readonly policy: ManagedPolicySummary | undefined;
 }) {

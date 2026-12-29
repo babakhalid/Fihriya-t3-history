@@ -1,32 +1,32 @@
-import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
+import { projectPanelPath } from "@fihriya/client-runtime/project-entry-path";
 import { msg, useGT, useMessages } from "gt-react";
 import {
   legacyThreadPullRequestKey,
   threadPullRequestKeyOf,
-} from "@t3tools/client-runtime/thread-pull-requests";
+} from "@fihriya/client-runtime/thread-pull-requests";
 import {
   matchComposerEnvironmentItems,
   matchComposerProjectItems,
   matchComposerThreadItems,
-} from "@t3tools/client-runtime/composerThreadItems";
+} from "@fihriya/client-runtime/composerThreadItems";
 import {
   composerSearchQuery,
   settleComposerSearch,
-} from "@t3tools/client-runtime/composer-editor/trigger-continuation";
+} from "@fihriya/client-runtime/composer-editor/trigger-continuation";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
-import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { PullRequestListInput } from "@t3tools/contracts/pullRequest";
-import type { ServerProvider } from "@t3tools/contracts/server";
-import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
+import type { EnvironmentId, ProjectId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import type { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type { PullRequestListInput } from "@fihriya/contracts/pullRequest";
+import type { ServerProvider } from "@fihriya/contracts/server";
+import type { ThreadPullRequestLink } from "@fihriya/contracts/threadPullRequest";
 import {
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
   withLinkedComposerPullRequestsFirst,
-} from "@t3tools/shared/composerPullRequestMatches";
-import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
-import { matchesPullRequestQuery } from "@t3tools/shared/pullRequestComposerTrigger";
+} from "@fihriya/shared/composerPullRequestMatches";
+import { formatProviderSkillDisplayName } from "@fihriya/shared/inlineSkills";
+import { matchesPullRequestQuery } from "@fihriya/shared/pullRequestComposerTrigger";
 
 import type { ComposerTrigger } from "../../composer-logic";
 import type { DraftId } from "../../composerDraftStore";
@@ -35,7 +35,7 @@ import {
   dedupeSlashMenuItems,
   getProviderSkillsForSlashMenu,
   getProviderSlashCommandsForSlashMenu,
-} from "@t3tools/client-runtime/providerSkills";
+} from "@fihriya/client-runtime/providerSkills";
 import { searchProviderSkills } from "../../providerSkillSearch";
 import { useProjects, useVisibleThreadShells } from "~/state/entities";
 import { useEnvironmentIdentities, useEnvironmentMachines } from "~/state/environments";
@@ -370,7 +370,7 @@ export function useComposerMenuItems({
           skill.description ??
           (skill.scope ? gt`${{ scope: skill.scope }} skill` : ""),
       }));
-      // T3's `/clear` replaces the provider's, which would clear a session T3 still treats as live.
+      // Fihriya's `/clear` replaces the provider's, which would clear a session Fihriya still treats as live.
       const visibleProviderSlashCommandItems = providerSlashCommandItems.filter(
         (item) =>
           (item.command.name !== "compact" || compactSlashCommandAvailable) &&

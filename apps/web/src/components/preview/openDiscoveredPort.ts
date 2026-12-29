@@ -1,9 +1,9 @@
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
-import type { DiscoveredLocalServer } from "@t3tools/contracts/preview";
+import type { ScopedThreadRef } from "@fihriya/contracts/environment";
+import type { DiscoveredLocalServer } from "@fihriya/contracts/preview";
 import {
   mapAtomCommandResult,
   type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@fihriya/client-runtime/state/runtime";
 
 import { resolveDiscoveredServerUrl } from "~/browser/browserTargetResolver";
 import type { BrowserSettingsReadError, OpenPreviewMutation } from "~/browser/openFileInPreview";

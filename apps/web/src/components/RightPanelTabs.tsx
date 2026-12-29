@@ -7,22 +7,22 @@ import {
   preloadThreadPullRequestsPanel,
 } from "./chat/rightPanelSurfacePreload";
 import type { MessageResolver } from "../i18n/messages";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopeThreadRef } from "@fihriya/client-runtime/environment";
 import {
   threadRuntimeIsActive,
   type EnvironmentThreadShell,
-} from "@t3tools/client-runtime/state/shell";
+} from "@fihriya/client-runtime/state/shell";
 import * as Atom from "effect/reactivity/Atom";
 import { useProjects, useServerConfigs } from "~/state/entities";
 import { environmentThreadShells } from "~/state/threads";
-import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ContextMenuItem } from "@t3tools/contracts/ipc";
-import type { IssueTrackerKind } from "@t3tools/contracts/issue";
-import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
-import type { PreviewSessionSnapshot } from "@t3tools/contracts/preview";
-import type { PullRequestState } from "@t3tools/contracts/pullRequest";
-import { getTerminalLabel } from "@t3tools/shared/terminalLabelsCopy";
-import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
+import type { EnvironmentId, ProjectId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import type { ContextMenuItem } from "@fihriya/contracts/ipc";
+import type { IssueTrackerKind } from "@fihriya/contracts/issue";
+import type { ResolvedKeybindingsConfig } from "@fihriya/contracts/keybindings";
+import type { PreviewSessionSnapshot } from "@fihriya/contracts/preview";
+import type { PullRequestState } from "@fihriya/contracts/pullRequest";
+import { getTerminalLabel } from "@fihriya/shared/terminalLabelsCopy";
+import { formatSubagentDisplayTitle } from "@fihriya/client-runtime/state/subagent-display";
 import {
   closestCenter,
   DndContext,
@@ -106,7 +106,7 @@ import {
 import { useBrowserDefaults } from "~/browser/browserDefaults";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { PanelTabCloseButton } from "~/components/ui/panel-tab-close-button";
-import { faviconUrlForOrigin } from "@t3tools/shared/favicon";
+import { faviconUrlForOrigin } from "@fihriya/shared/favicon";
 import { useTheme } from "~/hooks/useTheme";
 import { useDeviceState } from "~/state/device";
 import type { PreviewPanelInlineSize } from "~/hooks/usePreviewPanelInlineSize";
@@ -256,7 +256,7 @@ function shouldOpenDefaultBrowserProfileFromMenuClick(pointerType: string | unde
 }
 
 const SURFACE_DISABLED_REASONS = {
-  browser: msg("Browser previews are only available in the T3 Code desktop app."),
+  browser: msg("Browser previews are only available in the Fihriya desktop app."),
   terminal: msg("Terminal surfaces are only available from a project thread."),
   files: msg("Files are only available when a project is open."),
   diff: msg("Diff is only available for server threads in Git repositories."),
@@ -546,7 +546,7 @@ function RightPanelEmptyState(props: {
     event.stopPropagation();
     action.onClick();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes a capture-phase window keydown listener for surface shortcuts while the menu is mounted
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- subscribes a capture-phase window keydown listener for surface shortcuts while the menu is mounted
   useEffect(() => {
     const handler = (event: KeyboardEvent) => handleShortcut(event);
     view.addEventListener("keydown", handler, true);
@@ -1062,7 +1062,7 @@ function SortableTabList(props: {
 }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const mounted = useRef(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the document-level pointer sensor can finish after this list unmounts
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- the document-level pointer sensor can finish after this list unmounts
   useLayoutEffect(() => {
     mounted.current = true;
     return () => {
@@ -1160,7 +1160,7 @@ function RightPanelTab(
   const translation = CSS.Translate.toString(transform);
   const { tabListRef } = props;
   const groupTranslation = props.selected && isDragging ? translation : undefined;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- shares the applied drag transform with selected peers before paint, including during autoscroll
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- shares the applied drag transform with selected peers before paint, including during autoscroll
   useLayoutEffect(() => {
     if (groupTranslation === undefined) return;
     const strip = tabListRef.current;
@@ -1549,7 +1549,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   const onMenuAction = useEffectEvent((action: string) => {
     if (action === "rightPanel.new" && !addSurfaceMenuBlocked()) setAddSurfaceMenuOpen(true);
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes document keydown and the desktop menu action (forwarded from a focused browser page) for the new surface shortcut while the panel is open and can add a surface
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- subscribes document keydown and the desktop menu action (forwarded from a focused browser page) for the new surface shortcut while the panel is open and can add a surface
   useEffect(() => {
     if (props.open === false || !canAddSurface) return;
     view.document.addEventListener("keydown", onNewSurfaceKeyDown, true);
@@ -1727,7 +1727,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   });
 
   // A newly active tab, or tabs that start overflowing, can sit outside the scrolled strip.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the active tab DOM node into view after it changes or the tab strip starts overflowing
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- scrolls the active tab DOM node into view after it changes or the tab strip starts overflowing
   useEffect(() => {
     if (!props.activeSurfaceId || !tabScrollState.hasOverflow) return;
     const activeTab = tabListRef.current?.querySelector<HTMLElement>("[data-active-tab='true']");

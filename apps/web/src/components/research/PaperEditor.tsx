@@ -2,9 +2,9 @@ import {
   readPaperDocument,
   SOURCE_BLOCK,
   writePaperDocument,
-} from "@t3tools/client-runtime/paper-document";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ResearchRemark } from "@t3tools/contracts/research";
+} from "@fihriya/client-runtime/paper-document";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ResearchRemark } from "@fihriya/contracts/research";
 import { Extension, type JSONContent, Node } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
@@ -321,7 +321,7 @@ export function PaperEditor({
       editor.state.tr.setMeta(remarksKey, JSON.parse(markedKey)).setMeta("addToHistory", false),
     );
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the editor owns its document, so text that an agent or another window wrote is loaded into it
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- the editor owns its document, so text that an agent or another window wrote is loaded into it
   useEffect(() => {
     if (contents === shown.current) return;
     paper.current = readPaperDocument(contents);
@@ -331,15 +331,15 @@ export function PaperEditor({
     markRemarks();
   }, [contents, editor]);
   const editable = !locked && !unsafe && !changedOnDisk;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the editor holds whether it takes input, outside React
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- the editor holds whether it takes input, outside React
   useEffect(() => {
     editor.setEditable(editable, false);
   }, [editable, editor]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- marks live in the editor's own state, which is told when the remarks change
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- marks live in the editor's own state, which is told when the remarks change
   useEffect(() => {
     if (markedKey !== "") markRemarks();
   }, [markedKey]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- leaving the page keeps what was written as a version, once the file is saved
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- leaving the page keeps what was written as a version, once the file is saved
   useEffect(
     () => () => {
       if (versionTimer.current === undefined) return;

@@ -4,10 +4,10 @@ import {
   environmentAccessLists,
   isTailscaleHttpsEndpoint,
   selectPairingEndpoint,
-} from "@t3tools/client-runtime/environment-access";
-import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
+} from "@fihriya/client-runtime/environment-access";
+import { errorDisplayMessage, thrownErrorMessage } from "@fihriya/client-runtime/errors";
 
-import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
+import { managedCapabilityDenial } from "@fihriya/client-runtime/contract-labels";
 import { SessionPermissions } from "./SessionPermissions";
 import { Navigate, useLocation, useNavigate } from "@tanstack/react-router";
 import { ChevronRightIcon, EllipsisIcon, PencilIcon, PinIcon, PinOffIcon } from "lucide-react";
@@ -21,18 +21,18 @@ import {
   AuthRelayReadScope,
   AuthRelayWriteScope,
   type AuthPairingCredentialResult,
-} from "@t3tools/contracts/auth";
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { DesktopServerExposureState, DesktopWslState } from "@t3tools/contracts/ipc";
-import { allowsPreviewTunnel, isManagedSettingPath } from "@t3tools/contracts/managedPolicy";
-import type { AdvertisedEndpoint } from "@t3tools/contracts/remoteAccess";
-import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
-import { orderPinnedEnvironmentsFirst } from "@t3tools/client-runtime/state/presentation";
+} from "@fihriya/contracts/auth";
+import { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { DesktopServerExposureState, DesktopWslState } from "@fihriya/contracts/ipc";
+import { allowsPreviewTunnel, isManagedSettingPath } from "@fihriya/contracts/managedPolicy";
+import type { AdvertisedEndpoint } from "@fihriya/contracts/remoteAccess";
+import { resolveEnvironmentMachineKind } from "@fihriya/contracts/server";
+import { orderPinnedEnvironmentsFirst } from "@fihriya/client-runtime/state/presentation";
 import {
   isAtomCommandInterrupted,
   settlePromise,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@fihriya/client-runtime/state/runtime";
 import * as Cause from "effect/Cause";
 
 import { isPinnedSectionBoundary } from "../../hooks/useEnvironmentPin";
@@ -98,7 +98,7 @@ import {
   supportsDesktopAppUpdate,
 } from "~/versionSkew";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
-import { RemoveT3ConnectEnvironmentDialog } from "../clerk/RemoveT3ConnectEnvironmentDialog";
+import { RemoveFihriyaConnectEnvironmentDialog } from "../clerk/RemoveFihriyaConnectEnvironmentDialog";
 import { authEnvironment } from "~/state/auth";
 import { environmentCatalog } from "~/connection/catalog";
 import {
@@ -685,13 +685,13 @@ function ConnectionsSettingsContent({
     }
   };
 
-  // Removing a T3 Connect route preserves account registration; use a separate dialog pointing to
+  // Removing a Fihriya Connect route preserves account registration; use a separate dialog pointing to
   // deregistration.
-  const [pendingT3ConnectRemoval, setPendingT3ConnectRemoval] =
+  const [pendingFihriyaConnectRemoval, setPendingFihriyaConnectRemoval] =
     useState<EnvironmentPresentation | null>(null);
   const handleRemoveSavedBackend = async (environment: EnvironmentPresentation) => {
     if (environment.relayManaged && hasCloudPublicConfig()) {
-      setPendingT3ConnectRemoval(environment);
+      setPendingFihriyaConnectRemoval(environment);
       return;
     }
     const confirmed = await requestConfirmDialog(
@@ -984,7 +984,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
         {desktopWslState.enabled ? (
           <SettingsRow
             title={gt`WSL only`}
-            description={gt`Run only the WSL backend. T3 Code restarts when this changes.`}
+            description={gt`Run only the WSL backend. Fihriya restarts when this changes.`}
             className="bg-muted/20 pl-7 sm:pl-8"
             control={
               <Switch
@@ -1048,7 +1048,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             }
           />
         ) : desktopServerExposureState ? (
-          gt`Only this machine can connect, plus your own devices when T3 Connect is on.`
+          gt`Only this machine can connect, plus your own devices when Fihriya Connect is on.`
         ) : (
           gt`Loading…`
         )
@@ -1344,8 +1344,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   {pendingDesktopServerExposureMode === "network-accessible"
-                    ? gt`Let your other devices connect to T3 Code over the network. Pair devices to give them access. T3 Code will restart.`
-                    : gt`Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T3 Code will restart.`}
+                    ? gt`Let your other devices connect to Fihriya over the network. Pair devices to give them access. Fihriya will restart.`
+                    : gt`Devices connected over your local network will disconnect. Existing tunnels, such as Fihriya Connect or Tailscale HTTPS, keep working. Fihriya will restart.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1403,15 +1403,15 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 <AlertDialogDescription>
                   {pendingWslChange?.kind === "disable"
                     ? pendingWslChange.wasWslOnly
-                      ? gt`T3 Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.`
-                      : gt`The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in T3 Code until you re-enable WSL.`
+                      ? gt`Fihriya will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.`
+                      : gt`The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in Fihriya until you re-enable WSL.`
                     : pendingWslChange?.kind === "distro"
-                      ? gt`T3 Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.`
+                      ? gt`Fihriya will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.`
                       : pendingWslChange?.kind === "enable"
                         ? gt`Run the WSL backend alongside the Windows one, or stop the Windows backend and use only WSL? You can change this later from Settings.`
                         : pendingWslChange?.nextValue
-                          ? gt`T3 Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.`
-                          : gt`T3 Code will restart and bring the Windows backend back up alongside WSL.`}
+                          ? gt`Fihriya will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.`
+                          : gt`Fihriya will restart and bring the Windows backend back up alongside WSL.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1499,7 +1499,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   <T>Disable Tailscale HTTPS?</T>
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  <T>T3 Code will restart the local backend without Tailscale Serve.</T>
+                  <T>Fihriya will restart the local backend without Tailscale Serve.</T>
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1540,7 +1540,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </DialogTitle>
                 <DialogDescription>
                   <T>
-                    T3 Code will restart the local backend with Tailscale Serve enabled and ask
+                    Fihriya will restart the local backend with Tailscale Serve enabled and ask
                     Tailscale to proxy HTTPS traffic to this backend.
                   </T>
                 </DialogDescription>
@@ -1736,14 +1736,14 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
         )}
       </SettingsSection>
       {hasCloudPublicConfig() ? (
-        <RemoveT3ConnectEnvironmentDialog
-          environmentLabel={pendingT3ConnectRemoval?.label ?? null}
-          environmentId={pendingT3ConnectRemoval?.environmentId ?? null}
-          onCancel={() => setPendingT3ConnectRemoval(null)}
+        <RemoveFihriyaConnectEnvironmentDialog
+          environmentLabel={pendingFihriyaConnectRemoval?.label ?? null}
+          environmentId={pendingFihriyaConnectRemoval?.environmentId ?? null}
+          onCancel={() => setPendingFihriyaConnectRemoval(null)}
           onConfirm={() => {
-            if (!pendingT3ConnectRemoval) return;
-            setPendingT3ConnectRemoval(null);
-            void removeSavedBackend(pendingT3ConnectRemoval);
+            if (!pendingFihriyaConnectRemoval) return;
+            setPendingFihriyaConnectRemoval(null);
+            void removeSavedBackend(pendingFihriyaConnectRemoval);
           }}
         />
       ) : null}

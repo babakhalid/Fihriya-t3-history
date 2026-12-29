@@ -1,46 +1,46 @@
-import type { AssetImageDimensions, AssetResource } from "@t3tools/contracts/assets";
-import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { AssetImageDimensions, AssetResource } from "@fihriya/contracts/assets";
+import type { ThreadId } from "@fihriya/contracts/baseSchemas";
 import {
   isOrchestrationV2WorkActive,
   type OrchestrationV2TurnItem,
-} from "@t3tools/contracts/orchestrationV2";
+} from "@fihriya/contracts/orchestrationV2";
 import {
   isToolLifecycleItemType,
   type RuntimeItemStatus,
   type ToolActivitySource,
   type ToolActivitySurface,
   type ToolActivityIcon,
-} from "@t3tools/contracts/providerRuntime";
-import type { ToolCallVisibility } from "@t3tools/contracts/settings";
+} from "@fihriya/contracts/providerRuntime";
+import type { ToolCallVisibility } from "@fihriya/contracts/settings";
 import {
-  resolveT3McpSummaryAction,
-  resolveT3McpToolDefinition,
-  type T3McpToolDefinition,
-  type T3McpToolSummaryAction,
-} from "@t3tools/shared/t3McpToolPresentation";
-import { classifyMarkdownImageSource } from "@t3tools/client-runtime/markdown-images";
-import { formatConjunctionList } from "@t3tools/client-runtime/list-format";
-import { resolveMediaSource } from "@t3tools/client-runtime/media-source";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import { viewedImageMarkdownSource } from "@t3tools/shared/markdownLinks";
-import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
-import { formatTokens } from "@t3tools/shared/usageFormat";
+  resolveFihriyaMcpSummaryAction,
+  resolveFihriyaMcpToolDefinition,
+  type FihriyaMcpToolDefinition,
+  type FihriyaMcpToolSummaryAction,
+} from "@fihriya/shared/fihriyaMcpToolPresentation";
+import { classifyMarkdownImageSource } from "@fihriya/client-runtime/markdown-images";
+import { formatConjunctionList } from "@fihriya/client-runtime/list-format";
+import { resolveMediaSource } from "@fihriya/client-runtime/media-source";
+import { sourceControlClients } from "@fihriya/client-runtime/source-control-clients";
+import { viewedImageMarkdownSource } from "@fihriya/shared/markdownLinks";
+import { viewedImagePreviewPath } from "@fihriya/shared/mediaPreview";
+import { formatTokens } from "@fihriya/shared/usageFormat";
 import {
   classifyToolActivity,
   collectToolFilePaths,
   fileChangeOperation,
   formatSearchToolLabel,
-} from "@t3tools/shared/toolActivity";
-import { toolOutputIndicatesFailure } from "@t3tools/shared/toolOutput";
+} from "@fihriya/shared/toolActivity";
+import { toolOutputIndicatesFailure } from "@fihriya/shared/toolOutput";
 
 import {
-  summarizeT3ToolCalls,
-  t3ToolOutcomeLabel,
-  t3ToolResultIndicatesFailure,
-  type T3ToolSummaryCall,
-} from "@t3tools/client-runtime/t3ToolSummary";
+  summarizeFihriyaToolCalls,
+  fihriyaToolOutcomeLabel,
+  fihriyaToolResultIndicatesFailure,
+  type FihriyaToolSummaryCall,
+} from "@fihriya/client-runtime/fihriyaToolSummary";
 import { mSource, msg, plural, part } from "gt-i18n";
-import { t3ToolSentence } from "./t3ToolSentences.ts";
+import { fihriyaToolSentence } from "./fihriyaToolSentences.ts";
 import type { M } from "gt-i18n";
 
 export type WorkLogToolLifecycleStatus = RuntimeItemStatus | "stopped" | "idle";
@@ -171,7 +171,7 @@ export function providerErrorPresentation(
 }
 
 export interface WorkLogPresentationEntry {
-  readonly questionAnswer?: import("@t3tools/contracts/providerPolicy").UserInputAttachmentAnswerPayload;
+  readonly questionAnswer?: import("@fihriya/contracts/providerPolicy").UserInputAttachmentAnswerPayload;
   readonly id: string;
   readonly createdAt: string;
   readonly label: string;
@@ -233,7 +233,7 @@ function workEntryToolName(
     return `${data.server}.${data.tool}`;
   }
   if (typeof data?.toolName === "string") return data.toolName;
-  return resolveT3McpToolDefinition(entry.toolTitle) ? entry.toolTitle : entry.label;
+  return resolveFihriyaMcpToolDefinition(entry.toolTitle) ? entry.toolTitle : entry.label;
 }
 
 function workEntryToolInput(
@@ -256,7 +256,7 @@ function workEntryToolOutput(
     : (data?.output ?? data?.result ?? data?.rawOutput ?? data?.content);
 }
 
-function t3ToolStatusKey(status: string | undefined) {
+function fihriyaToolStatusKey(status: string | undefined) {
   return status === "inProgress" ||
     status === "completed" ||
     status === "failed" ||
@@ -266,11 +266,11 @@ function t3ToolStatusKey(status: string | undefined) {
     : "other";
 }
 
-function resolveT3McpToolPresentation(
-  definition: T3McpToolDefinition | null,
+function resolveFihriyaMcpToolPresentation(
+  definition: FihriyaMcpToolDefinition | null,
   status: string | undefined,
   data: unknown,
-  call: T3ToolSummaryCall,
+  call: FihriyaToolSummaryCall,
   resolve: M,
 ) {
   if (!definition) return null;
@@ -300,9 +300,9 @@ function resolveT3McpToolPresentation(
     number > 0
       ? number
       : null;
-  const sentence = t3ToolSentence(definition.labels);
-  const statusKey = t3ToolStatusKey(status);
-  // A tool added to the shared table after `t3ToolSentences.ts` was generated.
+  const sentence = fihriyaToolSentence(definition.labels);
+  const statusKey = fihriyaToolStatusKey(status);
+  // A tool added to the shared table after `fihriyaToolSentences.ts` was generated.
   const [action, running, completed] = definition.labels;
   const fallbackVerb =
     status === "inProgress"
@@ -318,7 +318,7 @@ function resolveT3McpToolPresentation(
               : running;
   const outcomeLabel =
     status === "completed"
-      ? t3ToolOutcomeLabel(
+      ? fihriyaToolOutcomeLabel(
           definition.summaryAction,
           call,
           resolve,
@@ -417,14 +417,14 @@ export function resolveWorkEntryToolPresentation(
   fallbackStatus?: "inProgress" | "completed",
   resolve: M = mSource,
 ) {
-  const definition = resolveT3McpToolDefinition(
+  const definition = resolveFihriyaMcpToolDefinition(
     workEntryToolName(entry),
     workEntryToolInput(entry),
   );
   const output = workEntryToolOutput(entry);
-  const failed = definition !== null && t3ToolResultIndicatesFailure(output);
+  const failed = definition !== null && fihriyaToolResultIndicatesFailure(output);
   const status = entry.toolLifecycleStatus ?? fallbackStatus;
-  return resolveT3McpToolPresentation(
+  return resolveFihriyaMcpToolPresentation(
     definition,
     failed ? "failed" : status,
     entry.toolData,
@@ -462,8 +462,8 @@ function workEntryIndicatesToolFailureFromOutput(
   // "that exit code 2 is expected" as a failed tool.
   if (!workLogEntryIsToolLike(entry) || entry.itemType === "reasoning") return false;
   if (
-    resolveT3McpToolDefinition(workEntryToolName(entry)) &&
-    t3ToolResultIndicatesFailure(workEntryToolOutput(entry))
+    resolveFihriyaMcpToolDefinition(workEntryToolName(entry)) &&
+    fihriyaToolResultIndicatesFailure(workEntryToolOutput(entry))
   ) {
     return true;
   }
@@ -988,7 +988,7 @@ function joinClauses(items: ReadonlyArray<string>, resolve: M, locale = "en"): s
   return formatConjunctionList(items, locale, resolve);
 }
 
-function t3ToolSummaryCall(entry: WorkLogPresentationEntry): T3ToolSummaryCall {
+function fihriyaToolSummaryCall(entry: WorkLogPresentationEntry): FihriyaToolSummaryCall {
   return {
     input: workEntryToolInput(entry),
     output: workEntryToolOutput(entry),
@@ -1003,7 +1003,7 @@ function t3ToolSummaryCall(entry: WorkLogPresentationEntry): T3ToolSummaryCall {
   };
 }
 
-function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction): number {
+function summaryActionPriority(action: ToolGroupAction | FihriyaMcpToolSummaryAction): number {
   switch (action) {
     case "command":
     case "edit":
@@ -1082,35 +1082,39 @@ export function summarizeToolGroup(
   }
   entries = summarizedSteps(toolEntries);
   const groups = new Map<
-    ToolGroupAction | T3McpToolSummaryAction,
+    ToolGroupAction | FihriyaMcpToolSummaryAction,
     {
       action: ToolGroupAction;
-      t3Action: T3McpToolSummaryAction | null;
+      fihriyaAction: FihriyaMcpToolSummaryAction | null;
       entries: WorkLogPresentationEntry[];
     }
   >();
   const sources = new Map<string, ToolActivitySource>();
   for (const entry of entries) {
-    const t3Action = resolveT3McpSummaryAction(
+    const fihriyaAction = resolveFihriyaMcpSummaryAction(
       workEntryToolName(entry),
-      t3ToolSummaryCall(entry).input,
+      fihriyaToolSummaryCall(entry).input,
     );
-    if (entry.toolSource && t3Action === null) {
+    if (entry.toolSource && fihriyaAction === null) {
       sources.set(entry.toolSource.key, entry.toolSource);
       continue;
     }
     const action = toolGroupAction(entry);
-    const key = t3Action ?? action;
+    const key = fihriyaAction ?? action;
     const group = groups.get(key);
     if (group) group.entries.push(entry);
-    else groups.set(key, { action, t3Action, entries: [entry] });
+    else groups.set(key, { action, fihriyaAction, entries: [entry] });
   }
   const summaries = [...groups].map(([action, group], index) => ({
     index,
     count: group.entries.length,
     priority: summaryActionPriority(action),
-    ...(group.t3Action
-      ? summarizeT3ToolCalls(group.t3Action, group.entries.map(t3ToolSummaryCall), resolve)
+    ...(group.fihriyaAction
+      ? summarizeFihriyaToolCalls(
+          group.fihriyaAction,
+          group.entries.map(fihriyaToolSummaryCall),
+          resolve,
+        )
       : {
           label: summarizeToolGroupAction(group.action, group.entries, resolve),
           failedCount: group.entries.filter(workEntryDisplayIndicatesToolFailure).length,
@@ -1143,7 +1147,7 @@ export function summarizeToolGroup(
   const sourcedCount = entries.filter(
     (entry) =>
       entry.toolSource !== undefined &&
-      resolveT3McpToolDefinition(workEntryToolName(entry)) === null,
+      resolveFihriyaMcpToolDefinition(workEntryToolName(entry)) === null,
   ).length;
   const remainingCount =
     entries.length - sourcedCount - selected.reduce((count, group) => count + group.count, 0);

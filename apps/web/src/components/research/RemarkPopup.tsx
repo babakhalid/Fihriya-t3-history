@@ -1,4 +1,4 @@
-import type { ResearchRemark } from "@t3tools/contracts/research";
+import type { ResearchRemark } from "@fihriya/contracts/research";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 

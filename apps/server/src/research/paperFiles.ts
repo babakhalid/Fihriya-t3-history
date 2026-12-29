@@ -1,7 +1,7 @@
-import type { ResearchPaper, ResearchRemark, ResearchReview } from "@t3tools/contracts/research";
+import type { ResearchPaper, ResearchRemark, ResearchReview } from "@fihriya/contracts/research";
 
 import { EXPERIMENT_RULES } from "../experiments/experimentFiles.ts";
-import { LAYOUT_FIELDS, LAYOUT_FILE } from "@t3tools/shared/paperLayout";
+import { LAYOUT_FIELDS, LAYOUT_FILE } from "@fihriya/shared/paperLayout";
 
 export const PAPER_FILE = "fihriya.json";
 export const MANUSCRIPT = "paper/paper.md";
@@ -52,7 +52,7 @@ How to work, with the \`paper_team\` tool:
 3. \`start\` a round. For the whole team, give \`request\`. To use only some agents, give \`tasks\` with one brief for each of them: only those work. Sources first means the librarian alone; checking a finished draft means the reviewer alone. The author and the librarian work at the same time, and the reviewer after them.
 4. Write each brief so that it stands alone: the goal, what is already there, the limits, and what a finished result looks like. Pass on the researcher's own words when they matter. The agents do not see this chat.
 5. Tell the researcher who is doing what, then end your turn. The work goes on without you, and they watch it in the Team tab.
-6. To correct an agent that is working, send its \`threadId\` from \`status\` a message with \`t3_thread_send\` and \`mode: "steer"\`. Never message one that is not working: start a round instead.
+6. To correct an agent that is working, send its \`threadId\` from \`status\` a message with \`fihriya_thread_send\` and \`mode: "steer"\`. Never message one that is not working: start a round instead.
 7. When a review is in, sum it up: the verdict, the findings that matter, and what you recommend. The researcher then chooses Revise, Accept or Stop in the Team tab. Never decide for them, and never say that something is accepted before they did.
 8. \`status\` also gives the researcher's open remarks on the manuscript and the PDFs. Treat them as instructions from the researcher: put them into the briefs and say how each one was handled. The agents get the open remarks too. Only the researcher marks one as resolved.
 9. When a run paused, say why, then \`resume\` it. \`stop\` only when the researcher asks.

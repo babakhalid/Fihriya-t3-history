@@ -3,9 +3,9 @@ import {
   getBuiltInSpriteSheet,
   type FileTreeIcons,
 } from "@pierre/trees";
-import { T3_FILE_ICON_SPRITE, T3_PIERRE_ICONS } from "@t3tools/shared/fileTreeIcons";
-import { fileIconPathForMimeType } from "@t3tools/shared/mediaPreview";
-import { fileBasename } from "@t3tools/shared/path";
+import { FIHRIYA_FILE_ICON_SPRITE, FIHRIYA_PIERRE_ICONS } from "@fihriya/shared/fileTreeIcons";
+import { fileIconPathForMimeType } from "@fihriya/shared/mediaPreview";
+import { fileBasename } from "@fihriya/shared/path";
 
 import type { ContextChipAccentKind } from "~/lib/contextChipAccents";
 
@@ -14,11 +14,11 @@ export interface PierreIconResolution {
   token?: string;
 }
 
-const PIERRE_ICON_SPRITE_ID = "t3code-pierre-file-icon-sprite";
+const PIERRE_ICON_SPRITE_ID = "fihriya-pierre-file-icon-sprite";
 
-export { T3_PIERRE_ICONS };
+export { FIHRIYA_PIERRE_ICONS };
 
-const icons: FileTreeIcons = T3_PIERRE_ICONS;
+const icons: FileTreeIcons = FIHRIYA_PIERRE_ICONS;
 
 const completeIconResolver = createFileTreeIconResolver(icons);
 
@@ -86,11 +86,11 @@ function resolveFileIcon(pathValue: string) {
 }
 
 const DOCUMENT_CHIP_KINDS: Readonly<Record<string, ContextChipAccentKind>> = {
-  "t3-file-icon-pdf": "doc-pdf",
-  "t3-file-icon-word": "doc-word",
-  "t3-file-icon-spreadsheet": "doc-spreadsheet",
-  "t3-file-icon-slides": "doc-slides",
-  "t3-file-icon-epub": "doc-epub",
+  "fihriya-file-icon-pdf": "doc-pdf",
+  "fihriya-file-icon-word": "doc-word",
+  "fihriya-file-icon-spreadsheet": "doc-spreadsheet",
+  "fihriya-file-icon-slides": "doc-slides",
+  "fihriya-file-icon-epub": "doc-epub",
 };
 
 export function documentChipKindForFileName(fileName: string) {
@@ -115,6 +115,6 @@ export function ensurePierreIconSprite(
   container.style.height = "0";
   container.style.overflow = "hidden";
   container.style.pointerEvents = "none";
-  container.innerHTML = `${getBuiltInSpriteSheet("complete")}${T3_FILE_ICON_SPRITE}`;
+  container.innerHTML = `${getBuiltInSpriteSheet("complete")}${FIHRIYA_FILE_ICON_SPRITE}`;
   target.body.append(container);
 }

@@ -6,12 +6,12 @@ import * as Path from "effect/Path";
 
 import { clearStaleGpuCaches, resolveUserDataPath } from "./DesktopUserData.ts";
 
-it.effect("an installed app has its own profile, whatever T3 Code left on the computer", () =>
+it.effect("an installed app has its own profile, whatever else is on the computer", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const appDataDirectory = yield* fs.makeTempDirectoryScoped();
-    yield* fs.makeDirectory(path.join(appDataDirectory, "t3code"));
+    yield* fs.makeDirectory(path.join(appDataDirectory, "another-app"));
     for (const platform of ["darwin", "win32"] as const) {
       const profile = yield* resolveUserDataPath({
         appDataDirectory,
@@ -20,7 +20,7 @@ it.effect("an installed app has its own profile, whatever T3 Code left on the co
       });
       assert.equal(profile, path.join(appDataDirectory, "fihriya"));
     }
-    assert.deepEqual(yield* fs.readDirectory(appDataDirectory), ["t3code"]);
+    assert.deepEqual(yield* fs.readDirectory(appDataDirectory), ["another-app"]);
   }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
 );
 
@@ -39,7 +39,7 @@ it.effect.each([{ profile: "written by Electron 44.10.0", marker: "44.10.0" }])(
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const userDataPath = yield* fs.makeTempDirectoryScoped({ prefix: "t3-v2-gpu-cache-" });
+      const userDataPath = yield* fs.makeTempDirectoryScoped({ prefix: "fihriya-v2-gpu-cache-" });
       for (const name of gpuCacheDirectories) {
         yield* fs.makeDirectory(path.join(userDataPath, name), { recursive: true });
         yield* fs.writeFileString(path.join(userDataPath, name, "data_0"), "44.10.0 shaders");

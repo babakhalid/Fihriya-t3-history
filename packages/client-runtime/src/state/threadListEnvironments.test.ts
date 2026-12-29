@@ -1,6 +1,6 @@
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { ServerConfig } from "@t3tools/contracts/server";
-import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
+import { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { ServerConfig } from "@fihriya/contracts/server";
+import type { SnoozePresetSetting } from "@fihriya/contracts/settings";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { describe, expect, it } from "vite-plus/test";

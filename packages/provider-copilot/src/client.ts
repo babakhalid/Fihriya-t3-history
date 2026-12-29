@@ -1,5 +1,5 @@
-import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
-import { defineProviderClient } from "@t3tools/provider-core/client";
+import { ProviderDriverKind } from "@fihriya/contracts/providerInstance";
+import { defineProviderClient } from "@fihriya/provider-core/client";
 
 import { CopilotSettings } from "./settings.ts";
 

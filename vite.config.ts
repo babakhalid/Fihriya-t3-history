@@ -1,15 +1,12 @@
 import "vite-plus/test/config";
 import { defineConfig } from "vite-plus";
 import * as NodeURL from "node:url";
-import { remoteCacheUrl } from "./infra/task-cache/src/remoteCache.ts";
-import { cachedTestInclude, cachedTestTasks } from "./scripts/lib/cached-tests.ts";
 import { cliTestFiles } from "./scripts/lib/cli-test-files.ts";
 import { testWorkerLimit } from "./packages/shared/src/testing/workerLimit.ts";
-import legacyMockSoupAllowlist from "./oxlint-plugin-t3code/legacy-mock-soup-allowlist.json" with { type: "json" };
+import legacyMockSoupAllowlist from "./oxlint-plugin-fihriya/legacy-mock-soup-allowlist.json" with { type: "json" };
 
 const TEST_EXCLUDE = [
-  "**/.repos/**",
-  "**/.t3/**",
+  "**/.fihriya-app/**",
   "**/node_modules/**",
   "**/dist/**",
   "**/dist-electron/**",
@@ -18,14 +15,7 @@ const TEST_EXCLUDE = [
 
 // Directories whose tests belong to a package's own test config. desktop also
 // owns the kde-snap-shot tests through its `include`.
-const TEST_CONFIG_PACKAGES = [
-  "apps/desktop",
-  "apps/mobile",
-  "apps/mobile-nitro",
-  "apps/server",
-  "apps/web",
-  "packages/client-runtime",
-];
+const TEST_CONFIG_PACKAGES = ["apps/desktop", "apps/server", "apps/web", "packages/client-runtime"];
 
 // `vp test run <file>` from the repo root hands each file to its package's
 // config. Packages that borrow this config (`--config ../../vite.config.ts`) run
@@ -44,41 +34,22 @@ const ownedTestProjects = await (async () => {
   return new Set(files.map(owner));
 })();
 const includesTestProject = (project: string) => ownedTestProjects?.has(project) ?? true;
-const cachedInclude = await cachedTestInclude();
 
 const RESTRICTED_IMPORT_PATHS = [
   {
-    name: "react-native",
-    importNames: ["FlatList"],
+    name: "@fihriya/client-runtime",
     message:
-      "Use LegendList from @legendapp/list/react-native, with renderScrollComponent={NativeScrollView} in a screen. Pass whatever renderItem reads through extraData: rows only re-render when their item or extraData changes.",
+      "Import from an explicit @fihriya/client-runtime/* subpath. The package has no root export.",
   },
   {
-    name: "@t3tools/client-runtime",
+    name: "@fihriya/contracts",
     message:
-      "Import from an explicit @t3tools/client-runtime/* subpath. The package has no root export.",
-  },
-  {
-    name: "@t3tools/contracts",
-    message:
-      "Import from an explicit @t3tools/contracts/* subpath. The package has no root export: a barrel loads every schema.",
+      "Import from an explicit @fihriya/contracts/* subpath. The package has no root export: a barrel loads every schema.",
   },
   {
     name: "@pierre/diffs/react",
     importNames: ["CodeView"],
     message: "Use StyledDiffCodeView so web diff surfaces share styling and virtualized geometry.",
-  },
-  {
-    name: "react-native-screens",
-    importNames: ["ScrollViewMarker"],
-    message:
-      "Use NativeScrollViewMarker or NativeScrollView (src/native/NativeScrollViewMarker.tsx): they carry the header's scroll-edge blur under the Duo's vertical bar.",
-  },
-  {
-    name: "react-native",
-    importNames: ["RefreshControl"],
-    message:
-      "Use RefreshControl from src/components/ui/RefreshControl: Android bottom sheets own the pull at the top, so it steps aside there.",
   },
 ];
 
@@ -111,13 +82,6 @@ const RESTRICTED_PULL_REQUEST_GLYPH_IMPORTS = {
   ],
   message:
     "Pick a glyph by meaning from PullRequestGlyph in apps/web/src/components/pullRequest/pullRequestIcons.tsx so every surface draws the same pull request the same way.",
-};
-
-// Vite+ supports remote configuration before its published types include it.
-const cacheUrl = remoteCacheUrl(import.meta.dirname);
-const taskCacheConfig = {
-  scripts: false,
-  ...(cacheUrl ? { remote: { url: cacheUrl } } : {}),
 };
 
 // Every Effect diagnostic is listed: an unlisted one runs at its upstream default.
@@ -280,10 +244,7 @@ const EFFECT_RULES = {
   "effecttsgo/yield-in-call-argument": "off",
 } as const;
 
-export const lintIgnorePatterns = [
-  ".repos",
-  ".repos/**",
-  "infra/task-cache/vendor/**",
+const lintIgnorePatterns = [
   "dist",
   "dist-electron",
   "node_modules",
@@ -293,39 +254,24 @@ export const lintIgnorePatterns = [
   "**/*.graphql.ts",
   "packages/source-control-github/schema/**",
   "apps/server/schema/**",
-  "apps/mobile/android/**",
-  "apps/mobile/ios/**",
-  "apps/mobile/uniwind-types.d.ts",
-  // These re-export nitrogen output, which exists only after a native prepare.
-  "apps/mobile-nitro/Modules/**/*.nitro.ts",
 ];
 
 // Registered always so a disable comment for intentional English counts as used.
-// `vp run i18n:untranslated` runs it alone through vite.i18n-audit.config.ts.
-export const untranslatedCopy = {
-  files: [
-    "apps/web/src/**",
-    "apps/mobile/src/**",
-    "apps/mobile-nitro/src/**",
-    "packages/client-runtime/src/**",
-  ],
+const untranslatedCopy = {
+  files: ["apps/web/src/**", "packages/client-runtime/src/**"],
   excludeFiles: [
     "**/*.{test,spec,story,bench}.{ts,tsx}",
     "**/{test,testkit,testing,fixtures}/**",
     "**/*.test-fixtures.ts",
     "**/{test-fixtures,*TestFixtures}.ts",
-    "apps/mobile/src/features/development/**",
     "packages/client-runtime/src/rpc/**",
   ],
-  rules: { "t3code/no-untranslated-copy": "error" as const },
+  rules: { "fihriya/no-untranslated-copy": "error" as const },
 };
 
 export default defineConfig({
   run: {
-    cache: taskCacheConfig,
-    tasks: {
-      ...cachedTestTasks(process.env.T3_CACHED_TESTS_FILE),
-    },
+    cache: { scripts: false },
   },
   resolve: {
     alias: {
@@ -336,8 +282,8 @@ export default defineConfig({
     ...testWorkerLimit(),
     environment: "node",
     // Fixture subprocesses must not inherit the outer task runner’s cache policy.
-    env: { VP_REMOTE_CACHE: "off", VP_REMOTE_CACHE_URL: "", T3_CACHED_TEST_INCLUDE: "" },
-    include: cachedInclude ?? ["**/*.{test,spec,story}.?(c|m)[jt]s?(x)"],
+    env: { VP_REMOTE_CACHE: "off", VP_REMOTE_CACHE_URL: "" },
+    include: ["**/*.{test,spec,story}.?(c|m)[jt]s?(x)"],
     exclude: TEST_EXCLUDE,
     hookTimeout: 60_000,
     testTimeout: 60_000,
@@ -399,11 +345,6 @@ export default defineConfig({
   },
   fmt: {
     ignorePatterns: [
-      ".repos/**",
-      "infra/task-cache/vendor/**",
-      // Macroscope requires one glob per line; Markdown formatting corrupts it.
-      ".macroscope/ignore.md",
-      ".alchemy",
       "dist",
       "dist-electron",
       "node_modules",
@@ -413,25 +354,10 @@ export default defineConfig({
       "**/*.graphql.ts",
       "packages/source-control-github/schema/**",
       "apps/server/schema/**",
-      "apps/mobile/android/**",
-      "apps/mobile/ios/**",
-      "apps/mobile/uniwind-types.d.ts",
-      // Vendored and generated C.
-      "apps/mobile/modules/t3-highlights/Vendor/**",
-      "apps/mobile/modules/t3-highlights/cpp/generated/**",
-      "apps/mobile/modules/t3-highlights/nitrogen/generated/**",
-      "apps/mobile-nitro/Modules/T3Highlights/lexer/Vendor/**",
-      "apps/mobile-nitro/Modules/T3Highlights/lexer/generated/**",
       "*.icon/**",
     ],
     sortPackageJson: {},
     overrides: [
-      {
-        files: [".devcontainer/devcontainer.json"],
-        options: {
-          trailingComma: "none",
-        },
-      },
       {
         // Short messages on one line. Collapsing also undoes the indentation `gt generate` writes.
         files: ["apps/*/src/i18n/translations/*.json"],
@@ -453,7 +379,7 @@ export default defineConfig({
       // Only the Effect build of Oxlint knows this plugin, so lint runs through `effect-tsgo vp`.
       "effecttsgo" as never,
     ],
-    jsPlugins: ["./oxlint-plugin-t3code/index.ts", "@shadcn/lint"],
+    jsPlugins: ["./oxlint-plugin-fihriya/index.ts", "@shadcn/lint"],
     settings: {
       shadcn: { ui: "~/components/ui" },
     },
@@ -536,29 +462,29 @@ export default defineConfig({
         { paths: [...RESTRICTED_IMPORT_PATHS, RESTRICTED_PULL_REQUEST_GLYPH_IMPORTS] },
       ],
       ...EFFECT_RULES,
-      "t3code/no-global-process-runtime": "error",
-      "t3code/no-inline-schema-compile": "error",
-      "t3code/no-low-value-comments": "error",
-      "t3code/no-manual-effect-runtime-in-tests": "error",
-      "t3code/no-native-title-tooltip": "error",
+      "fihriya/no-global-process-runtime": "error",
+      "fihriya/no-inline-schema-compile": "error",
+      "fihriya/no-low-value-comments": "error",
+      "fihriya/no-manual-effect-runtime-in-tests": "error",
+      "fihriya/no-native-title-tooltip": "error",
       // Test files only (the rule checks the filename).
-      "t3code/no-polling-loop-in-tests": "error",
-      "t3code/no-layout-command-approval-writes": "error",
-      "t3code/no-raw-mcp-registration": "error",
-      "t3code/no-real-time-wait-in-tests": "error",
-      "t3code/no-test-in-loop": "error",
-      "t3code/no-test-timeout-or-unreasoned-skip": "error",
-      "t3code/no-rpc-permission-bypass": ["error", { allowRawClientAccess: true }],
-      "t3code/no-unbounded-retry": "error",
-      "t3code/no-unscoped-has": "error",
-      "t3code/no-wall-clock-in-tests": "error",
-      "t3code/namespace-node-imports": "error",
-      "t3code/prefer-catch-tags": "error",
-      "t3code/prefer-effect-fn": "error",
-      "t3code/prefer-redacted-config": "error",
-      "t3code/require-centered-scroll-gutter": "error",
-      "t3code/require-error-cause": "error",
-      "t3code/require-suppression-reason": "error",
+      "fihriya/no-polling-loop-in-tests": "error",
+      "fihriya/no-layout-command-approval-writes": "error",
+      "fihriya/no-raw-mcp-registration": "error",
+      "fihriya/no-real-time-wait-in-tests": "error",
+      "fihriya/no-test-in-loop": "error",
+      "fihriya/no-test-timeout-or-unreasoned-skip": "error",
+      "fihriya/no-rpc-permission-bypass": ["error", { allowRawClientAccess: true }],
+      "fihriya/no-unbounded-retry": "error",
+      "fihriya/no-unscoped-has": "error",
+      "fihriya/no-wall-clock-in-tests": "error",
+      "fihriya/namespace-node-imports": "error",
+      "fihriya/prefer-catch-tags": "error",
+      "fihriya/prefer-effect-fn": "error",
+      "fihriya/prefer-redacted-config": "error",
+      "fihriya/require-centered-scroll-gutter": "error",
+      "fihriya/require-error-cause": "error",
+      "fihriya/require-suppression-reason": "error",
     },
     overrides: [
       {
@@ -567,7 +493,7 @@ export default defineConfig({
           "**/{test,tests,testkit,testing,fixtures}/**",
           "packages/provider-testing/**",
         ],
-        rules: { "t3code/prefer-effect-fn": "off" },
+        rules: { "fihriya/prefer-effect-fn": "off" },
       },
       {
         files: [
@@ -582,18 +508,13 @@ export default defineConfig({
         rules: { "effecttsgo/global-json-in-effect": "off" },
       },
       {
-        // Plain JavaScript and the two Astro/docs apps are outside the Effect tsconfig.
-        files: ["**/*.{js,cjs,mjs,jsx}", "apps/marketing/**", "apps/docs/**"],
+        // Plain JavaScript is outside the Effect tsconfig.
+        files: ["**/*.{js,cjs,mjs,jsx}"],
         rules: Object.fromEntries(Object.keys(EFFECT_RULES).map((rule) => [rule, "off" as const])),
       },
       {
         // The clients have no Effect platform layer to supply these.
-        files: [
-          "apps/web/**",
-          "apps/mobile/**",
-          "apps/mobile-nitro/**",
-          "packages/terminal-ghostty/**",
-        ],
+        files: ["apps/web/**", "packages/terminal-ghostty/**"],
         rules: {
           "effecttsgo/global-console": "off",
           "effecttsgo/global-date": "off",
@@ -603,44 +524,35 @@ export default defineConfig({
         },
       },
       {
-        files: [
-          "apps/mobile/scripts/*.{ts,mts}",
-          "apps/mobile/fingerprint.config.js",
-          "apps/mobile/**/*.test.{ts,tsx}",
-          "apps/mobile/**/*.test-support.ts",
-        ],
-        rules: { "effecttsgo/node-builtin-import": "off" },
-      },
-      {
         // Ban vi.mock / vi.doMock / Layer.mock / Proxy doubles / hand-rolled stub bags in tests and testkits; ratchet down the legacy allowlist as suites migrate to Story / scenarios.
         files: [
           "**/*.{test,spec,story,testkit}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
           "**/testkit/**/*.{ts,tsx}",
         ],
         excludeFiles: legacyMockSoupAllowlist,
-        rules: { "t3code/no-mock-soup-in-tests": "error" },
+        rules: { "fihriya/no-mock-soup-in-tests": "error" },
       },
       {
-        files: ["apps/web/src/**", "apps/mobile/src/**", "apps/desktop/src/**"],
+        files: ["apps/web/src/**", "apps/desktop/src/**"],
         // Users still pick their own project icon from the full Lucide set.
         excludeFiles: ["apps/web/src/projectIconOptions.ts"],
-        rules: { "t3code/no-sparkles-icon": "error" },
+        rules: { "fihriya/no-sparkles-icon": "error" },
       },
       {
         files: ["apps/web/**/*.test.{ts,tsx}"],
-        rules: { "t3code/require-disposable-render": "error" },
+        rules: { "fihriya/require-disposable-render": "error" },
       },
       {
         files: ["apps/web/src/**/*.browser.test.{ts,tsx}"],
-        rules: { "t3code/no-frame-waits-in-browser-tests": "error" },
+        rules: { "fihriya/no-frame-waits-in-browser-tests": "error" },
       },
       {
         files: ["apps/**/src/**", "packages/**/src/**"],
-        rules: { "t3code/no-dom-test-environment": "error" },
+        rules: { "fihriya/no-dom-test-environment": "error" },
       },
       {
-        files: ["packages/client-runtime/src/state/**", "apps/{web,mobile,desktop}/src/**"],
-        rules: { "t3code/no-rpc-permission-bypass": ["error", { allowRawClientAccess: false }] },
+        files: ["packages/client-runtime/src/state/**", "apps/{web,desktop}/src/**"],
+        rules: { "fihriya/no-rpc-permission-bypass": ["error", { allowRawClientAccess: false }] },
       },
       {
         files: [
@@ -648,7 +560,7 @@ export default defineConfig({
           "packages/client-runtime/src/state/vcsAction.ts",
         ],
         rules: {
-          "t3code/no-rpc-permission-bypass": [
+          "fihriya/no-rpc-permission-bypass": [
             "error",
             { allowGuardInstallation: true, allowRawClientAccess: false },
           ],
@@ -657,38 +569,37 @@ export default defineConfig({
       {
         files: [
           "apps/web/src/components/settings/AuthorizedClientsSettings.tsx",
-          "apps/mobile/src/features/updates/app-updates.ts",
           "apps/web/src/components/device/DevicePhoneViewport.tsx",
           "apps/web/src/components/device/DeviceDuoViewport.tsx",
         ],
-        rules: { "t3code/no-rpc-permission-bypass": ["error", { allowRawClientAccess: true }] },
+        rules: { "fihriya/no-rpc-permission-bypass": ["error", { allowRawClientAccess: true }] },
       },
       {
         files: ["packages/client-runtime/src/connection/outdatedHostUpdate.ts"],
-        rules: { "t3code/no-rpc-permission-bypass": "off" },
+        rules: { "fihriya/no-rpc-permission-bypass": "off" },
       },
       {
         files: [
           "packages/client-runtime/src/rpc/**",
           "**/*.{test,spec,story}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
         ],
-        rules: { "t3code/no-rpc-permission-bypass": "off" },
+        rules: { "fihriya/no-rpc-permission-bypass": "off" },
       },
       {
         files: ["packages/shared/src/HostProcess.ts"],
-        rules: { "t3code/no-global-process-runtime": "off" },
+        rules: { "fihriya/no-global-process-runtime": "off" },
       },
       {
-        // The `t3` npm launcher is published as plain, dependency-free Node.
+        // The `fihriya` npm launcher is published as plain, dependency-free Node.
         files: ["scripts/npm-launcher/**"],
         rules: {
-          "t3code/no-global-process-runtime": "off",
-          "t3code/namespace-node-imports": "off",
+          "fihriya/no-global-process-runtime": "off",
+          "fihriya/namespace-node-imports": "off",
         },
       },
       {
         files: ["apps/server/src/mcp/McpHttpServer.ts"],
-        rules: { "t3code/no-raw-mcp-registration": "off" },
+        rules: { "fihriya/no-raw-mcp-registration": "off" },
       },
       {
         // The client RPC, the layer that builds it, and the tests that stand in for a person.
@@ -698,7 +609,7 @@ export default defineConfig({
           "apps/server/src/ws.test.ts",
           "apps/server/src/workspace/TaskFolders.testkit.ts",
         ],
-        rules: { "t3code/no-layout-command-approval-writes": "off" },
+        rules: { "fihriya/no-layout-command-approval-writes": "off" },
       },
       {
         files: ["apps/web/src/**"],
@@ -735,16 +646,16 @@ export default defineConfig({
                     "expo",
                     "expo-*",
                     "lucide-react",
-                    "@t3tools/client-runtime",
-                    "@t3tools/client-runtime/*",
+                    "@fihriya/client-runtime",
+                    "@fihriya/client-runtime/*",
                     "../client/*",
                     "../server/*",
                     "../../client/*",
                     "../../server/*",
                     "../../../client/*",
                     "../../../server/*",
-                    "@t3tools/source-control-*/client/*",
-                    "@t3tools/source-control-*/server/*",
+                    "@fihriya/source-control-*/client/*",
+                    "@fihriya/source-control-*/server/*",
                   ],
                   message:
                     "Shared forge definitions load on the server and every client; keep UI and server code out.",
@@ -764,7 +675,7 @@ export default defineConfig({
               patterns: [
                 {
                   group: [
-                    "@t3tools/source-control-*/client/*",
+                    "@fihriya/source-control-*/client/*",
                     "../client/*",
                     "../../client/*",
                     "../../../client/*",
@@ -773,35 +684,14 @@ export default defineConfig({
                     "A forge's client entry is UI-only; the server reads its `shared/definition`.",
                 },
                 {
-                  group: ["@t3tools/shared/*Copy"],
+                  group: ["@fihriya/shared/*Copy"],
                   message:
-                    "The server stays English without gt-i18n; import the non-Copy sibling from @t3tools/shared.",
+                    "The server stays English without gt-i18n; import the non-Copy sibling from @fihriya/shared.",
                 },
               ],
             },
           ],
         },
-      },
-      {
-        files: ["apps/mobile/src/**"],
-        rules: {
-          "t3code/no-mobile-uniwind-theme-escape-hatches": "error",
-          "t3code/require-registered-list-scroll": "error",
-        },
-      },
-      {
-        files: ["apps/mobile/src/**"],
-        excludeFiles: [
-          "apps/mobile/src/components/ui/AppSymbol.tsx",
-          "apps/mobile/src/components/ui/AppSymbol.android.tsx",
-          "apps/mobile/src/features/pull-requests/pullRequestGlyphs.ts",
-        ],
-        rules: { "t3code/no-mobile-pull-request-glyph-literals": "error" },
-      },
-      {
-        files: ["apps/mobile/src/**"],
-        excludeFiles: ["**/*.test.{ts,tsx}"],
-        rules: { "t3code/no-ambiguous-detail-navigation": "error" },
       },
       {
         // Raw ResizeObserver state commits miss the paint; observeResize flushes derived layout together.
@@ -810,7 +700,7 @@ export default defineConfig({
           "apps/web/src/lib/observeResize.ts",
           "**/*.{test,spec,story}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
         ],
-        rules: { "t3code/no-raw-resize-observer": "error" },
+        rules: { "fihriya/no-raw-resize-observer": "error" },
       },
       {
         files: ["apps/web/src/**"],
@@ -818,11 +708,11 @@ export default defineConfig({
       },
       {
         files: ["apps/web/src/**"],
-        rules: { "t3code/no-outset-state-indicators": "error" },
+        rules: { "fihriya/no-outset-state-indicators": "error" },
       },
       {
         files: ["apps/web/src/**"],
-        rules: { "t3code/max-settings-description-length": "error" },
+        rules: { "fihriya/max-settings-description-length": "error" },
       },
       {
         files: ["apps/*/src/**", "packages/*/src/**"],
@@ -830,10 +720,8 @@ export default defineConfig({
           "**/*.{test,spec,story}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
           "**/testkit/**",
           "**/_generated/**",
-          // Real user quotes stay verbatim.
-          "apps/marketing/src/lib/tweets.ts",
         ],
-        rules: { "t3code/no-em-dash-copy": "error" },
+        rules: { "fihriya/no-em-dash-copy": "error" },
       },
       {
         files: ["apps/web/src/**"],
@@ -900,7 +788,7 @@ export default defineConfig({
           "react/jsx-no-constructed-context-values": "off",
           "react/memo-dependencies": "error",
           "react/preserve-manual-memoization": "error",
-          // Render-time clock reads use @t3tools/client-runtime/clock or state seeded with the
+          // Render-time clock reads use @fihriya/client-runtime/clock or state seeded with the
           // time; any other read carries a suppression that says why. oxlint also flags time reads
           // inside event handlers (oxc#27309); those suppressions cite it.
           "react/purity": "error",
@@ -909,64 +797,28 @@ export default defineConfig({
           "react/set-state-in-render": "error",
           "react/static-components": "error",
           "react/unsupported-syntax": "error",
-          "t3code/no-manual-memo": "error",
+          "fihriya/no-manual-memo": "error",
         },
       },
       {
         // ESNext types allow APIs absent from Hermes; restrict shared client code, exempting Node tests.
         files: [
-          "apps/mobile/src/**",
           "packages/client-runtime/src/**",
           "packages/contracts/src/**",
           "packages/shared/src/**",
         ],
         excludeFiles: ["**/*.{test,story}.{ts,tsx}"],
-        rules: { "t3code/no-hermes-unsupported-apis": "error" },
+        rules: { "fihriya/no-hermes-unsupported-apis": "error" },
       },
       {
-        // Directives hide bailouts from mobile's compiler-coverage check; retain hooks until its allowlist is empty.
-        files: ["apps/mobile/src/**/*.{ts,tsx}"],
-        rules: { "t3code/no-manual-memo": ["error", { allowMemoHooks: true }] },
-      },
-      {
-        files: ["apps/web/src/**", "apps/mobile/src/**", "packages/*/src/**"],
-        rules: { "t3code/no-unreasoned-state-sync": "error" },
+        files: ["apps/web/src/**", "packages/*/src/**"],
+        rules: { "fihriya/no-unreasoned-state-sync": "error" },
       },
       {
         // React Compiler caches use* functions only if they call a hook.
-        files: ["apps/web/src/**/*.{ts,tsx}", "apps/mobile/src/**/*.{ts,tsx}"],
+        files: ["apps/web/src/**/*.{ts,tsx}"],
         excludeFiles: ["**/*.{test,story}.{ts,tsx}"],
-        rules: { "t3code/no-hookless-use-function": "error" },
-      },
-      {
-        files: [
-          "apps/mobile/src/features/archive/ArchivedThreadsScreen.tsx",
-          "apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx",
-          "apps/mobile/src/features/files/FileMarkdownPreview.tsx",
-          "apps/mobile/src/features/files/SourceFileSurface.tsx",
-          "apps/mobile/src/features/files/AttachmentFileScreen.tsx",
-          "apps/mobile/src/features/files/ThreadFilesRouteScreen.tsx",
-          "apps/mobile/src/features/files/thread-file-navigator-pane.tsx",
-          "apps/mobile/src/features/layout/nested-stacks.tsx",
-          "apps/mobile/src/features/review/ReviewSheet.tsx",
-          "apps/mobile/src/features/review/useNativeReviewDiffBridge.ts",
-          "apps/mobile/src/features/settings/SettingsEnvironmentsRouteScreen.tsx",
-          "apps/mobile/src/features/threads/ThreadComposer.tsx",
-          "apps/mobile/src/components/ComposerSurface.tsx",
-          "apps/mobile/src/features/threads/ThreadFeed.tsx",
-          "apps/mobile/src/features/threads/ThreadQueueControl.tsx",
-          "apps/mobile/src/features/review/ReviewCommentCard.tsx",
-          "apps/mobile/src/features/threads/thread-list-items.tsx",
-          "apps/mobile/src/components/ui/SecretTextInput.android.tsx",
-          "apps/mobile/src/lib/useMobileNavigationTheme.ts",
-          "apps/mobile/src/native/T3ComposerEditor.ios.tsx",
-          "apps/mobile/src/native/T3ComposerEditor.native.tsx",
-          "apps/mobile/src/native/SelectableMarkdownText.tsx",
-          "apps/mobile/src/native/useEnrichedLinkVariants.ts",
-        ],
-        rules: {
-          "t3code/no-mobile-uniwind-theme-escape-hatches": ["error", { allowUniwindTheme: true }],
-        },
+        rules: { "fihriya/no-hookless-use-function": "error" },
       },
     ],
     options: {

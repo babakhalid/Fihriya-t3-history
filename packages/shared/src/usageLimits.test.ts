@@ -1,8 +1,8 @@
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { ServerProvider } from "@t3tools/contracts/server";
-import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
-import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
+import { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type { ServerProvider } from "@fihriya/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@fihriya/contracts/settings";
+import { UsageLimitSourceId } from "@fihriya/contracts/usageLimitSourceId";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

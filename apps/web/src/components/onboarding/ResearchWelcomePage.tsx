@@ -1,12 +1,12 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 
 import { completeOnboarding } from "../../onboarding/firstRun";
 import { cn } from "../../lib/utils";
 import { useEnvironmentIdentities, usePrimaryEnvironmentId } from "../../state/environments";
-import { T3Wordmark } from "../T3Wordmark";
+import { FihriyaWordmark } from "../FihriyaWordmark";
 import { SetupPage } from "../research/NewPaperPage";
 import { PaperWizard } from "../research/PaperWizard";
 import { AgentsSection } from "./WelcomePage";
@@ -26,8 +26,8 @@ function Greeting({ onDone }: { readonly onDone: () => void }) {
       onClick={onDone}
       onKeyDown={onDone}
     >
-      <T3Wordmark aria-hidden className="absolute w-22 opacity-16" />
-      <T3Wordmark aria-hidden className="w-22 *:animate-mark-draw *:[stroke-dasharray:1]" />
+      <FihriyaWordmark aria-hidden className="absolute w-22 opacity-16" />
+      <FihriyaWordmark aria-hidden className="w-22 *:animate-mark-draw *:[stroke-dasharray:1]" />
       <span
         className="absolute top-1/2 mt-12 animate-greet text-2xl font-semibold tracking-tight"
         onAnimationEnd={onDone}
@@ -87,7 +87,7 @@ export function ResearchWelcomePage({
           }}
         />
       ) : (
-        <T3Wordmark
+        <FihriyaWordmark
           ref={glide ? glideFromMiddle : undefined}
           aria-hidden
           className="relative z-10 mb-8 h-5 w-auto self-start text-foreground"

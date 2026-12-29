@@ -1,7 +1,7 @@
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { ServerConfig, ServerConfigStreamEvent } from "@t3tools/contracts/server";
-import { UsageDay, type UsageSummary } from "@t3tools/contracts/usage";
+import { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type { ServerConfig, ServerConfigStreamEvent } from "@fihriya/contracts/server";
+import { UsageDay, type UsageSummary } from "@fihriya/contracts/usage";
 import { describe, expect, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -239,7 +239,7 @@ describe("server state projection", () => {
     }),
   );
 
-  it("splits a trailing T3 docs More info link and rejects other or unsafe URLs", () => {
+  it("splits a trailing Fihriya docs More info link and rejects other or unsafe URLs", () => {
     const url =
       "https://github.com/babakhalid/recursive_research/blob/fihriya-v3/docs/user/updating.md#update-refused-old-service-launcher";
     expect(splitMoreInfoLink(`Server update failed: Restart first. More info: ${url}`)).toEqual({

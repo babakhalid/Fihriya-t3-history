@@ -15,14 +15,14 @@ import {
   linkRequestTarget,
   linkRequestTargetName,
   rankMachinesByHint,
-} from "@t3tools/client-runtime/link-request";
+} from "@fihriya/client-runtime/link-request";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import { AuthAccessWriteScope, type AuthMcpClientAccess } from "@t3tools/contracts/auth";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
+} from "@fihriya/client-runtime/state/runtime";
+import { AuthAccessWriteScope, type AuthMcpClientAccess } from "@fihriya/contracts/auth";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { OrchestrationV2ProjectedTurnItem } from "@fihriya/contracts/orchestrationV2";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import { textDirection } from "~/textDirection";

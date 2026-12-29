@@ -1,10 +1,10 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@fihriya/contracts/environment";
 import {
   resolveEnvironmentMachineKind,
   type ServerConfig,
   type ServerProvider,
-} from "@t3tools/contracts/server";
+} from "@fihriya/contracts/server";
 import * as Atom from "effect/reactivity/Atom";
 
 export type ThreadListProvider = Pick<

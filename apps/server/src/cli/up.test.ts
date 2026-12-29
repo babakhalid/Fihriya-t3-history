@@ -1,8 +1,8 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as NetService from "@t3tools/shared/Net";
+import * as HostProcess from "@fihriya/shared/HostProcess";
+import * as NetService from "@fihriya/shared/Net";
 import * as Cause from "effect/Cause";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -24,13 +24,13 @@ const none = Option.none<boolean>();
 
 it.each([
   {
-    label: "a new machine starts from T3 Connect and asks",
+    label: "a new machine starts from Fihriya Connect and asks",
     setup: { installed: false, connect: false, lan: false },
     flags: { connect: none, lan: none },
     expected: { routes: { connect: true, lan: false }, ask: ["connect", "lan"] },
   },
   {
-    label: "a build without T3 Connect never offers it",
+    label: "a build without Fihriya Connect never offers it",
     setup: { installed: false, connect: null, lan: false },
     flags: { connect: none, lan: none },
     expected: { routes: { connect: false, lan: false }, ask: ["lan"] },
@@ -61,8 +61,8 @@ const SERVICE = {
   supported: true,
   installed: true,
   current: true,
-  unitPath: "/home/me/.config/systemd/user/t3code.service",
-  logPath: "/home/me/.t3/userdata/logs/boot-service.log",
+  unitPath: "/home/me/.config/systemd/user/fihriya.service",
+  logPath: "/home/me/.fihriya-app/userdata/logs/boot-service.log",
 } as const;
 
 it.each([
@@ -98,7 +98,7 @@ it.each([
     revoked: true,
     on: false,
   },
-] as const)("T3 Connect is on for $label: $on", ({ label: _, on, ...link }) => {
+] as const)("Fihriya Connect is on for $label: $on", ({ label: _, on, ...link }) => {
   expect(connectEnabled(link)).toBe(on);
 });
 
@@ -139,7 +139,7 @@ const answering = (text: string) =>
 
 it.layer(
   Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer, FetchHttpClient.layer),
-)("t3 up", (it) => {
+)("fihriya up", (it) => {
   it.effect.each<{
     readonly label: string;
     readonly installed: boolean;
@@ -163,21 +163,21 @@ it.layer(
     {
       label: "nothing changed",
       installed: true,
-      env: "T3CODE_LAN=false\n",
+      env: "FIHRIYA_LAN=false\n",
       args: ["--no-lan"],
       installs: 0,
       restarts: 0,
-      envAfter: "T3CODE_LAN=false\n",
+      envAfter: "FIHRIYA_LAN=false\n",
     },
     {
       label: "the local network opens",
-      prints: ["Run `t3 pair --base-dir <baseDir>`."],
+      prints: ["Run `fihriya pair --base-dir <baseDir>`."],
       installed: true,
-      env: "T3CODE_LAN=false\n",
+      env: "FIHRIYA_LAN=false\n",
       args: ["--lan"],
       installs: 0,
       restarts: 1,
-      envAfter: "T3CODE_LAN=true\n",
+      envAfter: "FIHRIYA_LAN=true\n",
     },
     {
       label: "a new service starts with its settings",
@@ -186,22 +186,22 @@ it.layer(
       args: ["--lan"],
       installs: 1,
       restarts: 0,
-      envAfter: "T3CODE_LAN=true\n",
+      envAfter: "FIHRIYA_LAN=true\n",
     },
     {
       label: "preserves multiline values under keys with punctuation",
       installed: false,
-      env: 'build.profile="local\nT3CODE_LAN=false\n"\napp:mode="dev\nT3CODE_LAN=false\n"\n',
+      env: 'build.profile="local\nFIHRIYA_LAN=false\n"\napp:mode="dev\nFIHRIYA_LAN=false\n"\n',
       args: ["--lan"],
       installs: 1,
       restarts: 0,
       envAfter:
-        'build.profile="local\nT3CODE_LAN=false\n"\napp:mode="dev\nT3CODE_LAN=false\n"\nT3CODE_LAN=true\n',
+        'build.profile="local\nFIHRIYA_LAN=false\n"\napp:mode="dev\nFIHRIYA_LAN=false\n"\nFIHRIYA_LAN=true\n',
     },
     {
       label: "a failed update keeps service.env matching the old service",
       // The old service still runs, so no foreground server is offered.
-      prints: ["Fix that, then run `t3 up --base-dir <baseDir>` again."],
+      prints: ["Fix that, then run `fihriya up --base-dir <baseDir>` again."],
       installed: true,
       status: { current: false },
       installFails: true,
@@ -215,22 +215,22 @@ it.layer(
       label: "a failed restart puts service.env back and restarts on it",
       installed: true,
       restartFails: true,
-      env: "T3CODE_LAN=false\n",
+      env: "FIHRIYA_LAN=false\n",
       args: ["--lan"],
       installs: 0,
       restarts: 2,
-      envAfter: "T3CODE_LAN=false\n",
+      envAfter: "FIHRIYA_LAN=false\n",
     },
     {
       label: "declining an update changes nothing",
       installed: true,
       status: { current: false },
       answer: "n",
-      env: "T3CODE_LAN=false\n",
+      env: "FIHRIYA_LAN=false\n",
       args: ["--lan"],
       installs: 0,
       restarts: 0,
-      envAfter: "T3CODE_LAN=false\n",
+      envAfter: "FIHRIYA_LAN=false\n",
     },
     {
       label: "no service manager still records the choice",
@@ -240,7 +240,7 @@ it.layer(
       args: ["--lan"],
       installs: 0,
       restarts: 0,
-      envAfter: "T3CODE_LAN=true\n",
+      envAfter: "FIHRIYA_LAN=true\n",
     },
     {
       label: "the old default is kept",
@@ -249,12 +249,12 @@ it.layer(
       args: ["--yes"],
       installs: 0,
       restarts: 0,
-      envAfter: "T3CODE_LAN=true\n",
+      envAfter: "FIHRIYA_LAN=true\n",
     },
   ])("keeps service changes and access settings consistent: $label", (input) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-up-test-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "fihriya-up-test-" });
       yield* fs.writeFileString(`${baseDir}/service.env`, input.env);
       let installs = 0;
       let restarts = 0;
@@ -289,7 +289,7 @@ it.layer(
               : Effect.sync(() => {
                   installs++;
                   return {
-                    program: ["t3"],
+                    program: ["fihriya"],
                     baseDir,
                     unitPath: status.unitPath,
                     logPath: status.logPath,
@@ -342,23 +342,29 @@ it.layer(
 });
 
 it("rewrites only the named service.env keys and keeps the user's lines", () => {
-  const before = ["# my settings", "T3CODE_PORT=4000", "export T3CODE_LAN=0", "T3CODE_LAN=1", ""];
-  expect(upsertServiceEnv(before.join("\n"), { T3CODE_LAN: "true", T3CODE_HOST: undefined })).toBe(
-    ["# my settings", "T3CODE_PORT=4000", "T3CODE_LAN=true", ""].join("\n"),
-  );
-  expect(upsertServiceEnv("", { T3CODE_LAN: "false" })).toBe("T3CODE_LAN=false\n");
+  const before = [
+    "# my settings",
+    "FIHRIYA_PORT=4000",
+    "export FIHRIYA_LAN=0",
+    "FIHRIYA_LAN=1",
+    "",
+  ];
   expect(
-    upsertServiceEnv('T3CODE_LAN="a\nb"\nCUSTOM="x\nT3CODE_LAN=y"\nT3CODE_LAN=true\n', {
-      T3CODE_LAN: "false",
-    }),
-  ).toBe('T3CODE_LAN=false\nCUSTOM="x\nT3CODE_LAN=y"\n');
+    upsertServiceEnv(before.join("\n"), { FIHRIYA_LAN: "true", FIHRIYA_HOST: undefined }),
+  ).toBe(["# my settings", "FIHRIYA_PORT=4000", "FIHRIYA_LAN=true", ""].join("\n"));
+  expect(upsertServiceEnv("", { FIHRIYA_LAN: "false" })).toBe("FIHRIYA_LAN=false\n");
   expect(
-    upsertServiceEnv('T3CODE_LAN=\u00a0"unused\nCUSTOM=keep\nEND="\nT3CODE_LAN=true\n', {
-      T3CODE_LAN: "false",
+    upsertServiceEnv('FIHRIYA_LAN="a\nb"\nCUSTOM="x\nFIHRIYA_LAN=y"\nFIHRIYA_LAN=true\n', {
+      FIHRIYA_LAN: "false",
     }),
-  ).toBe('T3CODE_LAN=false\nCUSTOM=keep\nEND="\n');
+  ).toBe('FIHRIYA_LAN=false\nCUSTOM="x\nFIHRIYA_LAN=y"\n');
+  expect(
+    upsertServiceEnv('FIHRIYA_LAN=\u00a0"unused\nCUSTOM=keep\nEND="\nFIHRIYA_LAN=true\n', {
+      FIHRIYA_LAN: "false",
+    }),
+  ).toBe('FIHRIYA_LAN=false\nCUSTOM=keep\nEND="\n');
   const long = `CUSTOM="${"\n".repeat(130_000)}"\n`;
-  expect(upsertServiceEnv(`${long}T3CODE_LAN=true\n`, { T3CODE_LAN: "false" })).toBe(
-    `${long}T3CODE_LAN=false\n`,
+  expect(upsertServiceEnv(`${long}FIHRIYA_LAN=true\n`, { FIHRIYA_LAN: "false" })).toBe(
+    `${long}FIHRIYA_LAN=false\n`,
   );
 });

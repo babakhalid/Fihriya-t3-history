@@ -1,6 +1,6 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ResearchRemark } from "@t3tools/contracts/research";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ResearchRemark } from "@fihriya/contracts/research";
+import { squashAtomCommandFailure } from "@fihriya/client-runtime/state/runtime";
 import { useGT } from "gt-react";
 import { createContext } from "react";
 import { create } from "zustand";

@@ -1,6 +1,6 @@
-import type { ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
-import type { ThreadPullRequestKey } from "@t3tools/contracts/threadPullRequest";
+import type { ThreadId } from "@fihriya/contracts/baseSchemas";
+import type { ExecutionEnvironmentCapabilities } from "@fihriya/contracts/environment";
+import type { ThreadPullRequestKey } from "@fihriya/contracts/threadPullRequest";
 import type { EnvironmentThreadShell } from "./state/models.ts";
 import { normalizeThreadPullRequestKey } from "./threadPullRequests.ts";
 

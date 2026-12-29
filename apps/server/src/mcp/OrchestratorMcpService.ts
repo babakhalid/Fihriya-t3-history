@@ -1,4 +1,4 @@
-import { graphemePrefix } from "@t3tools/shared/graphemes";
+import { graphemePrefix } from "@fihriya/shared/graphemes";
 
 import {
   CommandId,
@@ -8,9 +8,9 @@ import {
   ThreadId,
   type RunId,
   type ProjectId,
-} from "@t3tools/contracts/baseSchemas";
-import type { ProviderOptionDescriptor, ProviderOptionSelection } from "@t3tools/contracts/model";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+} from "@fihriya/contracts/baseSchemas";
+import type { ProviderOptionDescriptor, ProviderOptionSelection } from "@fihriya/contracts/model";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
 import {
   isMovedThreadId,
   sideChatContextThreadId,
@@ -25,7 +25,7 @@ import {
   type OrchestrationV2ThreadShell,
   type OrchestrationV2ThreadLaunchWorkspaceStrategy,
   type OrchestrationV2TurnItem,
-} from "@t3tools/contracts/orchestrationV2";
+} from "@fihriya/contracts/orchestrationV2";
 import {
   ORCHESTRATOR_MCP_RUNNING_TASK_NEXT,
   OrchestratorMcpFailure,
@@ -71,45 +71,45 @@ import {
   type OrchestratorMcpThreadWaitInput,
   type OrchestratorMcpThreadWaitResult,
   orchestratorMcpQueueSendNext,
-} from "@t3tools/contracts/orchestratorMcp";
-import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+} from "@fihriya/contracts/orchestratorMcp";
+import { ProviderDriverKind } from "@fihriya/contracts/providerInstance";
 import {
   type ProviderInteractionMode,
   type RuntimeMode,
   ProviderRequestKind,
-} from "@t3tools/contracts/providerPolicy";
+} from "@fihriya/contracts/providerPolicy";
 import {
   type ScheduledTask,
   type ScheduledTaskUpsertInput,
   scheduledTaskEffectiveSendMode,
   scheduledTaskThreadMode,
-} from "@t3tools/contracts/scheduledTask";
-import { SECRET_REQUEST_UNSAVED_NOTE } from "@t3tools/contracts/secretRequest";
+} from "@fihriya/contracts/scheduledTask";
+import { SECRET_REQUEST_UNSAVED_NOTE } from "@fihriya/contracts/secretRequest";
 import {
   isProviderAvailable,
   type ServerProvider,
   type ServerProviderModel,
-} from "@t3tools/contracts/server";
+} from "@fihriya/contracts/server";
 import {
   resolveProjectProviderInstanceEnabled,
   type ServerSettings as ServerSettingsValues,
-} from "@t3tools/contracts/settings";
-import { expandAssistantCitationsForProvider } from "@t3tools/shared/assistantCitations";
+} from "@fihriya/contracts/settings";
+import { expandAssistantCitationsForProvider } from "@fihriya/shared/assistantCitations";
 import {
   getProviderOptionCurrentValue,
   selectableProviderOptionChoices,
   withLegacyUltracodeEffort,
-} from "@t3tools/shared/model";
-import { foldSearchText } from "@t3tools/shared/path";
-import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
-import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
-import { replaceHiddenModel } from "@t3tools/shared/listedModels";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { resolveModelFavoriteSlug } from "@t3tools/shared/serverSettings";
-import { formatThreadLink } from "@t3tools/shared/threadLinks";
-import { threadPullRequestUpdatedAtMs } from "@t3tools/shared/threadPullRequests";
-import { fileChangeOperation } from "@t3tools/shared/toolActivity";
+} from "@fihriya/shared/model";
+import { foldSearchText } from "@fihriya/shared/path";
+import { backgroundWorkHoldsCompletion } from "@fihriya/shared/orchestrationV2PendingBackgroundWork";
+import * as NodeSqliteClient from "@fihriya/shared/nodeSqliteClient";
+import { runRanAfter } from "@fihriya/shared/orchestrationV2ThreadError";
+import { replaceHiddenModel } from "@fihriya/shared/listedModels";
+import { resolveProjectSettings } from "@fihriya/shared/projectSettings";
+import { resolveModelFavoriteSlug } from "@fihriya/shared/serverSettings";
+import { formatThreadLink } from "@fihriya/shared/threadLinks";
+import { threadPullRequestUpdatedAtMs } from "@fihriya/shared/threadPullRequests";
+import { fileChangeOperation } from "@fihriya/shared/toolActivity";
 import {
   normalizeThreadPullRequestKey,
   visibleThreadPullRequests,
@@ -139,7 +139,7 @@ import {
   delegatedTaskProgress,
   delegatedTaskReportRuns,
   monitorUpdateRunIds,
-} from "@t3tools/provider-core/server/subagentProjection";
+} from "@fihriya/provider-core/server/subagentProjection";
 import {
   DispatchModeLimit,
   type DispatchModeRefusal,
@@ -314,7 +314,7 @@ export interface OrchestratorMcpServiceShape {
 export class OrchestratorMcpService extends Context.Service<
   OrchestratorMcpService,
   OrchestratorMcpServiceShape
->()("t3/mcp/OrchestratorMcpService") {}
+>()("fihriya/mcp/OrchestratorMcpService") {}
 
 export const isThreadManagementError = Schema.is(ThreadManagementService.ThreadManagementError);
 
@@ -1578,7 +1578,7 @@ function turnItemText(item: OrchestrationV2TurnItem): string | null {
     case "secret_request":
       return `Asked the user for ${item.label}: ${item.secretStatus}.`;
     case "feedback_request":
-      return `Asked the user to approve a ${item.preview.kind} report about ${item.preview.subject} for the T3 team: ${item.feedbackStatus}.`;
+      return `Asked the user to approve a ${item.preview.kind} report about ${item.preview.subject} for the Fihriya team: ${item.feedbackStatus}.`;
     case "handoff_request":
       return `Asked the user to move this thread${item.label === undefined ? "" : ` to ${item.label}`}: ${
         item.failure === undefined
@@ -3034,7 +3034,7 @@ const make = Effect.gen(function* () {
         return yield* failure(
           "invalid_request",
           parent === undefined
-            ? "bindToCurrentThread needs an agent running inside a T3 thread."
+            ? "bindToCurrentThread needs an agent running inside a Fihriya thread."
             : "bindToCurrentThread binds to this thread, which belongs to a different project.",
         );
       }
@@ -3138,7 +3138,7 @@ const make = Effect.gen(function* () {
           return yield* failure(
             "invalid_request",
             parent === undefined
-              ? "bindToCurrentThread needs an agent running inside a T3 thread."
+              ? "bindToCurrentThread needs an agent running inside a Fihriya thread."
               : "bindToCurrentThread binds to this thread, which belongs to a different project.",
           );
         }
@@ -4293,7 +4293,7 @@ const make = Effect.gen(function* () {
               "target_required",
               scope.client?.linked === true
                 ? "Pass projectId, or allProjects: true for every project, explicitly for calls to a linked environment."
-                : "Pass projectId, or allProjects: true for every project. This MCP client is not running inside a T3 thread.",
+                : "Pass projectId, or allProjects: true for every project. This MCP client is not running inside a Fihriya thread.",
             ),
           );
       if (!input.allProjects && input.projectId !== undefined) {

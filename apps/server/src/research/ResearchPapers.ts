@@ -1,7 +1,7 @@
 // Papers as projects: each has its own folder, history, team and private repository.
 import * as NodeOS from "node:os";
 
-import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectId } from "@fihriya/contracts/baseSchemas";
 import {
   type ResearchCreateInput,
   type ResearchCreateResult,
@@ -15,11 +15,11 @@ import {
   type ResearchTeam,
   type ResearchVersion,
   researchRunTag,
-} from "@t3tools/contracts/research";
+} from "@fihriya/contracts/research";
 import {
   SourceControlProviderKind,
   type SourceControlRepositoryVisibility,
-} from "@t3tools/contracts/sourceControl";
+} from "@fihriya/contracts/sourceControl";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
@@ -105,7 +105,7 @@ export class ResearchPapers extends Context.Service<
       readonly tasks?: ResearchTasks | undefined;
     }) => Effect.Effect<{ readonly runId: string }, ResearchError>;
   }
->()("t3/research/ResearchPapers") {}
+>()("fihriya/research/ResearchPapers") {}
 
 export const make = Effect.gen(function* () {
   const folders = yield* ManagedProjectFolders.ManagedProjectFolders;

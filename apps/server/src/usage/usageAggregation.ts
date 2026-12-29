@@ -7,10 +7,10 @@ import type {
   UsageModelSelector,
   UsageResolution,
   UsageTokenTotals,
-} from "@t3tools/contracts/usage";
+} from "@fihriya/contracts/usage";
 
-import { EMPTY_TOTALS, type UsageRecord } from "@t3tools/provider-core/server/usage";
-import { formatUsageDay } from "@t3tools/shared/usageFormat";
+import { EMPTY_TOTALS, type UsageRecord } from "@fihriya/provider-core/server/usage";
+import { formatUsageDay } from "@fihriya/shared/usageFormat";
 import { lookupRate, priceUsageWithCacheSavings, type RateTable } from "./usagePricing.ts";
 
 function makeDayFormatter(timeZone: string): (timestampMs: number) => string | null {
@@ -101,7 +101,7 @@ const HOUR_MS = 60 * 60 * 1000;
 interface MutableBucket {
   totals: { -readonly [K in keyof UsageTokenTotals]: number };
   costUsd: number;
-  t3CostUsd: number;
+  fihriyaCostUsd: number;
   cacheSavingsUsd: number;
   pricedCachedInputTokens: number;
   categoryCostUsd: UsageCategoryCost | null;
@@ -127,8 +127,8 @@ export interface AggregateOptions {
   readonly resolution?: UsageResolution;
   readonly sinceTimeMs?: number;
   readonly untilTimeMs?: number;
-  /** Sessions T3 Code ran, by the provider's own id. Claude's subagents carry their parent's. */
-  readonly t3Sessions?: ReadonlySet<string>;
+  /** Sessions Fihriya ran, by the provider's own id. Claude's subagents carry their parent's. */
+  readonly fihriyaSessions?: ReadonlySet<string>;
 }
 
 export function usageTimestampFilter(
@@ -292,7 +292,7 @@ export function preAggregateFileRecords(
           bucket: {
             totals: { ...EMPTY_TOTALS },
             costUsd: 0,
-            t3CostUsd: 0,
+            fihriyaCostUsd: 0,
             cacheSavingsUsd: 0,
             pricedCachedInputTokens: 0,
             categoryCostUsd: null,
@@ -471,8 +471,8 @@ interface Contribution {
   record: UsageRecord;
   /** Null when the first copy fell outside the window. */
   readonly bucket: MutableBucket | null;
-  /** A fork copies records under its own session, so any copy T3 Code ran counts for all. */
-  ranByT3: boolean;
+  /** A fork copies records under its own session, so any copy Fihriya ran counts for all. */
+  ranByFihriya: boolean;
 }
 
 /** Deduplicates across the whole scan; Claude copies records into resumed/forked transcripts. */
@@ -514,7 +514,7 @@ export class UsageAggregator {
       const held = this.#seen.get(record.dedupeKey);
       if (held !== undefined) {
         if (held.bucket !== null) {
-          held.ranByT3 ||= this.#ranByT3(sessionId);
+          held.ranByFihriya ||= this.#ranByFihriya(sessionId);
           held.record =
             record.provider === "grok"
               ? smallestGrokCopy(held.record, record)
@@ -526,19 +526,23 @@ export class UsageAggregator {
 
     const bucket = this.#placeInWindow(record, sourcePath ?? "");
     if (record.dedupeKey !== null) {
-      this.#seen.set(record.dedupeKey, { record, bucket, ranByT3: this.#ranByT3(sessionId) });
+      this.#seen.set(record.dedupeKey, {
+        record,
+        bucket,
+        ranByFihriya: this.#ranByFihriya(sessionId),
+      });
     }
     if (bucket === null) return false;
     // Keyed usage is counted in finish(), once all its copies are merged.
-    if (record.dedupeKey === null) this.#accumulate(bucket, record, this.#ranByT3(sessionId));
+    if (record.dedupeKey === null) this.#accumulate(bucket, record, this.#ranByFihriya(sessionId));
     if (sessionId.length > 0) bucket.sessions.add(sessionId);
     return true;
   }
 
-  /** Another session has this same record. It adds no usage, but T3 Code may have run that one. */
+  /** Another session has this same record. It adds no usage, but Fihriya may have run that one. */
   addCopy(dedupeKey: string, sessionId: string): void {
     const held = this.#seen.get(dedupeKey);
-    if (held !== undefined) held.ranByT3 ||= this.#ranByT3(sessionId);
+    if (held !== undefined) held.ranByFihriya ||= this.#ranByFihriya(sessionId);
   }
 
   addPreAggregated(entry: PreAggregatedDayBucket, sourcePath?: string): boolean {
@@ -558,8 +562,8 @@ export class UsageAggregator {
     totals.reasoningTokens += entry.totals.reasoningTokens;
     bucket.costUsd += entry.costUsd;
     // A file holds one session, or forks of one.
-    if (entry.sessionIds.some((id) => this.#ranByT3(id))) {
-      bucket.t3CostUsd += entry.costUsd;
+    if (entry.sessionIds.some((id) => this.#ranByFihriya(id))) {
+      bucket.fihriyaCostUsd += entry.costUsd;
     }
     if (entry.categoryCostUsd !== null) {
       const sum = bucket.categoryCostUsd;
@@ -612,14 +616,14 @@ export class UsageAggregator {
     return this.#bucketFor(day, hourIndex, record.provider, record.model, source);
   }
 
-  #ranByT3(sessionId: string): boolean {
-    return this.#options.t3Sessions?.has(sessionId) === true;
+  #ranByFihriya(sessionId: string): boolean {
+    return this.#options.fihriyaSessions?.has(sessionId) === true;
   }
 
-  #accumulate(bucket: MutableBucket, record: UsageRecord, ranByT3: boolean): void {
+  #accumulate(bucket: MutableBucket, record: UsageRecord, ranByFihriya: boolean): void {
     const before = bucket.costUsd;
     accumulateRecord(bucket, record, this.#options.rates, this.#options.priceOverrides);
-    if (ranByT3) bucket.t3CostUsd += bucket.costUsd - before;
+    if (ranByFihriya) bucket.fihriyaCostUsd += bucket.costUsd - before;
   }
 
   // Aliases use the target's rate. Only an unpriced target goes through the provider's own rate naming.
@@ -662,7 +666,7 @@ export class UsageAggregator {
       bucket = {
         totals: { ...EMPTY_TOTALS },
         costUsd: 0,
-        t3CostUsd: 0,
+        fihriyaCostUsd: 0,
         cacheSavingsUsd: 0,
         pricedCachedInputTokens: 0,
         categoryCostUsd: null,
@@ -682,8 +686,8 @@ export class UsageAggregator {
   }
 
   finish(): AggregateResult {
-    for (const { record, bucket, ranByT3 } of this.#seen.values()) {
-      if (bucket !== null) this.#accumulate(bucket, record, ranByT3);
+    for (const { record, bucket, ranByFihriya } of this.#seen.values()) {
+      if (bucket !== null) this.#accumulate(bucket, record, ranByFihriya);
     }
     this.#seen.clear();
     const buckets: UsageBucket[] = [];
@@ -697,7 +701,7 @@ export class UsageAggregator {
       const fastCostUsd = roundUsd(bucket.fastCostUsd);
       const ultrafastCostUsd = roundUsd(bucket.ultrafastCostUsd);
       const speedPremiumUsd = roundUsd(bucket.speedPremiumUsd);
-      const t3CostUsd = roundUsd(bucket.t3CostUsd);
+      const fihriyaCostUsd = roundUsd(bucket.fihriyaCostUsd);
       buckets.push({
         day: day as UsageDay,
         ...(hourStart === "" ? {} : { hourStart }),
@@ -706,7 +710,7 @@ export class UsageAggregator {
         ...(sourcePath === "" ? {} : { sourcePath }),
         totals: { ...bucket.totals },
         costUsd: bucket.costUsd,
-        ...(t3CostUsd === 0 ? {} : { t3CostUsd }),
+        ...(fihriyaCostUsd === 0 ? {} : { fihriyaCostUsd }),
         cacheSavingsUsd: bucket.cacheSavingsUsd,
         ...(bucket.totals.cachedInputTokens === 0
           ? {}

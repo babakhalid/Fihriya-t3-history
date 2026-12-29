@@ -1,21 +1,21 @@
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { promptLinkSourceControl } from "@t3tools/client-runtime/prompt-links";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import { thrownErrorMessage } from "@fihriya/client-runtime/errors";
+import { promptLinkSourceControl } from "@fihriya/client-runtime/prompt-links";
+import { sourceControlClients } from "@fihriya/client-runtime/source-control-clients";
+import type { EnvironmentProject } from "@fihriya/client-runtime/state/shell";
 import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
-} from "@t3tools/shared/composerContextReferences";
-import { repositoryGroupingKeyOf } from "@t3tools/contracts/environment";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { ServerProvider } from "@t3tools/contracts/server";
-import { trimMessageText } from "@t3tools/shared/model";
+} from "@fihriya/shared/composerContextReferences";
+import { repositoryGroupingKeyOf } from "@fihriya/contracts/environment";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
+import type { ServerProvider } from "@fihriya/contracts/server";
+import { trimMessageText } from "@fihriya/shared/model";
 import {
   buildNewThreadLink,
   PROMPT_LINK_MAX_PROMPT_LENGTH,
   type PromptLinkRepository,
   sanitizeLinkedPrompt,
-} from "@t3tools/shared/promptLinks";
+} from "@fihriya/shared/promptLinks";
 
 import { type ComposerThreadTarget, useComposerDraftStore } from "~/composerDraftStore";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";

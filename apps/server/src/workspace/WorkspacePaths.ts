@@ -10,9 +10,9 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as CliError from "effect/cli/CliError";
 
-import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { routineSpan } from "@t3tools/shared/observability";
+import { expandHomePath } from "@fihriya/provider-core/server/pathExpansion";
+import * as HostProcess from "@fihriya/shared/HostProcess";
+import { routineSpan } from "@fihriya/shared/observability";
 
 /**
  * A `stat` failure that leaves nothing to work in: the folder is gone, or its drive is. Windows
@@ -122,7 +122,7 @@ export class WorkspacePaths extends Context.Service<
       WorkspacePathOutsideRootError
     >;
   }
->()("t3/workspace/WorkspacePaths") {}
+>()("fihriya/workspace/WorkspacePaths") {}
 
 const PROJECT_FILE_TIMEOUT_MS = 10_000;
 // A started file call can't be cancelled: in a folder macOS blocks it holds one of libuv's 4 threads.

@@ -1,5 +1,5 @@
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { errorDisplayMessage } from "@fihriya/client-runtime/errors";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
 import {
   ClientSettingsSchema,
   globalIdleCompaction,
@@ -11,18 +11,18 @@ import {
   type ProjectScopedServerSettingKey,
   type ProjectSettingsOverrides,
   type ServerSettingsPatch,
-} from "@t3tools/contracts/settings";
-import type { T3ProjectFile } from "@t3tools/contracts/t3ProjectFile";
-import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
-import { isSettingsConfigPending } from "@t3tools/client-runtime/state/shared-settings";
-import { resolveServerBackgroundActivitySettings } from "@t3tools/shared/backgroundActivitySettings";
+} from "@fihriya/contracts/settings";
+import type { FihriyaProjectFile } from "@fihriya/contracts/fihriyaProjectFile";
+import type { EnvironmentConnectionPhase } from "@fihriya/client-runtime/connection";
+import { isSettingsConfigPending } from "@fihriya/client-runtime/state/shared-settings";
+import { resolveServerBackgroundActivitySettings } from "@fihriya/shared/backgroundActivitySettings";
 import {
   clearProjectSettingsOverrides,
   resolveProjectSettings,
   resolveWorktreeCleanup,
   type ProjectSettingSource,
-} from "@t3tools/shared/projectSettings";
-import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
+} from "@fihriya/shared/projectSettings";
+import { applyServerSettingsPatch } from "@fihriya/shared/serverSettings";
 import * as Equal from "effect/Equal";
 import * as Cause from "effect/Cause";
 import * as Atom from "effect/reactivity/Atom";
@@ -165,7 +165,7 @@ export function resolveScopedSettingsTargets(
   scope: ResolvedSettingsScope,
   connectedEnvironments: readonly ScopedSettingsEnvironment[],
   // A member absent here has no file tier yet; null is a missing or invalid file.
-  projectFiles?: ReadonlyMap<string, T3ProjectFile | null>,
+  projectFiles?: ReadonlyMap<string, FihriyaProjectFile | null>,
 ): readonly ScopedSettingsTarget[] {
   const byId = new Map(
     connectedEnvironments.map((environment) => [environment.environmentId, environment]),
@@ -257,8 +257,8 @@ export function scopedSettingsSource(
     ? "mixed"
     : sources.has("project")
       ? "project"
-      : sources.has("t3.json")
-        ? "t3.json"
+      : sources.has("fihriya.project.json")
+        ? "fihriya.project.json"
         : "environment";
 }
 
@@ -799,10 +799,10 @@ async function persistScopedSettingsPlan(
             resolveVersionMismatch(environment.serverVersion) === null
               ? m(
                   msg(
-                    "This setting no longer exists in the T3 Code version this environment runs.",
+                    "This setting no longer exists in the Fihriya version this environment runs.",
                   ),
                 )
-              : m(msg("This environment does not support this setting. Update T3 Code on it.")),
+              : m(msg("This environment does not support this setting. Update Fihriya on it.")),
         },
       ];
     }

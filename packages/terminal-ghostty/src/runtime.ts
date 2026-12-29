@@ -262,6 +262,7 @@ export class GhosttyRuntime {
   private async installWritePtyTrampoline(module: WebAssembly.Module): Promise<void> {
     const instance = await WebAssembly.instantiate(module, {
       env: {
+        // The compiled terminal imports it under this name.
         t3_write_pty: (_terminal: number, userdata: number, pointer: number, length: number) => {
           const writer = this.ptyWriters.get(userdata);
           if (!writer || length === 0) return;

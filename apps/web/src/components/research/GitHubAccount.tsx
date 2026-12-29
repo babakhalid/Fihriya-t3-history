@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import { msg, T, useGT } from "gt-react";
 import { CheckIcon, CopyIcon, ExternalLinkIcon } from "lucide-react";
 import * as Option from "effect/Option";
@@ -143,7 +143,7 @@ function SignIn({
   const event = signIn.data;
   const connected = event?.status === "connected";
   const reportConnected = useEffectEvent(onConnected);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the sign-in ends on github.com, outside React, and the account is then read again
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- the sign-in ends on github.com, outside React, and the account is then read again
   useEffect(() => {
     if (connected) reportConnected();
   }, [connected]);

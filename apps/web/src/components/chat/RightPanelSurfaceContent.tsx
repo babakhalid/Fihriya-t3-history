@@ -1,16 +1,16 @@
 import { useGT } from "gt-react";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { EditorId } from "@t3tools/contracts/editor";
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
-import type { PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
-import type { IssueTrackerKind } from "@t3tools/contracts/issue";
-import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
-import type { ProjectScript } from "@t3tools/contracts/project";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { EditorId } from "@fihriya/contracts/editor";
+import type { ScopedThreadRef } from "@fihriya/contracts/environment";
+import type { PreviewAnnotationPayload } from "@fihriya/contracts/ipc";
+import type { IssueTrackerKind } from "@fihriya/contracts/issue";
+import type { ResolvedKeybindingsConfig } from "@fihriya/contracts/keybindings";
+import type { ProjectScript } from "@fihriya/contracts/project";
 import type {
   ThreadLinkedPullRequest,
   ThreadPullRequestLink,
-} from "@t3tools/contracts/threadPullRequest";
-import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+} from "@fihriya/contracts/threadPullRequest";
+import { scopedThreadKey } from "@fihriya/client-runtime/environment";
 import { lazy, Suspense, useState } from "react";
 import { PaperPanel } from "../research/PaperPanel";
 import { useComposerDraftStore } from "../../composerDraftStore";
@@ -300,7 +300,7 @@ function SelectedSurface(props: RightPanelSurfaceContentProps) {
         return (
           <PullRequestsUnavailableState
             title={gt`Pull requests unavailable`}
-            error={gt`Update this environment's T3 Code server to browse pull requests.`}
+            error={gt`Update this environment's Fihriya server to browse pull requests.`}
           />
         );
       }
@@ -363,7 +363,7 @@ function SelectedSurface(props: RightPanelSurfaceContentProps) {
           <PullRequestsUnavailableState
             icon={<IssueGlyph.issue />}
             title={gt`Issues unavailable`}
-            error={gt`Update this environment's T3 Code server to browse issues.`}
+            error={gt`Update this environment's Fihriya server to browse issues.`}
           />
         );
       }

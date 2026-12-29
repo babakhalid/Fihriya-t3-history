@@ -1,8 +1,8 @@
 import * as FileSystem from "effect/FileSystem";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@fihriya/shared/HostProcess";
 import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import { it as effectIt } from "@effect/vitest";
 import * as NodeNet from "node:net";
 import type * as NodeOS from "node:os";
@@ -209,7 +209,7 @@ const layerTailscaleUp = Layer.succeed(
   ),
 );
 
-const T3_DESCRIPTOR_BODY = JSON.stringify({
+const FIHRIYA_DESCRIPTOR_BODY = JSON.stringify({
   environmentId: "serve-test",
   label: "Serve test",
   platform: { os: "darwin", arch: "arm64" },
@@ -220,7 +220,7 @@ const T3_DESCRIPTOR_BODY = JSON.stringify({
 const serveProbeResponse = (request: HttpClientRequest.HttpClientRequest, status: number) =>
   HttpClientResponse.fromWeb(
     request,
-    new Response(status === 200 ? T3_DESCRIPTOR_BODY : null, { status }),
+    new Response(status === 200 ? FIHRIYA_DESCRIPTOR_BODY : null, { status }),
   );
 
 const layerConnect = (
@@ -254,7 +254,7 @@ const layerServeConfig = (host: string, servePort = 443) =>
       tailscaleServePort: servePort,
     })),
   ).pipe(
-    Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-direct-" })),
+    Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "fihriya-direct-" })),
     Layer.provide(NodeServices.layer),
     Layer.merge(
       Layer.succeed(
@@ -475,7 +475,7 @@ describe("DirectEndpoints Tailscale Serve", () => {
   );
 });
 
-describe("DirectEndpoints over T3 Connect", () => {
+describe("DirectEndpoints over Fihriya Connect", () => {
   const makeLinked = Effect.fnUntraced(function* (
     platform: NodeJS.Platform,
     files: Readonly<Record<string, string>> = {},
@@ -521,35 +521,37 @@ describe("DirectEndpoints over T3 Connect", () => {
     return { service, tunnelWanted, listened };
   });
 
-  effectIt.effect("opens a loopback server to private networks only while T3 Connect is on", () =>
-    Effect.gen(function* () {
-      // Skip the real 169.254.169.254 probe so cloud VMs match non-cloud hosts.
-      yield* Effect.acquireRelease(
-        Effect.sync(() =>
-          vi.spyOn(NodeNet.Socket.prototype, "connect").mockImplementation(function (
-            this: NodeNet.Socket,
-          ) {
-            return this.destroy();
-          }),
-        ),
-        (spy) => Effect.sync(() => spy.mockRestore()),
-      );
-      const { service, tunnelWanted, listened } = yield* makeLinked("darwin");
-      expect(yield* service.resolve()).toEqual([]);
-      expect(yield* Queue.take(listened)).toEqual([]);
+  effectIt.effect(
+    "opens a loopback server to private networks only while Fihriya Connect is on",
+    () =>
+      Effect.gen(function* () {
+        // Skip the real 169.254.169.254 probe so cloud VMs match non-cloud hosts.
+        yield* Effect.acquireRelease(
+          Effect.sync(() =>
+            vi.spyOn(NodeNet.Socket.prototype, "connect").mockImplementation(function (
+              this: NodeNet.Socket,
+            ) {
+              return this.destroy();
+            }),
+          ),
+          (spy) => Effect.sync(() => spy.mockRestore()),
+        );
+        const { service, tunnelWanted, listened } = yield* makeLinked("darwin");
+        expect(yield* service.resolve()).toEqual([]);
+        expect(yield* Queue.take(listened)).toEqual([]);
 
-      // The listeners open with the link, before any device asks for an address.
-      yield* Queue.offer(tunnelWanted, true);
-      expect(yield* Queue.take(listened)).toEqual(["192.168.1.10", "100.101.102.103"]);
-      expect(yield* service.resolve()).toEqual([
-        { kind: "lan", httpBaseUrl: "http://192.168.1.10:3773/" },
-      ]);
-      yield* Queue.take(listened);
+        // The listeners open with the link, before any device asks for an address.
+        yield* Queue.offer(tunnelWanted, true);
+        expect(yield* Queue.take(listened)).toEqual(["192.168.1.10", "100.101.102.103"]);
+        expect(yield* service.resolve()).toEqual([
+          { kind: "lan", httpBaseUrl: "http://192.168.1.10:3773/" },
+        ]);
+        yield* Queue.take(listened);
 
-      yield* Queue.offer(tunnelWanted, false);
-      expect(yield* Queue.take(listened)).toEqual([]);
-      expect(yield* service.resolve()).toEqual([]);
-    }),
+        yield* Queue.offer(tunnelWanted, false);
+        expect(yield* Queue.take(listened)).toEqual([]);
+        expect(yield* service.resolve()).toEqual([]);
+      }),
   );
 
   effectIt.effect.each([

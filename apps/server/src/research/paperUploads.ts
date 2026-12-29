@@ -1,5 +1,5 @@
-// The files a researcher gives when a paper starts: from T3's upload store into `library/files/`.
-import { ResearchError, type ResearchUpload } from "@t3tools/contracts/research";
+// The files a researcher gives when a paper starts: from Fihriya's upload store into `library/files/`.
+import { ResearchError, type ResearchUpload } from "@fihriya/contracts/research";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

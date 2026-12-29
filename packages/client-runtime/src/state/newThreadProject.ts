@@ -1,8 +1,8 @@
-import type { ProjectId } from "@t3tools/contracts/baseSchemas";
-import { isManagedDriverAllowed } from "@t3tools/contracts/managedPolicy";
-import { isProviderDriverKind } from "@t3tools/contracts/providerInstance";
-import type { ServerConfig, ServerProvider } from "@t3tools/contracts/server";
-import { resolveReportedProviderEnabled } from "@t3tools/contracts/settings";
+import type { ProjectId } from "@fihriya/contracts/baseSchemas";
+import { isManagedDriverAllowed } from "@fihriya/contracts/managedPolicy";
+import { isProviderDriverKind } from "@fihriya/contracts/providerInstance";
+import type { ServerConfig, ServerProvider } from "@fihriya/contracts/server";
+import { resolveReportedProviderEnabled } from "@fihriya/contracts/settings";
 
 import type { EnvironmentProject } from "./models.ts";
 import {

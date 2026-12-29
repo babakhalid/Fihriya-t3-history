@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
 import { FlaskConicalIcon } from "lucide-react";
 
 import { cn } from "../../lib/utils";

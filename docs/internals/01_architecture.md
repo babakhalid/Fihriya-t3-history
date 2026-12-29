@@ -1,6 +1,6 @@
 # Architecture
 
-T3 Code keeps execution in the environment that owns the workspace. Web, desktop, and mobile
+Fihriya keeps execution in the environment that owns the workspace. Web and desktop
 clients control it over authenticated RPC. A remote client must never substitute its own filesystem,
 provider credentials, or machine state for the environment's. The desktop app bundles a server,
 but its renderer follows the same boundary.
@@ -10,9 +10,9 @@ but its renderer follows the same boundary.
 - **Server (`apps/server`).** Owns provider processes, terminals, Git, checkpoints, durable state,
   and project files.
 - **Client runtime (`packages/client-runtime`).** Owns shared connection management and domain
-  state across web, desktop, and mobile so reconnect and multi-environment behavior do not diverge.
-  Clients supply platform services and UI. See [connection runtime](./09_connection-runtime.md) and
-  [remote environments](./05_remote.md).
+  state across web and desktop so reconnect and multi-environment behavior do not diverge.
+  Clients supply platform services and UI. See connection runtime and
+  remote environments.
 - **Contracts (`packages/contracts`).** The typed wire boundary between independently versioned
   clients and servers. Subscriptions send only the state a client needs. Authentication of a socket
   does not authorize every method on it; see [environment auth](./04_environment-auth.md).
@@ -81,4 +81,4 @@ crash or stall (such as accessibility or window-capture helpers) run in isolated
 workers with deadlines, never as top-level imports in main.
 
 See the [glossary](./00_glossary.md) for shared terms and the
-[development runbook](../operations/00_development.md) for setup and checks.
+development runbook for setup and checks.

@@ -1,4 +1,4 @@
-import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PaperChat } from "../components/research/PaperChat";

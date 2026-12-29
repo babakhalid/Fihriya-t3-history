@@ -1,9 +1,9 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { RepositoryIdentity } from "@t3tools/contracts/environment";
-import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
-import type { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
-import { canonicalRepositoryPath } from "@t3tools/shared/git";
-import type { ChangeRequestLink } from "@t3tools/source-control-core/shared/definition";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@fihriya/contracts/environment";
+import type { PullRequestRef } from "@fihriya/contracts/pullRequest";
+import type { SourceControlProviderKind } from "@fihriya/contracts/sourceControl";
+import { canonicalRepositoryPath } from "@fihriya/shared/git";
+import type { ChangeRequestLink } from "@fihriya/source-control-core/shared/definition";
 
 import { sourceControlClients } from "./sourceControlClients.ts";
 

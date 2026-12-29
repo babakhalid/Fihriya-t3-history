@@ -1,17 +1,17 @@
 import { ANTIGRAVITY_BUILTIN_SKILL_SCOPE } from "./Drivers/AntigravitySkills.ts";
-import { resolveProviderProbeTimeoutMs } from "@t3tools/provider-core/server/snapshotProbe";
-import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
-import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
-import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
-import type { ProviderSetupError } from "@t3tools/contracts/providerSetup";
-import type { ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
+import { resolveProviderProbeTimeoutMs } from "@fihriya/provider-core/server/snapshotProbe";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@fihriya/contracts/model";
+import { ProviderDriverKind } from "@fihriya/contracts/providerInstance";
+import type { RuntimeMode } from "@fihriya/contracts/providerPolicy";
+import type { ProviderSetupError } from "@fihriya/contracts/providerSetup";
+import type { ServerProviderUsageLimits } from "@fihriya/contracts/providerUsageLimits";
 import type {
   ServerProvider,
   ServerProviderModel,
   ServerProviderSlashCommand,
-} from "@t3tools/contracts/server";
-import type { AntigravitySettings } from "@t3tools/contracts/settings";
-import { createModelCapabilities } from "@t3tools/shared/model";
+} from "@fihriya/contracts/server";
+import type { AntigravitySettings } from "@fihriya/contracts/settings";
+import { createModelCapabilities } from "@fihriya/shared/model";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -28,29 +28,29 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import type * as EffectAcpErrors from "effect-acp/errors";
 import type * as EffectAcpSchema from "effect-acp/compat";
 
-import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@fihriya/provider-acp/server/AcpSessionRuntime";
 import {
   acpProviderOptionDescriptors,
   parseSessionModeState,
-} from "@t3tools/provider-acp/server/sessionConfig";
+} from "@fihriya/provider-acp/server/sessionConfig";
 import {
   DeferringFailedCheck,
   makeManagedServerProvider,
-} from "@t3tools/provider-core/server/managedProvider";
+} from "@fihriya/provider-core/server/managedProvider";
 import {
   makeManualOnlyProviderMaintenanceCapabilities,
   type ProviderMaintenanceCapabilities,
-} from "@t3tools/provider-core/server/maintenanceResolver";
+} from "@fihriya/provider-core/server/maintenanceResolver";
 import {
   buildServerProvider,
   isCommandMissingCause,
   type ServerProviderDraft,
-} from "@t3tools/provider-core/server/snapshotProbe";
-import type { ManagedServerProvider } from "@t3tools/provider-core/server/snapshot";
+} from "@fihriya/provider-core/server/snapshotProbe";
+import type { ManagedServerProvider } from "@fihriya/provider-core/server/snapshot";
 import {
   resolveUsageLimitsAfterProbe,
   withUsageAccess,
-} from "@t3tools/provider-core/server/usageLimits";
+} from "@fihriya/provider-core/server/usageLimits";
 
 import { antigravityThinkingConfig } from "./acp/AntigravityConfig.ts";
 
@@ -67,7 +67,7 @@ const isOtherAccount = (draft: ServerProviderDraft, email: string | undefined) =
   draft.auth.email?.toLowerCase() !== email?.toLowerCase() &&
   (draft.auth.email !== undefined || !!draft.usageLimits?.windows.length);
 
-const PublishingUsage = Context.Reference<boolean>("t3/provider/AntigravityPublishingUsage", {
+const PublishingUsage = Context.Reference<boolean>("fihriya/provider/AntigravityPublishingUsage", {
   defaultValue: () => false,
 });
 
@@ -321,7 +321,7 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
         auth: { status: "unknown", ...(options.auth ? { type: options.auth.type } : {}) },
         message: settings.enabled
           ? "Checking Antigravity availability."
-          : "Antigravity is disabled in T3 Code settings.",
+          : "Antigravity is disabled in Fihriya settings.",
       },
     }),
     setup: { canAuthenticate: true, canInstall: options.canInstall ?? true },

@@ -1,9 +1,9 @@
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { readNewThreadProjectRef } from "../lib/newThreadProject";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
-import { deadlineAfter } from "@t3tools/client-runtime/clock";
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { deadlineAfter } from "@fihriya/client-runtime/clock";
+import { scopeProjectRef } from "@fihriya/client-runtime/environment";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import { createFileRoute, Navigate, useRouter } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -48,7 +48,7 @@ function ChatIndexRouteView() {
   return <ResearchLanding />;
 }
 
-/** Home is the first paper; without one it stays T3's own landing. */
+/** Home is the first paper; without one it stays Fihriya's own landing. */
 function ResearchLanding() {
   const environmentId = usePrimaryEnvironmentId();
   return environmentId === null ? (
@@ -109,7 +109,7 @@ function IndexDraftLanding() {
   const mostRecentProject = waitingForPrimary && !timedOut ? null : homeProject;
   const attempt = startState.retryRequest;
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts a draft thread in the most recent project and navigates to it while still on the index
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- starts a draft thread in the most recent project and navigates to it while still on the index
   useEffect(() => {
     // Starting a draft after the user has left would replace the page they picked.
     if (mostRecentProject === null || startedAttemptRef.current === attempt || !isStillOnIndex()) {

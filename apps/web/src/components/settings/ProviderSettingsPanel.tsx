@@ -1,44 +1,44 @@
-import { backgroundActivityOverrideSettings } from "@t3tools/client-runtime/provider-advanced";
-import { isProviderUpdateActive } from "@t3tools/client-runtime/provider-update";
+import { backgroundActivityOverrideSettings } from "@fihriya/client-runtime/provider-advanced";
+import { isProviderUpdateActive } from "@fihriya/client-runtime/provider-update";
 import { SettingsGroup } from "./SettingsGroup";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
-import type { AcpRegistryUrlAuthAction } from "@t3tools/contracts/acpRegistry";
+import type { AcpRegistryUrlAuthAction } from "@fihriya/contracts/acpRegistry";
 import {
   AuthSettingsWriteScope,
   AuthProvidersManageScope,
   AuthOrchestrationReadScope,
-} from "@t3tools/contracts/auth";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+} from "@fihriya/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import { PROVIDER_DISPLAY_NAMES } from "@fihriya/contracts/model";
 import {
   ProviderDriverKind,
   type ProviderInstanceConfig,
   type ProviderInstanceId,
-} from "@t3tools/contracts/providerInstance";
-import { type ServerProvider, resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
+} from "@fihriya/contracts/providerInstance";
+import { type ServerProvider, resolveEnvironmentMachineKind } from "@fihriya/contracts/server";
 import {
   resolveProviderInstanceEnabled,
   type ServerSettings,
   type ServerSettingsPatch,
   type UnifiedSettings,
-} from "@t3tools/contracts/settings";
+} from "@fihriya/contracts/settings";
 import {
   type ModelPreferenceWrite,
   outstandingModelWrites,
   settleModelWrite,
-} from "@t3tools/client-runtime/provider-models";
+} from "@fihriya/client-runtime/provider-models";
 import {
   finishProviderInstanceSave,
   observeProviderInstance,
   rebaseProviderInstance,
   startProviderInstanceSave,
   trackProviderInstance,
-} from "@t3tools/client-runtime/provider-instance-saves";
-import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
-import { providerAccountStatus } from "@t3tools/client-runtime/provider-sign-in";
+} from "@fihriya/client-runtime/provider-instance-saves";
+import { applyServerSettingsPatch } from "@fihriya/shared/serverSettings";
+import { providerAccountStatus } from "@fihriya/client-runtime/provider-sign-in";
 import { useEnvironmentScope, readEnvironmentScope } from "../../state/session";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { errorDisplayMessage, thrownErrorMessage } from "@fihriya/client-runtime/errors";
 import {
   buildProviderInstanceOverridePatch,
   canManageProviderAccount,
@@ -59,16 +59,16 @@ import {
   resolveRemoteOperateAccess,
   settleProviderInstanceSave,
   withCodexSetupMode,
-} from "@t3tools/client-runtime/provider-instance-settings";
+} from "@fihriya/client-runtime/provider-instance-settings";
 import {
   isAtomCommandInterrupted,
   settlePromise,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@fihriya/client-runtime/state/runtime";
 import {
   getBackgroundActivityPresetSettings,
   resolveServerBackgroundActivitySettings,
-} from "@t3tools/shared/backgroundActivitySettings";
+} from "@fihriya/shared/backgroundActivitySettings";
 import * as Arr from "effect/Array";
 import * as Duration from "effect/Duration";
 import * as Result from "effect/Result";
@@ -759,7 +759,7 @@ export function EnvironmentProviderSettings({
       >
         <SettingsGroup
           divided={false}
-          className="overflow-hidden @min-[48rem]/providers:grid @min-[48rem]/providers:h-[min(48rem,calc(100dvh-16.5rem))] @min-[48rem]/providers:min-h-[28rem] @min-[48rem]/providers:grid-cols-[15rem_minmax(0,1fr)]"
+          className="@min-[48rem]/providers:grid @min-[48rem]/providers:h-[min(48rem,calc(100dvh-16.5rem))] @min-[48rem]/providers:min-h-[28rem] @min-[48rem]/providers:grid-cols-[15rem_minmax(0,1fr)]"
         >
           {rows.length > 0 ? (
             <div className="min-h-0 border-b border-border/60 @min-[48rem]/providers:border-r @min-[48rem]/providers:border-b-0">
@@ -1017,7 +1017,7 @@ function ProviderInstanceEntry({
         effectiveEnabled: projectOverrideEffectiveEnabled,
         disabled: projectOverrideDisabled,
         denial: projectOverrideDenied
-          ? gt`This environment does not support this setting. Update T3 Code on it.`
+          ? gt`This environment does not support this setting. Update Fihriya on it.`
           : undefined,
         onChange: (next: boolean) => actions.writeProjectOverride(instanceId, next),
         onReset: () => actions.writeProjectOverride(instanceId, undefined),

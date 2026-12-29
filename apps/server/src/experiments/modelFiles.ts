@@ -1,5 +1,5 @@
 // The files and names behind connected models, without any reading or writing.
-import type { FoundModel, ModelConnection, ModelSource } from "@t3tools/contracts/experiment";
+import type { FoundModel, ModelConnection, ModelSource } from "@fihriya/contracts/experiment";
 
 const MODELS_MAX = 2_000;
 

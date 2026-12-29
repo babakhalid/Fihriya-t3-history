@@ -1,10 +1,10 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import type {
   ComputeTarget,
   FoundModel,
   ModelConnection,
   ModelSource,
-} from "@t3tools/contracts/experiment";
+} from "@fihriya/contracts/experiment";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { type ReactNode, useState } from "react";
 

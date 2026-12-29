@@ -7,34 +7,34 @@ import {
 import wordsWasm from "@pierre/words/wasm";
 import { decodeHTML, decodeHTMLAttribute } from "entities";
 import { find, html as htmlSchema, svg as svgSchema } from "property-information";
-import { resolveCodexArtifactTemplate } from "@t3tools/shared/codexArtifactTemplates";
-import { resolveCodexFileCitationLink } from "@t3tools/shared/codexFileCitations";
-import { blankCodexQuestionFences } from "@t3tools/shared/codexQuestionBlocks";
-import type { ReferenceAutolink } from "@t3tools/client-runtime/source-control-clients";
-import { expandGithubEmojiAliases } from "@t3tools/client-runtime/pull-request-markdown";
-import { resolveChangeRequestMediaUrl } from "@t3tools/client-runtime/pull-request-references";
-import { markdownWithWholeDisplayMath } from "@t3tools/shared/markdownDisplayMath";
-import { expandIndentedCodeTabs } from "@t3tools/shared/markdownListIndentation";
-import { ascendingRangeLookup, type MarkdownRange } from "@t3tools/shared/markdownRanges";
-import { taskListMarkerOffset } from "@t3tools/shared/markdownTaskEdits";
+import { resolveCodexArtifactTemplate } from "@fihriya/shared/codexArtifactTemplates";
+import { resolveCodexFileCitationLink } from "@fihriya/shared/codexFileCitations";
+import { blankCodexQuestionFences } from "@fihriya/shared/codexQuestionBlocks";
+import type { ReferenceAutolink } from "@fihriya/client-runtime/source-control-clients";
+import { expandGithubEmojiAliases } from "@fihriya/client-runtime/pull-request-markdown";
+import { resolveChangeRequestMediaUrl } from "@fihriya/client-runtime/pull-request-references";
+import { markdownWithWholeDisplayMath } from "@fihriya/shared/markdownDisplayMath";
+import { expandIndentedCodeTabs } from "@fihriya/shared/markdownListIndentation";
+import { ascendingRangeLookup, type MarkdownRange } from "@fihriya/shared/markdownRanges";
+import { taskListMarkerOffset } from "@fihriya/shared/markdownTaskEdits";
 import {
   GITHUB_ALERT_MARKER,
   GITHUB_ALERT_MARKER_PREFIX,
-} from "@t3tools/shared/markdownGithubAlerts";
-import { parseUrl } from "@t3tools/shared/url";
-import { isWindowsDrivePath } from "@t3tools/shared/path";
-import { absoluteFilePathMatches, literalFileLinkLabel } from "@t3tools/shared/markdownLinks";
+} from "@fihriya/shared/markdownGithubAlerts";
+import { parseUrl } from "@fihriya/shared/url";
+import { isWindowsDrivePath } from "@fihriya/shared/path";
+import { absoluteFilePathMatches, literalFileLinkLabel } from "@fihriya/shared/markdownLinks";
 import {
   rehypeNormalizeLocalFileLinks,
   rehypePreserveImageSourceMeta,
   sanitizeChatHast,
-} from "@t3tools/shared/markdownHast";
+} from "@fihriya/shared/markdownHast";
 
 import { rehypeChipPunctuation } from "../components/chat/markdownChipPunctuation";
 import { createHeadingIds, rehypeHeadingIds } from "../components/chat/markdownFragments";
 import { rehypeTextDirection } from "../components/chat/markdownTextDirection";
-import { setBareLinkMeasure } from "@t3tools/shared/markdownClipboard";
-import { THREAD_FIND_BLOCK_TAGS } from "@t3tools/shared/threadFindBlockTags";
+import { setBareLinkMeasure } from "@fihriya/shared/markdownClipboard";
+import { THREAD_FIND_BLOCK_TAGS } from "@fihriya/shared/threadFindBlockTags";
 import { CLOSES_PARAGRAPH, hastSize, type HtmlBlock, htmlBlocks, TAG, VOID } from "./htmlBlocks";
 
 /** What a kind of message adds to chat Markdown. Pass a stable object: renderers cache by it. */
@@ -529,7 +529,7 @@ function markdownHtml(markdown: string, options: RenderOptions): MarkdownHtml {
   };
 }
 
-const RAW_BREAK_TAG = `<br data-t3-raw-br-${Math.random().toString(36).slice(2)} />`;
+const RAW_BREAK_TAG = `<br data-fihriya-raw-br-${Math.random().toString(36).slice(2)} />`;
 const tagRawBreaks = (markdown: string) => markdown.replaceAll("<br />", RAW_BREAK_TAG);
 const respellAlerts = (markdown: string) => markdown.replace(WRITTEN_ALERT_MARKER, "[\uE000");
 
@@ -864,7 +864,7 @@ function codexDirective(node: Element, walk: Walk, inLink: boolean): ElementCont
   };
 }
 
-const INLINE_PREFIX = "t3-markdown-inline-prefix ";
+const INLINE_PREFIX = "fihriya-markdown-inline-prefix ";
 
 function stripPositions(node: ElementContent) {
   delete node.position;
@@ -1663,8 +1663,8 @@ function insightSource(text: string, options: RenderOptions): InsightSource | nu
   // Footnotes are the last elements, wherever the message defines them.
   code.sort((a, b) => a[0] - b[0]);
   const nonce = Math.random().toString(36).slice(2);
-  const marker = new RegExp(String.raw`^\[!T3-INSIGHT-${nonce}-(\d+)\](?:\r?\n)?`);
-  const anywhere = new RegExp(String.raw`\[!T3-INSIGHT-${nonce}-(\d+)\]`, "g");
+  const marker = new RegExp(String.raw`^\[!Fihriya-INSIGHT-${nonce}-(\d+)\](?:\r?\n)?`);
+  const anywhere = new RegExp(String.raw`\[!Fihriya-INSIGHT-${nonce}-(\d+)\]`, "g");
   const lines = text.split(/(?<=\n)|(?<=\r)(?!\n)/u);
   const skipped = new Set<number>();
   for (;;) {
@@ -1690,7 +1690,7 @@ function insightSource(text: string, options: RenderOptions): InsightSource | nu
             indent = opening[1] ?? "";
             opened++;
             unopened.add(lineIndex);
-            output = `> [!T3-INSIGHT-${nonce}-${lineIndex}]${ending}`;
+            output = `> [!Fihriya-INSIGHT-${nonce}-${lineIndex}]${ending}`;
           }
         } else {
           const closing = inCode ? null : INSIGHT_CLOSING.exec(value);
@@ -2009,7 +2009,7 @@ function walks(
     mathEnabled: renderOptions.math === true,
     math: new Map(),
     mathEntries: [],
-    mathKey: `t3-math-${Math.random().toString(36).slice(2)}`,
+    mathKey: `fihriya-math-${Math.random().toString(36).slice(2)}`,
     insightMarker,
     breakHeadings,
   });

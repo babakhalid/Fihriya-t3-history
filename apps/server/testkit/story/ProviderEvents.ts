@@ -7,8 +7,8 @@ import {
   RuntimeRequestId,
   TurnItemId,
   type ThreadId,
-} from "@t3tools/contracts/baseSchemas";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+} from "@fihriya/contracts/baseSchemas";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
 import type {
   OrchestrationV2DomainEvent,
   OrchestrationV2PendingBackgroundTask,
@@ -18,10 +18,10 @@ import type {
   OrchestrationV2RuntimeRequest,
   OrchestrationV2Subagent,
   OrchestrationV2TurnItem,
-} from "@t3tools/contracts/orchestrationV2";
-import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+} from "@fihriya/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import * as IdAllocator from "@fihriya/provider-core/server/IdAllocator";
+import * as ProviderAdapter from "@fihriya/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
@@ -677,14 +677,14 @@ export const ProviderEvents = {
   streamEnded: (threadId: ThreadId) =>
     builder(threadId, "event stream ended", () => Effect.succeed({ events: [], end: "eof" })),
 
-  /** The event stream fails; `raisedByT3` marks a release T3 started, not a dead process. */
+  /** The event stream fails; `raisedByFihriya` marks a release Fihriya started, not a dead process. */
   streamFailed: (
     threadId: ThreadId,
-    input: { readonly cause: string; readonly raisedByT3?: boolean },
+    input: { readonly cause: string; readonly raisedByFihriya?: boolean },
   ) =>
     builder(
       threadId,
-      `event stream failed (${input.raisedByT3 === true ? "released by T3" : input.cause})`,
+      `event stream failed (${input.raisedByFihriya === true ? "released by Fihriya" : input.cause})`,
       (turn) =>
         Effect.succeed({
           events: [],
@@ -692,7 +692,9 @@ export const ProviderEvents = {
             driver: turn.driver,
             providerSessionId: turn.providerSessionId,
             cause: input.cause,
-            ...(input.raisedByT3 === undefined ? {} : { raisedByT3: input.raisedByT3 }),
+            ...(input.raisedByFihriya === undefined
+              ? {}
+              : { raisedByFihriya: input.raisedByFihriya }),
           }),
         }),
     ),

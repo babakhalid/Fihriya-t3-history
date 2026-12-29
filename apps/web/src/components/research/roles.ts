@@ -1,4 +1,4 @@
-import type { ResearchRole } from "@t3tools/contracts/research";
+import type { ResearchRole } from "@fihriya/contracts/research";
 import { msg } from "gt-react";
 import { BookOpenIcon, PenLineIcon, ScanSearchIcon, type LucideIcon } from "lucide-react";
 

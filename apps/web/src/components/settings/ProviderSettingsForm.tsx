@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { type ArgumentRow, commandArgumentsEqual } from "@t3tools/client-runtime/argument-rows";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { isSecretReference } from "@t3tools/contracts/settingsSecretValue";
+import { type ArgumentRow, commandArgumentsEqual } from "@fihriya/client-runtime/argument-rows";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import { isSecretReference } from "@fihriya/contracts/settingsSecretValue";
 import {
   configuredCommandArgs,
   deriveProviderSettingsFields,
@@ -14,7 +14,7 @@ import {
   seedRowsDraft,
   type SettingsFormDefinition,
   toCommandArgumentRows,
-} from "@t3tools/client-runtime/provider-settings-form";
+} from "@fihriya/client-runtime/provider-settings-form";
 import { T, useGT, useMessages } from "gt-react";
 import { ExternalLinkIcon, XIcon } from "lucide-react";
 

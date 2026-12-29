@@ -1,5 +1,5 @@
 // The printed page of a paper, and the page numbers in its contents.
-import { looks, type PaperLayout } from "@t3tools/shared/paperLayout";
+import { looks, type PaperLayout } from "@fihriya/shared/paperLayout";
 
 const css = (text: string) =>
   `"${text.replaceAll(/["\\<$\n\r]/g, (found) => `\\${found.codePointAt(0)!.toString(16)} `)}"`;

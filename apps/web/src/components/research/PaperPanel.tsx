@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
@@ -196,7 +196,7 @@ function Manuscript({
 
 function useFollow(live: boolean, refresh: () => void) {
   const read = useEffectEvent(refresh);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- agents write files outside the app, so an open document is read again while they work
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- agents write files outside the app, so an open document is read again while they work
   useEffect(() => {
     if (!live) return;
     const timer = setInterval(() => read(), REFRESH_MS);

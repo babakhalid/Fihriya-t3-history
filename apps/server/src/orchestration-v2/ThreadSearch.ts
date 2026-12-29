@@ -1,23 +1,23 @@
-import { graphemeBounds } from "@t3tools/shared/graphemes";
+import { graphemeBounds } from "@fihriya/shared/graphemes";
 
-import { IsoDateTime, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { ThreadIssueLink } from "@t3tools/contracts/issue";
+import { IsoDateTime, MessageId, ProjectId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import { ThreadIssueLink } from "@fihriya/contracts/issue";
 import {
   OrchestrationV2AppThreadJson,
   OrchestrationV2ThreadOpens,
   type OrchestrationV2SearchThreadsInput,
   type OrchestrationV2SearchThreadsResult,
   type OrchestrationV2ThreadShellSnapshot,
-} from "@t3tools/contracts/orchestrationV2";
+} from "@fihriya/contracts/orchestrationV2";
 import {
   ThreadLinkedPullRequest,
   ThreadPullRequestLink,
-} from "@t3tools/contracts/threadPullRequest";
+} from "@fihriya/contracts/threadPullRequest";
 import {
   OrchestrationThreadSearchSource,
   type OrchestrationSearchThreadsInput,
   type OrchestrationSearchThreadsResult,
-} from "@t3tools/contracts/threadSearch";
+} from "@fihriya/contracts/threadSearch";
 import * as DateTime from "effect/DateTime";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -26,9 +26,9 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SqlSchema from "effect/sql/SqlSchema";
-import { CHAT_MARKDOWN_SANITIZE_SCHEMA } from "@t3tools/shared/markdownHast";
-import { visitMarkdownLines } from "@t3tools/shared/markdownLinks";
-import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import { CHAT_MARKDOWN_SANITIZE_SCHEMA } from "@fihriya/shared/markdownHast";
+import { visitMarkdownLines } from "@fihriya/shared/markdownLinks";
+import * as NodeSqliteClient from "@fihriya/shared/nodeSqliteClient";
 import {
   EXACT_PHRASE_GAP,
   PHRASE_WORD_ACCENTS,
@@ -39,9 +39,9 @@ import {
   messageMatcher,
   scoreThreadSearch,
   type ThreadSearchSubject,
-} from "@t3tools/shared/paletteSearch";
-import { scriptNumber } from "@t3tools/shared/scriptNumber";
-import { threadSearchPullRequests } from "@t3tools/shared/threadPullRequests";
+} from "@fihriya/shared/paletteSearch";
+import { scriptNumber } from "@fihriya/shared/scriptNumber";
+import { threadSearchPullRequests } from "@fihriya/shared/threadPullRequests";
 import {
   unaccentedMessageSearchText,
   indexedMessageCondition,
@@ -711,7 +711,7 @@ export class ThreadSearch extends Context.Service<
       readonly messageThreadIds: ReadonlyArray<ThreadId>;
     }) => Effect.Effect<ReadonlyArray<ThreadId>, ThreadSearchError>;
   }
->()("t3/orchestration-v2/ThreadSearch") {}
+>()("fihriya/orchestration-v2/ThreadSearch") {}
 
 // Title rows a client gets per search: the best ones, since a common word can match every thread.
 // Each message hit gets its row: lists show every hit, and the search already caps the hits.

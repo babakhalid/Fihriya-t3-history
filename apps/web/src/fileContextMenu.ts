@@ -1,7 +1,7 @@
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { buildRemoteOpenUrl, type EditorId } from "@t3tools/contracts/editor";
-import type { ContextMenuItem, ContextMenuSource } from "@t3tools/contracts/ipc";
+import { AuthOrchestrationOperateScope } from "@fihriya/contracts/auth";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import { buildRemoteOpenUrl, type EditorId } from "@fihriya/contracts/editor";
+import type { ContextMenuItem, ContextMenuSource } from "@fihriya/contracts/ipc";
 
 import { contextMenuSourceOf } from "./contextMenuSource";
 import { joinDiffFilePath, resolveDiffPathForWorkspace } from "./diffFileActions";

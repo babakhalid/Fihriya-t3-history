@@ -1,7 +1,7 @@
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   createManagedRelayQueryManager,
-  createManagedRelayT3ChatLinkRequest,
+  createManagedRelayFihriyaChatLinkRequest,
   deregisterManagedRelayEnvironment,
   HOST_REQUEST_MUTE_MS,
   hostRequestNotice,
@@ -10,24 +10,24 @@ import {
   ManagedRelay,
   managedRelaySessionAtom,
   readManagedRelaySnapshotState,
-  unlinkManagedRelayT3Chat,
-} from "@t3tools/client-runtime/relay";
+  unlinkManagedRelayFihriyaChat,
+} from "@fihriya/client-runtime/relay";
 import {
   createAtomCommandScheduler,
   createRuntimeCommand,
   revalidateOnMount,
   runAtomCommand,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@fihriya/client-runtime/state/runtime";
 import {
   DEFAULT_MANAGED_TUNNEL_LIMIT,
-  T3CHAT_PLAN_TUNNEL_LIMITS,
+  FihriyaCHAT_PLAN_TUNNEL_LIMITS,
   type RelayClientDeviceRecord,
   type RelayClientEnvironmentRecord,
   type RelayHostRequest,
-  type RelayT3ChatLinkResponse,
-} from "@t3tools/contracts/relay";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { deadlineAfter, secondTick } from "@t3tools/client-runtime/clock";
+  type RelayFihriyaChatLinkResponse,
+} from "@fihriya/contracts/relay";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import { deadlineAfter, secondTick } from "@fihriya/client-runtime/clock";
 import * as Schema from "effect/Schema";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -79,26 +79,26 @@ const accountSerial = {
   key: (input: { readonly accountId: string }) => input.accountId,
 } as const;
 
-export const createManagedRelayT3ChatLinkRequestCommand = createRuntimeCommand(
+export const createManagedRelayFihriyaChatLinkRequestCommand = createRuntimeCommand(
   managedRelayAtomRuntime,
   {
-    label: "web:managed-relay:create-t3chat-link-request",
+    label: "web:managed-relay:create-fihriyachat-link-request",
     scheduler: managedRelayMutationScheduler,
     concurrency: accountSerial,
     execute: (input: { readonly accountId: string }, registry) =>
-      createManagedRelayT3ChatLinkRequest(registry, input),
+      createManagedRelayFihriyaChatLinkRequest(registry, input),
   },
 );
 
-export const unlinkManagedRelayT3ChatCommand = createRuntimeCommand(managedRelayAtomRuntime, {
-  label: "web:managed-relay:unlink-t3chat",
+export const unlinkManagedRelayFihriyaChatCommand = createRuntimeCommand(managedRelayAtomRuntime, {
+  label: "web:managed-relay:unlink-fihriyachat",
   scheduler: managedRelayMutationScheduler,
   concurrency: accountSerial,
   execute: (input: { readonly accountId: string }, registry) =>
-    unlinkManagedRelayT3Chat(registry, input),
+    unlinkManagedRelayFihriyaChat(registry, input),
 });
 
-const muteKey = (accountId: string) => `t3code:host-request-mute-until:${accountId}`;
+const muteKey = (accountId: string) => `fihriya:host-request-mute-until:${accountId}`;
 const noticeState = Atom.family((accountId: string) =>
   Atom.make<HostRequestNoticeState>({
     mutedUntil: readLocalStorageValue(muteKey(accountId), 0, Schema.Finite),
@@ -187,20 +187,20 @@ export function useManagedRelayHostRequests() {
   return { ...snapshot, accountId, refresh };
 }
 
-const EMPTY_T3CHAT_LINK_ATOM = Atom.make(
-  AsyncResult.success<RelayT3ChatLinkResponse>({ available: false, link: null }),
-).pipe(Atom.keepAlive, Atom.withLabel("managed-relay:web:t3chat-link:null"));
+const EMPTY_FihriyaCHAT_LINK_ATOM = Atom.make(
+  AsyncResult.success<RelayFihriyaChatLinkResponse>({ available: false, link: null }),
+).pipe(Atom.keepAlive, Atom.withLabel("managed-relay:web:fihriyachat-link:null"));
 
-export function useManagedRelayT3ChatLink() {
+export function useManagedRelayFihriyaChatLink() {
   const session = useAtomValue(managedRelaySessionAtom);
   const accountId = session?.accountId ?? null;
   const atom = accountId
-    ? managedRelayQueryManager.t3ChatLinkAtom(accountId)
-    : EMPTY_T3CHAT_LINK_ATOM;
+    ? managedRelayQueryManager.fihriyaChatLinkAtom(accountId)
+    : EMPTY_FihriyaCHAT_LINK_ATOM;
   const snapshot = readManagedRelaySnapshotState(useAtomValue(atom));
   const refresh = () => {
     if (accountId) {
-      managedRelayQueryManager.refreshT3ChatLink(appAtomRegistry, accountId);
+      managedRelayQueryManager.refreshFihriyaChatLink(appAtomRegistry, accountId);
     }
   };
 
@@ -255,23 +255,23 @@ export function useManagedRelayDevices() {
   };
 }
 
-/** How this account can raise its tunnel cap: link T3 Chat, or upgrade the linked plan. */
+/** How this account can raise its tunnel cap: link Fihriya Chat, or upgrade the linked plan. */
 export type ManagedTunnelUpgrade = "link" | "pro" | "premier" | null;
 
-// Mirrors the relay's cap: a manual override is exact, otherwise the T3 Chat plan raises the default.
-function managedTunnelCap(t3Chat: RelayT3ChatLinkResponse): {
+// Mirrors the relay's cap: a manual override is exact, otherwise the Fihriya Chat plan raises the default.
+function managedTunnelCap(fihriyaChat: RelayFihriyaChatLinkResponse): {
   readonly limit: number;
   readonly upgrade: ManagedTunnelUpgrade;
 } {
-  if (t3Chat.maxTunnelsOverride !== undefined) {
-    return { limit: t3Chat.maxTunnelsOverride, upgrade: null };
+  if (fihriyaChat.maxTunnelsOverride !== undefined) {
+    return { limit: fihriyaChat.maxTunnelsOverride, upgrade: null };
   }
-  if (!t3Chat.available) return { limit: DEFAULT_MANAGED_TUNNEL_LIMIT, upgrade: null };
-  switch (t3Chat.link?.plan) {
+  if (!fihriyaChat.available) return { limit: DEFAULT_MANAGED_TUNNEL_LIMIT, upgrade: null };
+  switch (fihriyaChat.link?.plan) {
     case "premier":
-      return { limit: T3CHAT_PLAN_TUNNEL_LIMITS.premier, upgrade: null };
+      return { limit: FihriyaCHAT_PLAN_TUNNEL_LIMITS.premier, upgrade: null };
     case "pro":
-      return { limit: T3CHAT_PLAN_TUNNEL_LIMITS.pro, upgrade: "premier" };
+      return { limit: FihriyaCHAT_PLAN_TUNNEL_LIMITS.pro, upgrade: "premier" };
     case "free":
       return { limit: DEFAULT_MANAGED_TUNNEL_LIMIT, upgrade: "pro" };
     case undefined:
@@ -279,32 +279,33 @@ function managedTunnelCap(t3Chat: RelayT3ChatLinkResponse): {
   }
 }
 
-/** Refetches the account's environments and T3 Chat plan after a tunnel changes. */
+/** Refetches the account's environments and Fihriya Chat plan after a tunnel changes. */
 export function refreshManagedTunnelUsage() {
   const accountId = appAtomRegistry.get(managedRelaySessionAtom)?.accountId;
   if (!accountId) return;
   managedRelayQueryManager.refreshEnvironments(appAtomRegistry, accountId);
-  managedRelayQueryManager.refreshT3ChatLink(appAtomRegistry, accountId);
+  managedRelayQueryManager.refreshFihriyaChatLink(appAtomRegistry, accountId);
 }
 
 /** Managed tunnels on this account and its cap. Null fields are still loading or failed. */
 export function useManagedTunnelUsage() {
   const environments = useManagedRelayEnvironments();
-  const t3Chat = useManagedRelayT3ChatLink();
+  const fihriyaChat = useManagedRelayFihriyaChatLink();
   const used =
     environments.accountId === null
       ? null
       : (environments.data?.filter(
           (environment) => environment.endpoint.providerKind === "cloudflare_tunnel",
         ).length ?? null);
-  const cap = t3Chat.accountId !== null && t3Chat.data ? managedTunnelCap(t3Chat.data) : null;
+  const cap =
+    fihriyaChat.accountId !== null && fihriyaChat.data ? managedTunnelCap(fihriyaChat.data) : null;
   const firstLoad = (query: { accountId: string | null; data: unknown; isPending: boolean }) =>
     query.accountId !== null && query.data === null && query.isPending;
   return {
     used,
     limit: cap?.limit ?? null,
     upgrade: cap?.upgrade ?? null,
-    loading: firstLoad(environments) || firstLoad(t3Chat),
+    loading: firstLoad(environments) || firstLoad(fihriyaChat),
     refresh: refreshManagedTunnelUsage,
   };
 }

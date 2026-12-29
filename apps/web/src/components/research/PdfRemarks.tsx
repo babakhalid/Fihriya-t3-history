@@ -1,4 +1,4 @@
-import type { ResearchRemark } from "@t3tools/contracts/research";
+import type { ResearchRemark } from "@fihriya/contracts/research";
 import { type RefObject, use, useEffect, useEffectEvent, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -113,7 +113,7 @@ export function PdfRemarkTool({
       },
     });
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pdf.js owns the text, so a selection in it is read from the page when the pointer is released
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- pdf.js owns the text, so a selection in it is read from the page when the pointer is released
   useEffect(() => {
     const host = pages.current;
     if (host === null) return;
@@ -126,7 +126,7 @@ export function PdfRemarkTool({
   const { target, show } = useRemarkTarget();
   const wanted = target !== null && target.file === open?.file ? target.page : null;
   const showPage = useEffectEvent(onShowPage);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the remarks list asks from outside for the page to scroll to
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- the remarks list asks from outside for the page to scroll to
   useEffect(() => {
     if (wanted === null) return;
     showPage(wanted - 1);

@@ -1,4 +1,4 @@
-import type { Experiment } from "@t3tools/contracts/experiment";
+import type { Experiment } from "@fihriya/contracts/experiment";
 import { expect, it } from "vite-plus/test";
 
 import { experimentState, formatMetric, metricSeries, runTime } from "./experiments.logic";

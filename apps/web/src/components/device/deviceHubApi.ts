@@ -1,6 +1,6 @@
-import { withDeviceHubQuery } from "@t3tools/client-runtime/state/deviceHubAccess";
-import type { DeviceHubAccess } from "@t3tools/client-runtime/state/deviceHubAccess";
-import type { DevicePlatform } from "@t3tools/contracts/device";
+import { withDeviceHubQuery } from "@fihriya/client-runtime/state/deviceHubAccess";
+import type { DeviceHubAccess } from "@fihriya/client-runtime/state/deviceHubAccess";
+import type { DevicePlatform } from "@fihriya/contracts/device";
 
 export interface DeviceAxElement {
   readonly id: string;

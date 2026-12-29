@@ -1,5 +1,5 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { scopeThreadRef } from "@fihriya/client-runtime/environment";
+import { EnvironmentId, RunId, ThreadId } from "@fihriya/contracts/baseSchemas";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { useClosedViewStore } from "./closedViewStore";
@@ -150,7 +150,7 @@ describe("rightPanelStore", () => {
     const store = useRightPanelStore.getState();
     const pr = pullRequestSurface({
       projectId: "project-a",
-      repository: "pingdotgg/t3code",
+      repository: "babakhalid/recursive_research",
       number: 42,
     });
     store.openFile(refA, "src/app.ts");
@@ -259,7 +259,7 @@ describe("rightPanelStore", () => {
   const completedDiff = { kind: "diff", turnId: RunId.make("turn-1") } as const;
   const linkedPullRequest = pullRequestSurface({
     projectId: "project-a",
-    repository: "pingdotgg/t3code",
+    repository: "babakhalid/recursive_research",
     number: 42,
   });
 
@@ -562,9 +562,9 @@ describe("rightPanelStore", () => {
   it("takes a host-less pull request's host from its URL", () => {
     const sourcePullRequest = {
       projectId: "project-a",
-      repository: "pingdotgg/t3code",
+      repository: "babakhalid/recursive_research",
       number: 49038,
-      url: "https://source.tanstack.com/@pingdotgg/t3code/pull/49038",
+      url: "https://source.tanstack.com/@babakhalid/recursive_research/pull/49038",
     };
     const hosted = pullRequestSurface({ ...sourcePullRequest, host: "source.tanstack.com" });
     expect(withPullRequestUrlHost(sourcePullRequest)).toEqual({
@@ -919,11 +919,19 @@ describe("rightPanelStore", () => {
   });
 
   it("tracks one surface per pull request", () => {
-    const first = { projectId: "project-a", repository: "pingdotgg/t3code", number: 4909 };
-    const second = { projectId: "project-a", repository: "pingdotgg/t3code", number: 4910 };
+    const first = {
+      projectId: "project-a",
+      repository: "babakhalid/recursive_research",
+      number: 4909,
+    };
+    const second = {
+      projectId: "project-a",
+      repository: "babakhalid/recursive_research",
+      number: 4910,
+    };
     useRightPanelStore.getState().openPullRequest(refA, first);
     useRightPanelStore.getState().openPullRequest(refA, second);
-    const url = "https://gitlab.example.com/pingdotgg/t3code/-/merge_requests/4909";
+    const url = "https://gitlab.example.com/babakhalid/recursive_research/-/merge_requests/4909";
     useRightPanelStore.getState().openPullRequest(refA, { ...first, url });
     useRightPanelStore.getState().openPullRequest(refA, first);
 

@@ -1,7 +1,7 @@
-import type { ContextMenuItem } from "@t3tools/contracts/ipc";
-import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
-import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
-import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
+import type { ContextMenuItem } from "@fihriya/contracts/ipc";
+import type { KeybindingCommand } from "@fihriya/contracts/keybindings";
+import type { ThreadGroup } from "@fihriya/contracts/orchestrationV2";
+import type { SnoozePreset } from "@fihriya/client-runtime/state/thread-settled";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";

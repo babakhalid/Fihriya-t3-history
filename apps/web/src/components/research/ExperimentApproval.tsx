@@ -1,5 +1,5 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { Experiment } from "@t3tools/contracts/experiment";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { Experiment } from "@fihriya/contracts/experiment";
 import { Link } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { type ReactNode, useId, useState } from "react";
@@ -7,7 +7,7 @@ import { type ReactNode, useId, useState } from "react";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { T3Wordmark } from "../T3Wordmark";
+import { FihriyaWordmark } from "../FihriyaWordmark";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
@@ -77,7 +77,7 @@ export function ExperimentApproval({
       className="flex flex-col overflow-clip rounded-2xl border border-border bg-card"
     >
       <div className="flex flex-col gap-3 p-5">
-        <T3Wordmark aria-hidden className="h-3 w-auto self-start text-foreground" />
+        <FihriyaWordmark aria-hidden className="h-3 w-auto self-start text-foreground" />
         <h3 id={titleId} className="text-lg font-semibold tracking-tight text-foreground">
           {gt`Run this experiment?`}
         </h3>

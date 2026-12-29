@@ -1,11 +1,11 @@
 import "../../composer-markdown-math";
-import { isProviderSkillUserInvocable } from "@t3tools/client-runtime/providerSkills";
-import type { ServerProviderSkill } from "@t3tools/contracts/server";
-import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
-import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
-import { voiceMessageDuration } from "@t3tools/shared/speech";
+import { isProviderSkillUserInvocable } from "@fihriya/client-runtime/providerSkills";
+import type { ServerProviderSkill } from "@fihriya/contracts/server";
+import { assistantCitationLabel } from "@fihriya/shared/assistantCitations";
+import { formatProviderSkillDisplayName } from "@fihriya/shared/inlineSkills";
+import { voiceMessageDuration } from "@fihriya/shared/speech";
 import { msg, useMessages } from "gt-react";
-import { fileDisplayName } from "@t3tools/shared/path";
+import { fileDisplayName } from "@fihriya/shared/path";
 import {
   CircleDashedIcon,
   ImageIcon,
@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 
-import { splitPromptIntoComposerSegments } from "@t3tools/client-runtime/composer-editor/mentions";
+import { splitPromptIntoComposerSegments } from "@fihriya/client-runtime/composer-editor/mentions";
 import { composerFileNeedsReattach } from "~/composerDraftStore";
 import type {
   ComposerDraftContextRecord,

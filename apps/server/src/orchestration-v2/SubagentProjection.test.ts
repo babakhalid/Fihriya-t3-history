@@ -9,14 +9,14 @@ import {
   ProjectId,
   ProviderThreadId,
   ThreadId,
-} from "@t3tools/contracts/baseSchemas";
-import { IssueTrackerKind } from "@t3tools/contracts/issue";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+} from "@fihriya/contracts/baseSchemas";
+import { IssueTrackerKind } from "@fihriya/contracts/issue";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
 import type {
   OrchestrationV2Run,
   OrchestrationV2AppThread,
-} from "@t3tools/contracts/orchestrationV2";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+} from "@fihriya/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 
 import {
@@ -25,7 +25,7 @@ import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@t3tools/provider-core/server/subagentProjection";
+} from "@fihriya/provider-core/server/subagentProjection";
 import * as ProjectionStore from "./ProjectionStore.ts";
 
 const parentThreadId = ThreadId.make("thread:subagent-snoozed-parent");

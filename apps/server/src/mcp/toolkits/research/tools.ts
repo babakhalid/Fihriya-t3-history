@@ -1,5 +1,5 @@
-import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
-import { ResearchTasks } from "@t3tools/contracts/research";
+import { OrchestratorMcpFailure } from "@fihriya/contracts/orchestratorMcp";
+import { ResearchTasks } from "@fihriya/contracts/research";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";
@@ -12,7 +12,7 @@ import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const PaperTeamTool = Tool.make("paper_team", {
   description:
-    "For projects that are a Fihriya paper (a `fihriya.json` at the root). The chat you are in leads the paper's team: an author who writes, a librarian who finds sources, and a reviewer who checks independently, in rounds, in the background. Hand research and writing to them instead of doing it yourself. start: begins a round; `request` briefs the whole team, or `tasks` briefs only the agents it names, and only those work. The agents do not see this chat, so make each brief complete. status: what each one does, its `threadId`, the latest review, an open decision, the researcher's open remarks on the manuscript and PDFs, and the latest changes, including what the researcher edited. The researcher cannot write to the agents: steer one that is working with `t3_thread_send`. resume: a paused run tries its failed step again. stop: ends the run, only when the researcher asks. A round ends with a decision only the researcher can make, in the Team tab: summarise the review for them, never decide or claim to have decided. Do not poll: after starting, tell the researcher what the team will do and end your turn.",
+    "For projects that are a Fihriya paper (a `fihriya.json` at the root). The chat you are in leads the paper's team: an author who writes, a librarian who finds sources, and a reviewer who checks independently, in rounds, in the background. Hand research and writing to them instead of doing it yourself. start: begins a round; `request` briefs the whole team, or `tasks` briefs only the agents it names, and only those work. The agents do not see this chat, so make each brief complete. status: what each one does, its `threadId`, the latest review, an open decision, the researcher's open remarks on the manuscript and PDFs, and the latest changes, including what the researcher edited. The researcher cannot write to the agents: steer one that is working with `fihriya_thread_send`. resume: a paused run tries its failed step again. stop: ends the run, only when the researcher asks. A round ends with a decision only the researcher can make, in the Team tab: summarise the review for them, never decide or claim to have decided. Do not poll: after starting, tell the researcher what the team will do and end your turn.",
   parameters: Schema.Struct({
     action: Schema.Literals(["status", "start", "resume", "stop"]),
     request: Schema.optional(Schema.String.check(Schema.isMaxLength(20_000))),

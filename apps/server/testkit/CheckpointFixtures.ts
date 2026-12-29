@@ -7,15 +7,15 @@ import {
   type ProviderThreadId,
   type RunId,
   type ThreadId,
-} from "@t3tools/contracts/baseSchemas";
+} from "@fihriya/contracts/baseSchemas";
 import type {
   OrchestrationV2Checkpoint,
   OrchestrationV2CheckpointScope,
   OrchestrationV2DomainEvent,
   OrchestrationV2ProviderCapabilities,
-} from "@t3tools/contracts/orchestrationV2";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+} from "@fihriya/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type * as ProviderAdapter from "@fihriya/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -64,7 +64,7 @@ export function makeCheckpoint(
     parentCheckpointId: null,
     ordinalWithinScope,
     appRunOrdinal: null,
-    ref: CheckpointRef.make(`refs/t3/test/${scopeId}/${ordinalWithinScope}`),
+    ref: CheckpointRef.make(`refs/fihriya/test/${scopeId}/${ordinalWithinScope}`),
     status: "ready",
     files: [],
     capturedAt: now,

@@ -1,5 +1,5 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { ResearchTeam } from "@t3tools/contracts/research";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { ResearchTeam } from "@fihriya/contracts/research";
 import { Link } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 

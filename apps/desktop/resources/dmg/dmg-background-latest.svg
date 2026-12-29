@@ -16,7 +16,7 @@
   <path d="M-60 293C95 220 214 304 362 256S559 191 707 257" stroke="url(#veil)" stroke-width="146" fill="none" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M-60 306C113 252 223 298 367 272S553 242 707 280" stroke="url(#silk)" stroke-width="86" fill="none" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M-60 266C113 212 223 258 367 232S553 202 707 240" stroke="#F5F5F5" stroke-width="0.8" fill="none" opacity="0.42" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- The mark from apps/web/src/components/T3Wordmark.tsx. -->
+  <!-- The mark from apps/web/src/components/FihriyaWordmark.tsx. -->
   <svg x="32" y="23" width="34" height="18" viewBox="104 132 1559 664" fill="none">
     <path d="M883.4 464.2C1062.4 311.8 1166.7 193.4 1325 193.4C1490.3 193.4 1602.2 333.5 1602.2 464.2C1602.2 594.9 1490.3 735 1325 735C1166.7 735 1062.4 616.7 883.4 464.2C704.3 311.8 600 193.4 441.8 193.4C276.5 193.4 164.6 333.5 164.6 464.2C164.6 594.9 276.5 735 441.8 735C600 735 704.3 616.7 883.4 464.2Z" stroke="#303034" stroke-width="121" stroke-linejoin="round"/>
   </svg>

@@ -1,5 +1,5 @@
-import { excludeOverlappingRanges } from "@t3tools/shared/composerInlineTokens";
-import { foldSearchText } from "@t3tools/shared/path";
+import { excludeOverlappingRanges } from "@fihriya/shared/composerInlineTokens";
+import { foldSearchText } from "@fihriya/shared/path";
 import { composerCodeBlockRanges } from "./composerEditor/codeFence.ts";
 import { rankModelPickerSearch, type ModelPickerSearchableModel } from "./modelSearch.ts";
 

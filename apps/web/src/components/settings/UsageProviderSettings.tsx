@@ -2,10 +2,10 @@ import {
   type UsageSourceKind,
   usageSourceKindLabel,
   usageSourceName,
-} from "@t3tools/client-runtime/usage-sources";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { UnifiedSettings } from "@t3tools/contracts/settings";
-import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
+} from "@fihriya/client-runtime/usage-sources";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { UnifiedSettings } from "@fihriya/contracts/settings";
+import { UsageLimitSourceId } from "@fihriya/contracts/usageLimitSourceId";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { LinkIcon, NetworkIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";

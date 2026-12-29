@@ -1,17 +1,17 @@
 import { useOwnerWindow } from "../../lib/ownerWindow";
 import { T, msg, useGT, useMessages } from "gt-react";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { thrownErrorMessage } from "@fihriya/client-runtime/errors";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { type EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import { type EnvironmentConnectionPresentation } from "@fihriya/client-runtime/connection";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@fihriya/client-runtime/state/runtime";
 import { WifiOffIcon } from "lucide-react";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { environmentCatalog } from "../../connection/catalog";
@@ -28,7 +28,7 @@ import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { ENVIRONMENT_RECONNECT_WARNING_GRACE_MS } from "../ChatView.logic";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
-import { refusedUpdateReason, serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
+import { refusedUpdateReason, serverUpdateFailureText } from "@fihriya/client-runtime/state/server";
 import {
   ServerUpdateAction,
   ServerUpdateErrorText,
@@ -162,7 +162,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
   const versionMismatchServerLabel =
     versionMismatchServerName !== null
       ? gt`${{ environment: versionMismatchServerName }} server`
-      : gt({ context: "noun, the T3 Code server" })`server`;
+      : gt({ context: "noun, the Fihriya server" })`server`;
   const serverUpdateEnvironmentId = activeThreadEnvironmentId;
   const versionMismatchSelfUpdate = resolveServerSelfUpdateCapability(serverConfig);
   const versionMismatchInstallation = serverConfig?.environment.capabilities.serverInstallation;
@@ -219,7 +219,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         title: awaitingApproval
           ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is waiting to approve this device`
           : signInMissing
-            ? gt`T3 Connect sign-in did not load`
+            ? gt`Fihriya Connect sign-in did not load`
             : environmentReconnecting
               ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is reconnecting`
               : gt`${{ environment: activeEnvironmentUnavailableState.label }} is offline`,

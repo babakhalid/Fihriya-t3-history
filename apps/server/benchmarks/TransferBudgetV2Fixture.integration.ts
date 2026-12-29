@@ -1,4 +1,4 @@
-import type { ApplicationProjectEvent } from "@t3tools/contracts/applicationEvent";
+import type { ApplicationProjectEvent } from "@fihriya/contracts/applicationEvent";
 import {
   CheckpointId,
   CheckpointRef,
@@ -14,13 +14,13 @@ import {
   RunId,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts/baseSchemas";
-import type { RepositoryIdentity } from "@t3tools/contracts/environment";
+} from "@fihriya/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@fihriya/contracts/environment";
 import type {
   OrchestrationV2DomainEvent,
   OrchestrationV2TurnItem,
-} from "@t3tools/contracts/orchestrationV2";
-import { ProviderInstanceId, type ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+} from "@fihriya/contracts/orchestrationV2";
+import { ProviderInstanceId, type ProviderDriverKind } from "@fihriya/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import {
   diagnosticOutput,
@@ -811,7 +811,7 @@ export function staleTodoListThreadBatches(
           ordinalWithinScope: index + 1,
           appRunOrdinal: index + 1,
           ref: CheckpointRef.make(
-            `refs/t3/orchestration-v2/checkpoints/stale-todo-lists/ordinal/${index + 1}`,
+            `refs/fihriya/orchestration-v2/checkpoints/stale-todo-lists/ordinal/${index + 1}`,
           ),
           status: "ready",
           files: Array.from({ length: 12 }, (_, file) => ({
@@ -842,13 +842,13 @@ export function staleTodoListThreadBatches(
 
 const FLEET_PROJECT_ID = ProjectId.make("transfer-project");
 export const FLEET_PROJECT_IDENTITY: RepositoryIdentity = {
-  canonicalKey: "github.com/t3/transfer-budget",
+  canonicalKey: "github.com/fihriya/transfer-budget",
   locator: {
     source: "git-remote",
     remoteName: "origin",
-    remoteUrl: "git@github.com:t3/transfer-budget.git",
+    remoteUrl: "git@github.com:fihriya/transfer-budget.git",
   },
-  owner: "t3",
+  owner: "fihriya",
   name: "transfer-budget",
 };
 

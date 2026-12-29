@@ -38,22 +38,13 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
     readonly isDevelopment: boolean;
     readonly platform: NodeJS.Platform;
   }) {
-    const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     if (input.isDevelopment && input.userDataDirectoryOverride !== undefined) {
       return path.resolve(input.userDataDirectoryOverride);
     }
-    // Its own profile: an installed T3 Code keeps its settings and saved sign-ins to itself.
+    // Its own profile: an upstream app keeps its settings and saved sign-ins to itself.
     if (!input.isDevelopment) return path.join(input.appDataDirectory, "fihriya");
-    const legacyPath = path.join(input.appDataDirectory, "T3 Code (Dev)");
-    const hasLegacy = yield* fs
-      .exists(legacyPath)
-      .pipe(
-        Effect.mapError((cause) =>
-          DesktopUserDataInitializationError.fromFileSystem(cause, "inspect", legacyPath),
-        ),
-      );
-    return hasLegacy ? legacyPath : path.join(input.appDataDirectory, "t3code-dev");
+    return path.join(input.appDataDirectory, "fihriya-dev");
   },
 );
 

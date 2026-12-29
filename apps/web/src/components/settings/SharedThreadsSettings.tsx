@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { scopeThreadRef } from "@fihriya/client-runtime/environment";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import { Link } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 

@@ -1,6 +1,6 @@
-import type { PullRequestOmittedFileStat } from "@t3tools/contracts/pullRequest";
-import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
-import { parseDiffFilePaths } from "@t3tools/source-control-core/server/diffFileRevisions";
+import type { PullRequestOmittedFileStat } from "@fihriya/contracts/pullRequest";
+import { writeFileStringAtomically } from "@fihriya/shared/atomicWrite";
+import { parseDiffFilePaths } from "@fihriya/source-control-core/server/diffFileRevisions";
 import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -85,7 +85,7 @@ const removeOldPatches = Effect.fn("PullRequestsToolkit.removeOldPatches")(funct
 
 /**
  * Saves a patch where the agent's own tools can read it. The folder is inside `attachmentsDir`
- * because that is the folder outside the workspace that T3 already lets Claude and Antigravity read
+ * because that is the folder outside the workspace that Fihriya already lets Claude and Antigravity read
  * without an approval; attachment URLs only resolve files directly in it, so none reaches a patch.
  */
 export const savePatch = Effect.fn("PullRequestsToolkit.savePatch")(function* (

@@ -1,5 +1,5 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import { LAYOUT_FILE, looks, PaperLayout } from "@t3tools/shared/paperLayout";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import { LAYOUT_FILE, looks, PaperLayout } from "@fihriya/shared/paperLayout";
 import { T } from "gt-react";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

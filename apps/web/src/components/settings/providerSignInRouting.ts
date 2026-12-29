@@ -1,6 +1,6 @@
-import type { PreparedConnection } from "@t3tools/client-runtime/connection";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { isLoopbackHost } from "@t3tools/shared/preview";
+import type { PreparedConnection } from "@fihriya/client-runtime/connection";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import { isLoopbackHost } from "@fihriya/shared/preview";
 
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { environmentPresentations } from "../../state/presentation";

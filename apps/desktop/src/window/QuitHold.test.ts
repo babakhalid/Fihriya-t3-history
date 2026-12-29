@@ -6,8 +6,8 @@ import {
   QUIT_HOLD_DURATION_MS,
 } from "./QuitHold.ts";
 import type { QuitHoldKeyInput } from "./QuitHold.ts";
-import type { QuitShortcutHintEvent } from "@t3tools/contracts/ipc";
-import type { QuitConfirmationMode } from "@t3tools/contracts/settings";
+import type { QuitShortcutHintEvent } from "@fihriya/contracts/ipc";
+import type { QuitConfirmationMode } from "@fihriya/contracts/settings";
 
 function makeInput(overrides: Partial<QuitHoldKeyInput>): QuitHoldKeyInput {
   return {

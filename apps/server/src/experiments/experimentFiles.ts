@@ -1,5 +1,5 @@
 // What an experiment looks like in the paper's folder, without any reading or writing.
-import type { ExperimentPlan } from "@t3tools/contracts/experiment";
+import type { ExperimentPlan } from "@fihriya/contracts/experiment";
 
 export const toJson = (value: unknown) => JSON.stringify(value);
 

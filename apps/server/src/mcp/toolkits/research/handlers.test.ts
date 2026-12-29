@@ -1,8 +1,8 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { WorkflowRun, WorkflowStep } from "@t3tools/contracts/workflow";
+import { EnvironmentId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import type { WorkflowRun, WorkflowStep } from "@fihriya/contracts/workflow";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";

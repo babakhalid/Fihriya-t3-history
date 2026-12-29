@@ -1,11 +1,11 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { VcsListRefsResult } from "@t3tools/contracts/git";
-import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts/ipc";
+import type { EnvironmentId, ThreadId } from "@fihriya/contracts/baseSchemas";
+import type { VcsListRefsResult } from "@fihriya/contracts/git";
+import type { DesktopSshEnvironmentTarget } from "@fihriya/contracts/ipc";
 import type {
   OrchestrationV2ShellSnapshot,
   OrchestrationV2ThreadDetailSnapshot,
-} from "@t3tools/contracts/orchestrationV2";
-import type { ServerConfig } from "@t3tools/contracts/server";
+} from "@fihriya/contracts/orchestrationV2";
+import type { ServerConfig } from "@fihriya/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

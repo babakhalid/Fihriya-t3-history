@@ -2,13 +2,13 @@ import {
   AuthProvidersManageScope,
   sessionGrantsScope,
   type SessionGrantInput,
-} from "@t3tools/contracts/auth";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+} from "@fihriya/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
 import {
   isManagedDriverAllowed,
   isManagedSettingPath,
   type ManagedPolicySummary,
-} from "@t3tools/contracts/managedPolicy";
+} from "@fihriya/contracts/managedPolicy";
 import {
   defaultInstanceIdForDriver,
   ProviderDriverKind,
@@ -16,9 +16,9 @@ import {
   type ProviderInstanceConfig,
   type ProviderInstanceEnvironmentVariable,
   type ProviderInstanceMutation,
-} from "@t3tools/contracts/providerInstance";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { ServerConfig, ServerProvider } from "@t3tools/contracts/server";
+} from "@fihriya/contracts/providerInstance";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
+import type { ServerConfig, ServerProvider } from "@fihriya/contracts/server";
 import {
   DEFAULT_SERVER_SETTINGS,
   disallowedProviderMessage,
@@ -28,8 +28,8 @@ import {
   type ProjectSettingsOverrides,
   type ServerSettings,
   type ServerSettingsPatch,
-} from "@t3tools/contracts/settings";
-import type { ProviderSignInKey } from "@t3tools/provider-core/client";
+} from "@fihriya/contracts/settings";
+import type { ProviderSignInKey } from "@fihriya/provider-core/client";
 import { mSource, msg, type M } from "gt-i18n";
 
 import {
@@ -555,7 +555,7 @@ export function settleProviderInstanceSave(
     ? {
         saved: false,
         error: resolve(
-          msg("This environment does not support this setting. Update T3 Code on it."),
+          msg("This environment does not support this setting. Update Fihriya on it."),
         ),
       }
     : { saved: true, instance };
@@ -693,7 +693,7 @@ export function describeProviderInstance(
             msg`The selected project has no checkout on ${{ environment: config.environment.label }}.`,
           )
         : enablement.projectDenial === "unsupported"
-          ? resolve(msg("This environment does not support this setting. Update T3 Code on it."))
+          ? resolve(msg("This environment does not support this setting. Update Fihriya on it."))
           : enablement.mixed
             ? resolve(msg("On in some of this project's checkouts, off in others."))
             : enablement.overridden
@@ -709,7 +709,7 @@ export function describeProviderInstance(
       isManagedSettingPath(managedPolicy, `providerInstances.${instanceId}`)
         ? resolve(msg`Managed by ${{ organization: managedPolicy.organization }}.`)
         : undefined,
-    /** A managed Codex runtime takes its path and home from T3 Code, so it has no fields. */
+    /** A managed Codex runtime takes its path and home from Fihriya, so it has no fields. */
     configFields:
       definition === undefined ||
       (driver === "codex" && readCodexSetupMode(instance.config) === "managed")

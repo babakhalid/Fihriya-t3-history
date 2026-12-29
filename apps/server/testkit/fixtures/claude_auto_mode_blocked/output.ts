@@ -1,6 +1,6 @@
 import { assert } from "@effect/vitest";
-import type { ProviderReplayTranscript } from "@t3tools/contracts/orchestrationV2";
-import { subagentResultForRun } from "@t3tools/provider-core/server/subagentProjection";
+import type { ProviderReplayTranscript } from "@fihriya/contracts/orchestrationV2";
+import { subagentResultForRun } from "@fihriya/provider-core/server/subagentProjection";
 
 import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
 import {

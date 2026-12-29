@@ -1,6 +1,6 @@
-import { TrimmedString } from "@t3tools/contracts/baseSchemas";
-import { CustomModelSetting } from "@t3tools/contracts/model";
-import { makeProviderSettingsSchema } from "@t3tools/contracts/settings";
+import { TrimmedString } from "@fihriya/contracts/baseSchemas";
+import { CustomModelSetting } from "@fihriya/contracts/model";
+import { makeProviderSettingsSchema } from "@fihriya/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

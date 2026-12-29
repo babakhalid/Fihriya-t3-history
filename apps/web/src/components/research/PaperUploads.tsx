@@ -1,5 +1,5 @@
-import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { formatAttachmentSize } from "@fihriya/client-runtime/state/attachments";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import { T, useGT, useMessages } from "gt-react";
 import { RotateCwIcon, UploadIcon, XIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";

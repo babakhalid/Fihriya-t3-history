@@ -2,8 +2,8 @@ import {
   detectComposerTrigger,
   isLineReferenceQuery,
   type ComposerTrigger,
-} from "@t3tools/shared/composerTrigger";
-import { foldSearchText } from "@t3tools/shared/path";
+} from "@fihriya/shared/composerTrigger";
+import { foldSearchText } from "@fihriya/shared/path";
 import { composerModelMentionMatcher } from "../composerModelMentions.ts";
 
 export interface ComposerTriggerSnapshot {

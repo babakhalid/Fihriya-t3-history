@@ -3,7 +3,7 @@ import {
   type AccessEnvironment,
   permissionRows,
   permissionsSummary,
-} from "@t3tools/client-runtime/access-matrix";
+} from "@fihriya/client-runtime/access-matrix";
 import {
   ACCESS_SETTINGS,
   type AccessSettingId,
@@ -15,16 +15,16 @@ import {
   isAccessSettingSaving,
   tunnelOffQuestion,
   tunnelProblems,
-} from "@t3tools/client-runtime/access-settings";
+} from "@fihriya/client-runtime/access-settings";
 import {
   environmentWriteFailure,
   matrixState,
   matrixStateLabel,
-} from "@t3tools/client-runtime/environment-matrix";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { managedRelaySessionAtom } from "@t3tools/client-runtime/relay";
-import { scopedSwitch } from "@t3tools/client-runtime/scoped-switch";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+} from "@fihriya/client-runtime/environment-matrix";
+import { errorDisplayMessage } from "@fihriya/client-runtime/errors";
+import { managedRelaySessionAtom } from "@fihriya/client-runtime/relay";
+import { scopedSwitch } from "@fihriya/client-runtime/scoped-switch";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
@@ -38,7 +38,7 @@ import { environmentPresentations } from "../../state/presentation";
 import { relayEnvironmentDiscovery } from "../../state/relay";
 import { serverEnvironment } from "../../state/server";
 import { environmentSession } from "../../state/session";
-import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
+import { useFihriyaConnectAuthPrompt } from "../clerk/useFihriyaConnectAuthPrompt";
 import { textDirection } from "../../textDirection";
 import { Button } from "../ui/button";
 import {
@@ -84,7 +84,7 @@ const {
   onTunnelsChanged: refreshManagedTunnelUsage,
 });
 
-/** One environment's part in the access settings, for its own T3 Connect row. */
+/** One environment's part in the access settings, for its own Fihriya Connect row. */
 export function useAccessSettingsEnvironment(environmentId: EnvironmentId) {
   return useAtomValue(settingsAtom).find(
     ({ environment }) => environment.environmentId === environmentId,
@@ -93,7 +93,7 @@ export function useAccessSettingsEnvironment(environmentId: EnvironmentId) {
 
 const SEARCH_IDS = {
   approval: "connect-device-approval",
-  tunnel: "t3-connect",
+  tunnel: "fihriya-connect",
   preview: "preview-tunnel",
   activity: "publish-agent-activity",
   webhooks: "hold-webhooks-while-offline",
@@ -111,10 +111,10 @@ export function AccessSettingsSection() {
   const environments = settings.map(({ environment }) => environment);
   const summary = permissionsSummary(environments);
   const descriptions: Record<AccessSettingId, string> = {
-    approval: gt`Devices that sign in to your T3 Connect account wait until someone already connected approves them.`,
-    tunnel: gt`Makes environments available to your other devices through T3 Connect.`,
+    approval: gt`Devices that sign in to your Fihriya Connect account wait until someone already connected approves them.`,
+    tunnel: gt`Makes environments available to your other devices through Fihriya Connect.`,
     preview: gt`Lets other devices open an environment's local servers. Off: browser tabs stream from it instead.`,
-    activity: gt`Sends activity to mobile notifications and Live Activities. Works without T3 Connect.`,
+    activity: gt`Sends activity to mobile notifications and Live Activities. Works without Fihriya Connect.`,
     webhooks: gt`Keeps webhook requests for up to 24 hours while an environment is offline, then delivers them.`,
   };
   return (
@@ -173,7 +173,7 @@ export function AccessSettingsSection() {
             linkFailure === null ? null : (
               <SettingsRow
                 key={environmentId}
-                title={gt`Couldn't check T3 Connect`}
+                title={gt`Couldn't check Fihriya Connect`}
                 description={label}
                 status={
                   <span className="block text-destructive">
@@ -220,9 +220,9 @@ export function AccessSettingsSection() {
   );
 }
 
-/** On its own, because a build without T3 Connect has no account provider to ask. */
+/** On its own, because a build without Fihriya Connect has no account provider to ask. */
 function SignInButton() {
-  const { openAuthPrompt } = useT3ConnectAuthPrompt();
+  const { openAuthPrompt } = useFihriyaConnectAuthPrompt();
   return (
     <Button size="sm" variant="outline" onClick={openAuthPrompt}>
       <T>Sign in</T>

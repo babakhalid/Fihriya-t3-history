@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import { ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ExperimentPlan } from "@t3tools/contracts/experiment";
+import { ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ExperimentPlan } from "@fihriya/contracts/experiment";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

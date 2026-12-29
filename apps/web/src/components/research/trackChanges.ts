@@ -1,5 +1,5 @@
-import { readPaperDocument } from "@t3tools/client-runtime/paper-document";
-import type { ResearchVersion } from "@t3tools/contracts/research";
+import { readPaperDocument } from "@fihriya/client-runtime/paper-document";
+import type { ResearchVersion } from "@fihriya/contracts/research";
 import { diffArrays } from "diff";
 
 /** A stretch of the paper: as it was, new, gone, or with changed words marked inside. */

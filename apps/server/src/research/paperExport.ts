@@ -1,7 +1,7 @@
 // A paper as a Word or PDF file. Pandoc reads the Markdown; the app's own browser prints the PDF.
-import { type ResearchExportFormat, ResearchError } from "@t3tools/contracts/research";
-import { styleDocx } from "@t3tools/shared/paperDocx";
-import { LAYOUT_FILE, looks, PaperLayout } from "@t3tools/shared/paperLayout";
+import { type ResearchExportFormat, ResearchError } from "@fihriya/contracts/research";
+import { styleDocx } from "@fihriya/shared/paperDocx";
+import { LAYOUT_FILE, looks, PaperLayout } from "@fihriya/shared/paperLayout";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";

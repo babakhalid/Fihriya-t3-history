@@ -1,15 +1,15 @@
 // The experiments of a paper: a plan an agent proposes, the researcher's approval, and its runs.
 // The plan, code, log and results are files in the paper's folder. The approval is kept outside it,
 // where the agents do not write.
-import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectId } from "@fihriya/contracts/baseSchemas";
 import {
   type Experiment,
   ExperimentPlan,
   ExperimentRun,
   type ComputeId,
-} from "@t3tools/contracts/experiment";
-import { ResearchError } from "@t3tools/contracts/research";
-import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
+} from "@fihriya/contracts/experiment";
+import { ResearchError } from "@fihriya/contracts/research";
+import { writeFileStringAtomically } from "@fihriya/shared/atomicWrite";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -116,7 +116,7 @@ export class Experiments extends Context.Service<
     /** Waits until the experiment is not running, or for this long. */
     readonly settled: (input: Ref, seconds: number) => Effect.Effect<void>;
   }
->()("t3/experiments/Experiments") {}
+>()("fihriya/experiments/Experiments") {}
 
 const make = Effect.gen(function* () {
   const { stateDir } = yield* ServerConfig.ServerConfig;

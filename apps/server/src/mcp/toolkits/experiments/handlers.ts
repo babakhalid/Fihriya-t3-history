@@ -1,6 +1,6 @@
-import type { ProjectId } from "@t3tools/contracts/baseSchemas";
-import { type Experiment, ExperimentPlan } from "@t3tools/contracts/experiment";
-import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type { ProjectId } from "@fihriya/contracts/baseSchemas";
+import { type Experiment, ExperimentPlan } from "@fihriya/contracts/experiment";
+import { OrchestratorMcpFailure } from "@fihriya/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import type * as Tool from "effect/ai/Tool";

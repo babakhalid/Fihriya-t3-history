@@ -1,15 +1,15 @@
-import type { RepositoryIdentity } from "@t3tools/contracts/environment";
+import type { RepositoryIdentity } from "@fihriya/contracts/environment";
 import {
   IssueTrackerKind,
   issueTrackerBindingScopes,
   type IssueRef,
   type IssueTrackerConnectionList,
-} from "@t3tools/contracts/issue";
+} from "@fihriya/contracts/issue";
 import {
   LINEAR_HOST,
   LINEAR_KIND,
   parseLinearIssueUrl,
-} from "@t3tools/issue-tracker-linear/shared/issueUrl";
+} from "@fihriya/issue-tracker-linear/shared/issueUrl";
 
 import { sourceControlClients } from "./sourceControlClients.ts";
 import type { EnvironmentProject } from "./state/shell.ts";

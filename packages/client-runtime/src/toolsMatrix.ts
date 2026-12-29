@@ -6,18 +6,18 @@ import {
   type McpServerTransport,
   mcpServerTransportSummary,
   suggestMcpServerName,
-} from "@t3tools/contracts/agentTools";
+} from "@fihriya/contracts/agentTools";
 import {
   type AuthSessionState,
   AuthSettingsWriteScope,
   sessionGrantsScope,
-} from "@t3tools/contracts/auth";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import { type ManagedPolicySummary, isManagedSettingPath } from "@t3tools/contracts/managedPolicy";
-import type { McpGatewayServer, McpGatewayServers } from "@t3tools/contracts/provider";
-import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
-import type { ServerSettings } from "@t3tools/contracts/settings";
-import { isAgentMcpServerOff, isT3McpServer } from "@t3tools/shared/agentTools";
+} from "@fihriya/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import { type ManagedPolicySummary, isManagedSettingPath } from "@fihriya/contracts/managedPolicy";
+import type { McpGatewayServer, McpGatewayServers } from "@fihriya/contracts/provider";
+import { resolveEnvironmentMachineKind } from "@fihriya/contracts/server";
+import type { ServerSettings } from "@fihriya/contracts/settings";
+import { isAgentMcpServerOff, isFihriyaMcpServer } from "@fihriya/shared/agentTools";
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -54,7 +54,7 @@ import {
   type EnvironmentMcpFailures,
   GATEWAY_OFF_MESSAGES,
   gatewayOffImpact,
-  isAgentMcpServerInT3,
+  isAgentMcpServerInFihriya,
   type McpServerCommands,
   type McpServerFailure,
   mcpServerNote,
@@ -217,7 +217,7 @@ export function toolsEnvironmentsInScope(
 export interface ToolCell {
   readonly environment: ToolsEnvironment;
   readonly state: MatrixState;
-  /** T3's own config for it. Absent where only agents have it, or nobody. */
+  /** Fihriya's own config for it. Absent where only agents have it, or nobody. */
   readonly config: McpServerConfig | undefined;
   readonly gateway: McpGatewayServer | undefined;
   readonly project: { readonly id: ProjectId; readonly workspaceRoot: string } | undefined;
@@ -247,7 +247,7 @@ export interface ToolRow extends MatrixRow {
 }
 
 const isServerName = Schema.is(McpServerName);
-/** Agents name servers more freely than T3, which adds "Linear Docs" as "linear-docs". */
+/** Agents name servers more freely than Fihriya, which adds "Linear Docs" as "linear-docs". */
 const sharedName = (name: string) =>
   isServerName(name) ? name : suggestMcpServerName(name, new Set());
 const projectRowKey = (groupKey: string, name: string) => JSON.stringify([groupKey, name]);
@@ -674,7 +674,7 @@ const scopeLock = (projectSelected: boolean): ToolLock | null =>
     ? msg("These servers apply to the whole environment. Select All projects to change them.")
     : null;
 
-/** Why T3's config for this cell can't be changed, or null when it can. */
+/** Why Fihriya's config for this cell can't be changed, or null when it can. */
 function toolCellLock(
   { environment, project }: ToolCell,
   name: string,
@@ -740,12 +740,12 @@ const agentLock = (environment: ToolsEnvironment, projectSelected: boolean): Too
   managedLock(environment, "disabledAgentMcpServers");
 
 /**
- * Whether T3 can keep agents from loading their own copy. Only Claude, Codex and Copilot sessions
+ * Whether Fihriya can keep agents from loading their own copy. Only Claude, Codex and Copilot sessions
  * apply the switch, and Codex splits config keys on every dot, so it can't name a server with one.
  */
 const canTurnCopyOff = ({ settings }: ToolsEnvironment, copy: AgentMcpServer) =>
   settings !== null &&
-  !isT3McpServer(settings, copy.name) &&
+  !isFihriyaMcpServer(settings, copy.name) &&
   copy.sources.some(
     ({ driver }) =>
       driver === "claudeAgent" ||
@@ -777,14 +777,14 @@ export interface ToolCellActions {
   readonly lock: ToolLock | null;
 }
 
-/** Agents' own copy that differs from the server T3 runs by its name, to add under another one. */
+/** Agents' own copy that differs from the server Fihriya runs by its name, to add under another one. */
 export function toolCopySource({ environment, copies, config }: ToolCell): ToolAddSource | null {
   const configs = environment.settings?.mcpServers ?? {};
   const copy =
     config === undefined
       ? undefined
       : copies.find(
-          (entry) => entry.transport !== undefined && !isAgentMcpServerInT3(entry, configs),
+          (entry) => entry.transport !== undefined && !isAgentMcpServerInFihriya(entry, configs),
         );
   return copy === undefined
     ? null
@@ -872,7 +872,7 @@ export function toolActionLabel(
   { environment, config }: ToolCell,
   named: boolean,
 ): string | Msg {
-  // Next to T3's own server, "Turn off" alone would read as that one's switch.
+  // Next to Fihriya's own server, "Turn off" alone would read as that one's switch.
   if (config !== undefined && action === "agent-on") return msg("Turn on the agents' own copy");
   if (config !== undefined && action === "agent-off") return msg("Turn off the agents' own copy");
   switch (action) {
@@ -884,7 +884,7 @@ export function toolActionLabel(
     case "recheck":
       return msg("Check again");
     case "add":
-      return msg({ context: "verb, adds an agent's MCP server to T3 Code" })`Add`;
+      return msg({ context: "verb, adds an agent's MCP server to Fihriya" })`Add`;
     case "add-copy":
       return msg("Add the agents' own copy");
     case "turn-on":
@@ -1033,7 +1033,7 @@ export const toolRemovalClearsRow = (row: ToolRow, removed: ReadonlyArray<ToolCe
     // The server drops the failures of a config that's removed, but not an agent's own.
     if (failures.some(({ definedBy }) => definedBy === "agent")) return false;
     if (project !== undefined || environment.settings === null) return true;
-    // `agentNamesOff` leaves out a name for as long as T3 has a server by it.
+    // `agentNamesOff` leaves out a name for as long as Fihriya has a server by it.
     const { [row.name]: _removed, ...mcpServers } = environment.settings.mcpServers;
     return !isAgentMcpServerOff({ ...environment.settings, mcpServers }, row.name);
   });
@@ -1064,10 +1064,10 @@ export function toolRemovalCopy(
             environments: labels(cells.map((cell) => cell.environment)),
           }}`,
         ]
-      : [msg("Agents stop getting it from T3 Code.")]),
+      : [msg("Agents stop getting it from Fihriya.")]),
     ...(kept.length > 0 ? [msg`It stays on: ${{ environments: labels(kept) }}`] : []),
     ...(cells.some((cell) => cell.config?.transport.type === "http")
-      ? [msg("T3 Code signs out unless another configuration uses this sign-in.")]
+      ? [msg("Fihriya signs out unless another configuration uses this sign-in.")]
       : []),
   ];
 }
@@ -1077,7 +1077,7 @@ export type ToolAddSource = Exclude<McpServerFormMode, { kind: "add" | "edit" }>
 
 /**
  * What to add on these environments: a copy their own agents have, else what another environment
- * runs, else a copy found elsewhere. Null when T3 can't run any of them.
+ * runs, else a copy found elsewhere. Null when Fihriya can't run any of them.
  */
 export function toolAddSource(
   row: ToolRow,
@@ -1271,12 +1271,12 @@ export interface ToolAgent {
   readonly driver: string;
   readonly label: string;
   readonly environments: ReadonlyArray<ToolsEnvironment>;
-  /** T3 can't run any of its copies: they use SSE. */
+  /** Fihriya can't run any of its copies: they use SSE. */
   readonly unsupported: boolean;
 }
 
 /**
- * The agents with a copy in their own config, once each. An environment where T3 already has the
+ * The agents with a copy in their own config, once each. An environment where Fihriya already has the
  * server doesn't count, since its agents get that one.
  */
 export function toolAgents(row: ToolRow): ReadonlyArray<ToolAgent> {
@@ -1323,7 +1323,7 @@ export const toolAgentWhere = ({ environments }: ToolAgent): string | Msg =>
 
 /** What the agents section explains: turning a copy off only where the page offers it. */
 export const toolAgentsCopy = (row: ToolRow, projectSelected: boolean): ReadonlyArray<string> => [
-  msg("These are in the agents' own configs, which T3 Code never changes."),
+  msg("These are in the agents' own configs, which Fihriya never changes."),
   ...(row.cells.some(
     (cell) =>
       cell.config === undefined &&

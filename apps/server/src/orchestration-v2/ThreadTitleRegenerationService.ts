@@ -1,19 +1,19 @@
-import { graphemePrefix } from "@t3tools/shared/graphemes";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { isAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
+import { graphemePrefix } from "@fihriya/shared/graphemes";
+import { resolveProjectSettings } from "@fihriya/shared/projectSettings";
+import { isAttachmentOnlyBootstrapPrompt } from "@fihriya/shared/composerContextReferences";
 import {
   CommandId,
   type MessageId,
   type RunId,
   type ThreadId,
-} from "@t3tools/contracts/baseSchemas";
-import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
-import { TextGenerationError } from "@t3tools/contracts/git";
+} from "@fihriya/contracts/baseSchemas";
+import type { ChatAttachment } from "@fihriya/contracts/chatAttachment";
+import { TextGenerationError } from "@fihriya/contracts/git";
 import type {
   OrchestrationV2AppThread,
   OrchestrationV2ConversationMessage,
-} from "@t3tools/contracts/orchestrationV2";
-import type { ServerSettingsError } from "@t3tools/contracts/settings";
+} from "@fihriya/contracts/orchestrationV2";
+import type { ServerSettingsError } from "@fihriya/contracts/settings";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -31,8 +31,8 @@ import * as ProjectStore from "./ProjectStore.ts";
 import { forkInheritedRunOrdinals, ProjectionStoreThreadNotFoundError } from "./ProjectionStore.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 
-import { formatThreadTitleContext } from "@t3tools/provider-core/server/threadTitleContext";
-import { timeoutResponse } from "@t3tools/provider-core/server/textGenerationOperations";
+import { formatThreadTitleContext } from "@fihriya/provider-core/server/threadTitleContext";
+import { timeoutResponse } from "@fihriya/provider-core/server/textGenerationOperations";
 
 export class ThreadTitleRegenerationService extends Context.Service<
   ThreadTitleRegenerationService,
@@ -51,7 +51,7 @@ export class ThreadTitleRegenerationService extends Context.Service<
       | ThreadManagementService.ThreadManagementProviderInstanceDisabledError
     >;
   }
->()("t3/orchestration-v2/ThreadTitleRegenerationService") {}
+>()("fihriya/orchestration-v2/ThreadTitleRegenerationService") {}
 
 type Outcome =
   | { readonly status: "renamed"; readonly title: string }

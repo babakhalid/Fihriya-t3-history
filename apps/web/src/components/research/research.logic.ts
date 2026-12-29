@@ -3,13 +3,13 @@ import {
   type ResearchRole,
   type ResearchTeam,
   researchRunTag,
-} from "@t3tools/contracts/research";
-import { sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { WorkflowRun, WorkflowStep } from "@t3tools/contracts/workflow";
+} from "@fihriya/contracts/research";
+import { sideThreadKindOf } from "@fihriya/client-runtime/side-thread";
+import type { EnvironmentThreadShell } from "@fihriya/client-runtime/state/shell";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { OrchestrationV2ThreadProjection } from "@fihriya/contracts/orchestrationV2";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
+import type { WorkflowRun, WorkflowStep } from "@fihriya/contracts/workflow";
 
 export type RoleStatus = "idle" | "working" | "done" | "failed" | "stopped";
 
@@ -42,7 +42,7 @@ const textField = (value: unknown, name: string) => {
   return typeof found === "string" ? found : null;
 };
 
-/** T3 cuts a long result and hands over the start of its JSON as text, which has the verdict first. */
+/** Fihriya cuts a long result and hands over the start of its JSON as text, which has the verdict first. */
 const verdictOf = (review: unknown) => {
   const found =
     typeof review === "string"

@@ -1,6 +1,6 @@
-import type { ProjectId } from "@t3tools/contracts/baseSchemas";
-import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
-import { type ResearchTasks, researchRunTag } from "@t3tools/contracts/research";
+import type { ProjectId } from "@fihriya/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@fihriya/contracts/orchestratorMcp";
+import { type ResearchTasks, researchRunTag } from "@fihriya/contracts/research";
 import * as Effect from "effect/Effect";
 
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";

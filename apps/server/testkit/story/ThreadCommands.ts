@@ -7,9 +7,9 @@ import {
   IsoDateTime,
   RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts/baseSchemas";
-import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+} from "@fihriya/contracts/baseSchemas";
+import type { ChatAttachment } from "@fihriya/contracts/chatAttachment";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
 import type {
   OrchestrationV2Command,
   OrchestrationV2LinkedSender,
@@ -19,14 +19,14 @@ import type {
   OrchestrationV2ServerCommand,
   OrchestrationV2StoredEvent,
   OrchestrationV2ThreadProjection,
-} from "@t3tools/contracts/orchestrationV2";
+} from "@fihriya/contracts/orchestrationV2";
 import type {
   ProviderApprovalDecision,
   ProviderInteractionMode,
   ProviderUserInputAnswers,
   RuntimeMode,
-} from "@t3tools/contracts/providerPolicy";
-import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+} from "@fihriya/contracts/providerPolicy";
+import { ProviderDriverKind } from "@fihriya/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
@@ -693,10 +693,13 @@ export const Thread = {
         commandId: ctx.nextCommandId("watch-pr"),
         threadId: tid,
         host: "github.com",
-        repository: "pingdotgg/t3code",
+        repository: "babakhalid/recursive_research",
         number,
         watching: true,
-        link: { url: `https://github.com/pingdotgg/t3code/pull/${number}`, source: "agent" },
+        link: {
+          url: `https://github.com/babakhalid/recursive_research/pull/${number}`,
+          source: "agent",
+        },
       }),
   }),
 
@@ -710,10 +713,13 @@ export const Thread = {
         commandId: ctx.nextCommandId("unwatch-pr"),
         threadId: tid,
         host: "github.com",
-        repository: "pingdotgg/t3code",
+        repository: "babakhalid/recursive_research",
         number,
         watching: false,
-        link: { url: `https://github.com/pingdotgg/t3code/pull/${number}`, source: "agent" },
+        link: {
+          url: `https://github.com/babakhalid/recursive_research/pull/${number}`,
+          source: "agent",
+        },
       }),
   }),
 

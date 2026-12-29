@@ -1,4 +1,4 @@
-import { recognizeRemoteWith } from "@t3tools/source-control-core/shared/definition";
+import { recognizeRemoteWith } from "@fihriya/source-control-core/shared/definition";
 import { describe, expect, it } from "vite-plus/test";
 
 import { canonicalizePullRequestUrl, definition, parsePullRequestUrl } from "./definition.ts";
@@ -85,11 +85,17 @@ describe("GitCafe repository page URLs", () => {
 
   it("reads repository URLs from commits, releases and list pages but not reserved paths", () => {
     for (const [pageUrl, expected] of [
-      ["https://git.cafe/pingdotgg/t3code/commits/main", "https://git.cafe/pingdotgg/t3code"],
-      ["https://git.cafe/pingdotgg/t3code/releases", "https://git.cafe/pingdotgg/t3code"],
       [
-        "https://alice:tok@staging.git.cafe:8443/pingdotgg/t3code/pulls/?state=open#top",
-        "https://alice:tok@staging.git.cafe:8443/pingdotgg/t3code",
+        "https://git.cafe/babakhalid/recursive_research/commits/main",
+        "https://git.cafe/babakhalid/recursive_research",
+      ],
+      [
+        "https://git.cafe/babakhalid/recursive_research/releases",
+        "https://git.cafe/babakhalid/recursive_research",
+      ],
+      [
+        "https://alice:tok@staging.git.cafe:8443/babakhalid/recursive_research/pulls/?state=open#top",
+        "https://alice:tok@staging.git.cafe:8443/babakhalid/recursive_research",
       ],
     ] as const) {
       expect(repositoryUrl(pageUrl), pageUrl).toBe(expected);

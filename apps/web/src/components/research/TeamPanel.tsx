@@ -1,9 +1,9 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import { ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ResearchPaperListing, ResearchRole, ResearchTeam } from "@t3tools/contracts/research";
-import type { WorkflowQuestion, WorkflowRun } from "@t3tools/contracts/workflow";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { readWorkflowQuestion } from "@t3tools/client-runtime/workflows";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import { ThreadId } from "@fihriya/contracts/baseSchemas";
+import type { ResearchPaperListing, ResearchRole, ResearchTeam } from "@fihriya/contracts/research";
+import type { WorkflowQuestion, WorkflowRun } from "@fihriya/contracts/workflow";
+import { squashAtomCommandFailure } from "@fihriya/client-runtime/state/runtime";
+import { readWorkflowQuestion } from "@fihriya/client-runtime/workflows";
 import { T, useGT, useMessages } from "gt-react";
 import { ChevronRightIcon, SquareIcon } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
@@ -18,7 +18,7 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentThread } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import ChatMarkdown from "../ChatMarkdown";
-import { T3Wordmark } from "../T3Wordmark";
+import { FihriyaWordmark } from "../FihriyaWordmark";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Radio, RadioGroup } from "../ui/radio-group";
@@ -332,7 +332,7 @@ export function Decision({
     >
       <div className="flex flex-col gap-3 p-5">
         <p className="flex items-center gap-2.5 text-xs text-muted-foreground tabular-nums">
-          <T3Wordmark aria-hidden className="h-3 w-auto text-foreground" />
+          <FihriyaWordmark aria-hidden className="h-3 w-auto text-foreground" />
           {round?.name}
           {findings ? (
             <>

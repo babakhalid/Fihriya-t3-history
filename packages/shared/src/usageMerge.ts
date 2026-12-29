@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId } from "@fihriya/contracts/baseSchemas";
 import {
   USAGE_MERGE_COMPATIBLE_SINCE,
   type UsageBucket,
@@ -7,7 +7,7 @@ import {
   type UsageSourceFingerprint,
   type UsageSummary,
   type UsageTokenTotals,
-} from "@t3tools/contracts/usage";
+} from "@fihriya/contracts/usage";
 
 export interface EnvironmentUsage {
   readonly environmentId: EnvironmentId;
@@ -344,13 +344,13 @@ export function isCompatibleUsageContractVersion(version: number, expected: numb
 
 interface ProviderSpend {
   readonly usd: number;
-  readonly t3Usd: number;
+  readonly fihriyaUsd: number;
 }
 
 /** What one computer's own history adds up to. Environments that read the same folder are one. */
 export interface ComputerUsage {
   readonly environmentIds: ReadonlyArray<EnvironmentId>;
-  /** Only providers whose history could be read, even if there was none, and the part T3 Code ran. */
+  /** Only providers whose history could be read, even if there was none, and the part Fihriya ran. */
   readonly spend: ReadonlyMap<UsageProviderKind, ProviderSpend>;
 }
 
@@ -377,8 +377,11 @@ export function usageByComputer(
     provider: UsageProviderKind,
     more: ProviderSpend,
   ) => {
-    const known = spend.get(provider) ?? { usd: 0, t3Usd: 0 };
-    spend.set(provider, { usd: known.usd + more.usd, t3Usd: known.t3Usd + more.t3Usd });
+    const known = spend.get(provider) ?? { usd: 0, fihriyaUsd: 0 };
+    spend.set(provider, {
+      usd: known.usd + more.usd,
+      fihriyaUsd: known.fihriyaUsd + more.fihriyaUsd,
+    });
   };
   for (const environment of current) {
     const read = environment.summary.sources.filter(({ status }) => status !== "failed");
@@ -391,7 +394,7 @@ export function usageByComputer(
         ),
       ),
       spend: new Map<UsageProviderKind, ProviderSpend>(
-        read.map(({ fingerprint }) => [fingerprint.provider, { usd: 0, t3Usd: 0 }]),
+        read.map(({ fingerprint }) => [fingerprint.provider, { usd: 0, fihriyaUsd: 0 }]),
       ),
     };
     const { buckets } = ownedContribution(
@@ -401,8 +404,8 @@ export function usageByComputer(
       sessionsByFingerprint,
       sourceKey,
     );
-    for (const { provider, costUsd, t3CostUsd = 0 } of buckets) {
-      add(computer.spend, provider, { usd: costUsd, t3Usd: t3CostUsd });
+    for (const { provider, costUsd, fihriyaCostUsd = 0 } of buckets) {
+      add(computer.spend, provider, { usd: costUsd, fihriyaUsd: fihriyaCostUsd });
     }
     const shared = computers.filter(({ folders }) =>
       [...folders].some((folder) => computer.folders.has(folder)),

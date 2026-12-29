@@ -7,11 +7,11 @@ import {
   ModelConnection,
   ModelConnectionsResult,
   type ModelSource,
-} from "@t3tools/contracts/experiment";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { ResearchError } from "@t3tools/contracts/research";
-import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@fihriya/contracts/experiment";
+import { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import { ResearchError } from "@fihriya/contracts/research";
+import { writeFileStringAtomically } from "@fihriya/shared/atomicWrite";
+import * as HostProcess from "@fihriya/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -76,7 +76,7 @@ export class ModelConnections extends Context.Service<
       ResearchError
     >;
   }
->()("t3/experiments/ModelConnections") {}
+>()("fihriya/experiments/ModelConnections") {}
 
 const make = Effect.gen(function* () {
   const { stateDir } = yield* ServerConfig.ServerConfig;

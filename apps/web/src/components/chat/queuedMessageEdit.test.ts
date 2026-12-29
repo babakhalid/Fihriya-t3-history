@@ -1,15 +1,15 @@
-import { EnvironmentId, MessageId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, MessageId, ThreadId, TurnItemId } from "@fihriya/contracts/baseSchemas";
 import {
   ComposerContextId,
   type ReviewCommentContextRecord,
-} from "@t3tools/contracts/composerContext";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+} from "@fihriya/contracts/composerContext";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import { scopeThreadRef } from "@fihriya/client-runtime/environment";
 import {
   environmentContextRecord,
   formatComposerContextReference,
   threadContextRecord,
-} from "@t3tools/shared/composerContextReferences";
+} from "@fihriya/shared/composerContextReferences";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import {
   composerTargetKey,

@@ -1,10 +1,10 @@
-import type { CustomModelSetting, ModelCapabilities } from "@t3tools/contracts/model";
-import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { CustomModelSetting, ModelCapabilities } from "@fihriya/contracts/model";
+import type { ModelSelection } from "@fihriya/contracts/modelSelection";
+import { ProviderDriverKind } from "@fihriya/contracts/providerInstance";
 import type {
   ServerProviderModel,
   ServerProviderUpdateRequiredModel,
-} from "@t3tools/contracts/server";
+} from "@fihriya/contracts/server";
 import type { ModelInfo as ClaudeModelInfo } from "@anthropic-ai/claude-agent-sdk";
 import * as Option from "effect/Option";
 import {
@@ -12,8 +12,8 @@ import {
   getProviderOptionCurrentValue,
   getProviderOptionDescriptors,
   readCustomModelEntries,
-} from "@t3tools/shared/model";
-import { compareSemverVersions } from "@t3tools/shared/semver";
+} from "@fihriya/shared/model";
+import { compareSemverVersions } from "@fihriya/shared/semver";
 
 import {
   type ClaudeCodeCompatibility,
@@ -21,7 +21,7 @@ import {
   decodeClaudeModelAdapter,
   decodeClaudeProfileAdapter,
 } from "./ClaudeModelManifest.ts";
-import * as ModelCatalog from "@t3tools/provider-core/server/ModelCatalog";
+import * as ModelCatalog from "@fihriya/provider-core/server/ModelCatalog";
 import { BUNDLED_MODEL_MANIFEST, resolveProviderCatalog } from "./ModelManifest.ts";
 
 const CLAUDE = ProviderDriverKind.make("claudeAgent");

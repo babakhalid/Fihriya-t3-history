@@ -1,6 +1,6 @@
 // Signs this computer in to GitHub with the GitHub CLI's device code, so the app never holds a token.
-import type { ResearchGitHubSignIn } from "@t3tools/contracts/research";
-import { resolveSpawnCommand } from "@t3tools/shared/shell";
+import type { ResearchGitHubSignIn } from "@fihriya/contracts/research";
+import { resolveSpawnCommand } from "@fihriya/shared/shell";
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";

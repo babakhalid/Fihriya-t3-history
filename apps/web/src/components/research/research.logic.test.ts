@@ -1,6 +1,6 @@
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { WorkflowStep } from "@t3tools/contracts/workflow";
+import type { EnvironmentThreadShell } from "@fihriya/client-runtime/state/shell";
+import { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { WorkflowStep } from "@fihriya/contracts/workflow";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

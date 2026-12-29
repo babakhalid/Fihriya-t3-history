@@ -1,5 +1,5 @@
-import { EnvironmentId, ScheduledTaskId } from "@t3tools/contracts/baseSchemas";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { EnvironmentId, ScheduledTaskId } from "@fihriya/contracts/baseSchemas";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -19,9 +19,9 @@ import { Route as ProvidersRoute } from "../../routes/_chat.settings.providers";
 import { validateScheduledTasksSearch } from "./scheduledTasksSettings.logic";
 
 const checkoutSearch = {
-  project: "repository:t3code",
+  project: "repository:fihriya",
   machine: "remote-server",
-  checkout: "remote-server:/home/user/T3 Code",
+  checkout: "remote-server:/home/user/Fihriya",
 };
 
 function createSettingsRouter(initialEntry = "/settings/general") {
@@ -144,7 +144,7 @@ describe("settings scope navigation", () => {
       const router = createSettingsRouter();
       await router.navigate({ to, search: checkoutSearch });
 
-      const regroupedCheckout = { ...checkoutSearch, project: "separate:t3code" };
+      const regroupedCheckout = { ...checkoutSearch, project: "separate:fihriya" };
       await router.navigate({
         from: "/settings",
         to: router.state.location.pathname,

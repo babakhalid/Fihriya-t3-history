@@ -1,8 +1,8 @@
 import { SETTINGS_ROW_DIVIDERS, SettingsGroup } from "./SettingsGroup";
 import { textDirection } from "../../textDirection";
-import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
-import { isManagedSettingPath } from "@t3tools/contracts/managedPolicy";
-import type { ServerSettings } from "@t3tools/contracts/settings";
+import { AuthSettingsWriteScope } from "@fihriya/contracts/auth";
+import { isManagedSettingPath } from "@fihriya/contracts/managedPolicy";
+import type { ServerSettings } from "@fihriya/contracts/settings";
 import { usePrimaryEnvironmentId, usePrimaryEnvironment } from "../../state/environments";
 import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
 import { useServerConfigs } from "../../state/entities";
@@ -471,8 +471,8 @@ export function SettingsRow({
     ? { state: "mixed", summary: gt`Mixed across selected environments` }
     : source === "project"
       ? { state: "overridden", summary: gt`Overridden for this project` }
-      : source === "t3.json"
-        ? { state: "inherited", summary: gt`Inherited from the repository's t3.json` }
+      : source === "fihriya.project.json"
+        ? { state: "inherited", summary: gt`Inherited from the repository's fihriya.project.json` }
         : source === "environment" && scopedKeys.length > 0
           ? {
               state: "inherited",
@@ -791,7 +791,8 @@ export function SettingsPageContainer({
       onTargetHandled={clearTargetHash}
     >
       <div
-        className="topbar-scroll-fade scrollbar-gutter-both flex-1 overflow-y-auto"
+        // The scrollbar ends above the window's rounded corner, which does not clip it.
+        className="topbar-scroll-fade scrollbar-gutter-both flex-1 overflow-y-auto sm:[&::-webkit-scrollbar-track]:mb-3"
         data-settings-page-scroll
       >
         <WorkspacePageContainer width={width} className={cn("gap-8", className)}>

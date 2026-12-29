@@ -1,5 +1,5 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import { squashAtomCommandFailure } from "@fihriya/client-runtime/state/runtime";
 import { useEffect, useEffectEvent } from "react";
 
 import { useEnvironmentQuery } from "../../state/query";
@@ -8,7 +8,7 @@ import { serverEnvironment } from "../../state/server";
 /** Reads something again and again while it is on the screen, and never when the time is null. */
 export function useRepeated(refresh: () => void, everyMs: number | null) {
   const read = useEffectEvent(refresh);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- agents and programs write files outside the app
+  // oxlint-disable-next-line fihriya/no-unreasoned-state-sync -- agents and programs write files outside the app
   useEffect(() => {
     if (everyMs === null) return;
     const timer = setInterval(() => read(), everyMs);

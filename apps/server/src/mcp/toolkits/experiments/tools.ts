@@ -1,5 +1,5 @@
-import { EXPERIMENT_KINDS, ExperimentMetric } from "@t3tools/contracts/experiment";
-import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { EXPERIMENT_KINDS, ExperimentMetric } from "@fihriya/contracts/experiment";
+import { OrchestratorMcpFailure } from "@fihriya/contracts/orchestratorMcp";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";

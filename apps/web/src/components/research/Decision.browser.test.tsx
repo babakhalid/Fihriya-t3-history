@@ -1,5 +1,5 @@
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { WorkflowQuestion } from "@t3tools/contracts/workflow";
+import { EnvironmentId } from "@fihriya/contracts/baseSchemas";
+import type { WorkflowQuestion } from "@fihriya/contracts/workflow";
 import { expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 

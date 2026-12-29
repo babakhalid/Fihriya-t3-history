@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { ProjectEntry } from "@t3tools/contracts/project";
-import type { WorkflowQuestion, WorkflowRun } from "@t3tools/contracts/workflow";
+import type { EnvironmentId, ProjectId } from "@fihriya/contracts/baseSchemas";
+import type { ProjectEntry } from "@fihriya/contracts/project";
+import type { WorkflowQuestion, WorkflowRun } from "@fihriya/contracts/workflow";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Option from "effect/Option";
@@ -58,7 +58,7 @@ const SOURCE_FILES = "library/files";
 
 /**
  * A paper's downloaded sources whose names match. Git ignores them, so they never reach GitHub, and
- * T3's own file search leaves ignored files out.
+ * Fihriya's own file search leaves ignored files out.
  * shortcut: files directly in the folder only; list its subfolders too once the librarian makes any.
  */
 export function usePaperSourceFiles(

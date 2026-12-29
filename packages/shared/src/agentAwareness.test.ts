@@ -4,10 +4,10 @@ import {
   type EnvironmentId,
   type ThreadId,
   RuntimeRequestId,
-} from "@t3tools/contracts/baseSchemas";
-import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
-import type { Project } from "@t3tools/contracts/project";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+} from "@fihriya/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@fihriya/contracts/orchestrationV2";
+import type { Project } from "@fihriya/contracts/project";
+import { ProviderInstanceId } from "@fihriya/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 
 import { projectThreadAwarenessV2, subagentUserWait } from "./agentAwareness.ts";
@@ -15,7 +15,7 @@ import { projectThreadAwarenessV2, subagentUserWait } from "./agentAwareness.ts"
 const NOW = "2026-05-22T12:00:00.000Z";
 
 const project = {
-  title: "t3code",
+  title: "fihriya",
 } satisfies Pick<Project, "title">;
 
 describe("projectThreadAwarenessV2", () => {

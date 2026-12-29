@@ -1,13 +1,13 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EnvironmentId, ProviderThreadId, ProviderTurnId } from "@t3tools/contracts/baseSchemas";
-import type { ExecutionEnvironmentDescriptor } from "@t3tools/contracts/environment";
-import type { OrchestrationV2ProviderCapabilities } from "@t3tools/contracts/orchestrationV2";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
+import { EnvironmentId, ProviderThreadId, ProviderTurnId } from "@fihriya/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@fihriya/contracts/environment";
+import type { OrchestrationV2ProviderCapabilities } from "@fihriya/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@fihriya/contracts/providerInstance";
+import * as IdAllocator from "@fihriya/provider-core/server/IdAllocator";
+import type * as ProviderAdapter from "@fihriya/provider-core/server/ProviderAdapter";
+import * as ProviderContinuationRequests from "@fihriya/provider-core/server/ProviderContinuationRequests";
+import * as FeatureFlags from "@fihriya/shared/FeatureFlags";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
@@ -51,7 +51,7 @@ import * as ProjectFaviconResolver from "../src/project/ProjectFaviconResolver.t
 import * as ProjectService from "../src/project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../src/project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "../src/project/RepositoryIdentityResolver.ts";
-import * as T3ProjectFileLoader from "../src/project/T3ProjectFileLoader.ts";
+import * as FihriyaProjectFileLoader from "../src/project/FihriyaProjectFileLoader.ts";
 import * as WorktreeSetupTracker from "../src/project/WorktreeSetupTracker.ts";
 import * as ProviderInstallationGate from "../src/provider/ProviderInstallationGate.ts";
 import * as ProviderInstanceRegistry from "../src/provider/ProviderInstanceRegistry.ts";
@@ -94,7 +94,7 @@ const layerFoundation = Layer.mergeAll(
   VcsProcess.layer,
   VcsProjectConfig.layer,
   WorkspacePaths.layer,
-  T3ProjectFileLoader.layer,
+  FihriyaProjectFileLoader.layer,
   IdAllocator.layer,
   ProjectStore.layer,
   LegacyV1ThreadImporter.layer,
@@ -189,7 +189,7 @@ export const makeMcpTestBaseLayer = (options?: {
 }) => {
   const descriptor = options?.environmentDescriptor ?? defaultEnvironmentDescriptor;
   const layerConfig = ServerConfig.layerTest(options?.baseDir ?? process.cwd(), {
-    prefix: options?.prefix ?? "t3-mcp-test-",
+    prefix: options?.prefix ?? "fihriya-mcp-test-",
   }).pipe(Layer.provide(NodeServices.layer));
   const layerDatabase =
     options?.databaseLayer ?? SqlitePersistence.layerMemory.pipe(Layer.provide(NodeServices.layer));

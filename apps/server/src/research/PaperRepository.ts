@@ -6,7 +6,7 @@ import {
   ResearchRemarks,
   type ResearchReview,
   type ResearchVersion,
-} from "@t3tools/contracts/research";
+} from "@fihriya/contracts/research";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -99,7 +99,7 @@ export class PaperRepository extends Context.Service<
       reason: string | undefined,
     ) => Effect.Effect<void, ResearchError>;
   }
->()("t3/research/PaperRepository") {}
+>()("fihriya/research/PaperRepository") {}
 
 const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
