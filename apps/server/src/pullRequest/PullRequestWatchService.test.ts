@@ -40,7 +40,7 @@ function makeProject(): OrchestrationProjectShell {
     defaultModelSelection: null,
     scripts: [],
     repositoryIdentity: {
-      canonicalKey: "github.com/babakhalid/recursive_research",
+      canonicalKey: "github.com/fihriya/fihriya",
       locator: {
         source: "git-remote",
         remoteName: "origin",
@@ -100,9 +100,9 @@ function makeLink(
   const { headBranch, ...rest } = overrides;
   return {
     host: "github.com",
-    repository: "babakhalid/recursive_research",
+    repository: "fihriya/fihriya",
     number,
-    url: `https://github.com/babakhalid/recursive_research/pull/${number}`,
+    url: `https://github.com/fihriya/fihriya/pull/${number}`,
     source: "manual",
     linkedAt: "2026-08-10T00:00:00.000Z",
     snapshot:
@@ -237,7 +237,7 @@ describe("PullRequestWatchService", () => {
         for (const [options, checksPending] of cases) {
           const harness = yield* makeHarness(options);
           const result = yield* harness.setWatching(true, {
-            url: "https://github.com/babakhalid/recursive_research/pull/9",
+            url: "https://github.com/fihriya/fihriya/pull/9",
           });
           expect(result).toMatchObject({ number: 9, wasWatching: false });
           const commands = yield* Ref.get(harness.commands);
@@ -247,7 +247,7 @@ describe("PullRequestWatchService", () => {
               number: 9,
               watching: true,
               link: {
-                url: "https://github.com/babakhalid/recursive_research/pull/9",
+                url: "https://github.com/fihriya/fihriya/pull/9",
                 source: "agent",
               },
             },
@@ -270,7 +270,7 @@ describe("PullRequestWatchService", () => {
       Effect.gen(function* () {
         const harness = yield* makeHarness({ readChecksState: "passing" });
         const result = yield* harness.setWatching(true, {
-          url: "https://github.com/babakhalid/recursive_research/pull/9",
+          url: "https://github.com/fihriya/fihriya/pull/9",
         });
         expect(result).toMatchObject({ wasWatching: false, checksState: "passing" });
       }),
@@ -283,12 +283,12 @@ describe("PullRequestWatchService", () => {
         const harness = yield* makeHarness();
         expect(yield* harness.setWatching(true, { number: 9 })).toMatchObject({
           host: "github.com",
-          repository: "babakhalid/recursive_research",
+          repository: "fihriya/fihriya",
           number: 9,
           watching: true,
         });
         expect(yield* harness.setWatching(false, { number: 9 })).toMatchObject({
-          repository: "babakhalid/recursive_research",
+          repository: "fihriya/fihriya",
           number: 9,
           wasWatching: true,
         });
@@ -304,9 +304,9 @@ describe("PullRequestWatchService", () => {
             branch: "feature",
             branchPullRequest: {
               projectId: PROJECT_ID,
-              repository: "babakhalid/recursive_research",
+              repository: "fihriya/fihriya",
               number: 9,
-              url: "https://github.com/babakhalid/recursive_research/pull/9",
+              url: "https://github.com/fihriya/fihriya/pull/9",
             },
           }),
         });
@@ -334,7 +334,7 @@ describe("PullRequestWatchService", () => {
         const freshMerged = yield* makeHarness({ readState: "merged" });
         expect(
           yield* freshMerged.setWatching(true, {
-            repository: "babakhalid/recursive_research",
+            repository: "fihriya/fihriya",
             number: 1,
           }),
         ).toMatchObject({ number: 1, watching: false, wasWatching: false, state: "merged" });
@@ -367,19 +367,19 @@ describe("PullRequestWatchService", () => {
         });
         expect(
           yield* harness.setWatching(true, {
-            repository: "babakhalid/recursive_research",
+            repository: "fihriya/fihriya",
             number: 1,
           }),
         ).toMatchObject({ number: 1, watching: false, state: "merged" });
         expect(
           yield* harness.setWatching(true, {
-            repository: "babakhalid/recursive_research",
+            repository: "fihriya/fihriya",
             number: 3,
           }),
         ).toMatchObject({ watching: true, wasWatching: true });
         expect(
           yield* harness.setWatching(false, {
-            repository: "babakhalid/recursive_research",
+            repository: "fihriya/fihriya",
             number: 3,
           }),
         ).toMatchObject({ wasWatching: true });
@@ -431,7 +431,7 @@ describe("PullRequestWatchService", () => {
           }),
         });
         const error = yield* harness
-          .setWatching(true, { repository: "babakhalid/recursive_research", number: 1 })
+          .setWatching(true, { repository: "fihriya/fihriya", number: 1 })
           .pipe(Effect.flip);
         expect(error).toMatchObject({ _tag: "PullRequestWatchFromSubagentError" });
         expect(yield* Ref.get(harness.commands)).toEqual([]);
@@ -458,7 +458,7 @@ describe("PullRequestWatchService", () => {
           snoozedUntil: "9999-12-31T23:59:59.000Z",
         });
         const result = yield* harness.setWatching(false, {
-          repository: "babakhalid/recursive_research",
+          repository: "fihriya/fihriya",
           number: 3,
         });
         expect(result).toMatchObject({ wasWatching: true });

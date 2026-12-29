@@ -128,7 +128,7 @@ describe("linkCreatedPullRequest", () => {
         result: prResult({
           status: "created",
           number: 42,
-          url: "https://github.com/babakhalid/recursive_research/pull/42",
+          url: "https://github.com/fihriya/fihriya/pull/42",
         }),
         cwd: "/work/project",
         commandId: Effect.succeed(CommandId.make("server:pr-created-link:1")),
@@ -142,15 +142,12 @@ describe("linkCreatedPullRequest", () => {
       });
 
       const linked = (yield* orchestrator.getThreadShell(THREAD_ID))?.pullRequests ?? [];
-      expect(linked.map((pr) => pr.repository)).toEqual([
-        "babakhalid/recursive_research",
-        "platform/tracked",
-      ]);
+      expect(linked.map((pr) => pr.repository)).toEqual(["fihriya/fihriya", "platform/tracked"]);
       expect(linked[0]).toMatchObject({
         host: "github.com",
-        repository: "babakhalid/recursive_research",
+        repository: "fihriya/fihriya",
         number: 42,
-        url: "https://github.com/babakhalid/recursive_research/pull/42",
+        url: "https://github.com/fihriya/fihriya/pull/42",
         source: "created",
       });
       expect(linked[1]).toMatchObject({
@@ -231,7 +228,7 @@ describe("linkCreatedPullRequest", () => {
         {
           status: "created",
           number: 42,
-          url: "https://github.com/babakhalid/recursive_research/pull/42",
+          url: "https://github.com/fihriya/fihriya/pull/42",
         },
         "/work/tracked",
       );
@@ -245,7 +242,7 @@ describe("linkCreatedPullRequest", () => {
 
       const linked = (yield* orchestrator.getThreadShell(THREAD_ID))?.pullRequests ?? [];
       expect(linked.map((pr) => [pr.repository, pr.number])).toEqual([
-        ["babakhalid/recursive_research", 42],
+        ["fihriya/fihriya", 42],
         ["platform/tracked", 7],
       ]);
     }).pipe(Effect.provide(makeTestLayer())),

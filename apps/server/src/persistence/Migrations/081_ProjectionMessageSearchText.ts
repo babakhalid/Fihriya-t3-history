@@ -30,7 +30,9 @@ export default Effect.gen(function* () {
       LIMIT ${pageSize}
     `;
     for (const row of rows) {
-      const searchText = readableSearchText(row.text);
+      const searchText = readableSearchText(
+        row.text.replaceAll("t3-citation://", "fihriya-citation://"),
+      );
       if (searchText === null) continue;
       yield* sql`
         UPDATE orchestration_v2_projection_messages

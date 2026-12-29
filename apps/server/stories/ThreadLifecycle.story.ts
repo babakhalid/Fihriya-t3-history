@@ -371,7 +371,7 @@ describe("Spec: Thread Lifecycle (Settle and Archive)", () => {
       Story.shell(t1, (shell) => {
         assert.deepEqual(shell.pendingBackgroundTasks, [
           {
-            taskId: "pull-request-watch:github.com/babakhalid/Fihriya#7",
+            taskId: "pull-request-watch:github.com/babakhalid/fihriya#7",
             description: "Watching pull request #7",
             kind: "monitor",
             awaited: true,

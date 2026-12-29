@@ -1,5 +1,5 @@
-/** A release of github.com/pingdotgg/audio.cpp, whose release workflow builds these libraries. */
-export const AUDIO_CPP_VERSION = "fihriya-2026.12.19-signed";
+/** A release of github.com/pingdotgg/audio.cpp, whose `T3 release` workflow builds these libraries. Its names keep `t3`. */
+export const AUDIO_CPP_VERSION = "t3-2026.12.19-signed";
 
 export type AudioCppRuntime = {
   readonly filename: string;

@@ -10,7 +10,7 @@ import unavailableTemplate from "./frontendUnavailable.html?raw";
 export const PICKER_ORIGIN = "https://frontend-picker.invalid";
 export const GUIDE =
   "https://github.com/babakhalid/Fihriya/blob/fihriya-v3/docs/user/custom-frontends.md";
-export const TERMS = "https://www.fihriya.com/terms-of-service#liability";
+export const TERMS = "https://github.com/babakhalid/Fihriya/blob/fihriya-v3/LICENSE";
 
 export function pickerHtml(source: string, error?: string) {
   return renderHtml(pickerTemplate, {

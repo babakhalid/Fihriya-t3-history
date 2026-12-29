@@ -43,7 +43,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       const resolvedCwd = NodeFS.realpathSync.native(cwd);
 
       expect(identity).not.toBeNull();
-      expect(identity?.canonicalKey).toBe("github.com/babakhalid/recursive_research");
+      expect(identity?.canonicalKey).toBe("github.com/fihriya/fihriya");
       expect(normalizeResolvedPath(resolvedIdentityRoot)).toBe(normalizeResolvedPath(resolvedCwd));
       expect(identity?.displayName).toBe("Fihriya/fihriya");
       expect(identity?.provider).toBe("github");
@@ -153,7 +153,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       expect(identity?.canonicalKey).toBe(
         fetchUrl.includes("/old-owner/")
           ? "github.com/old-owner/old-repo"
-          : "github.com/babakhalid/recursive_research",
+          : "github.com/fihriya/fihriya",
       );
     }).pipe(Effect.provide(RepositoryIdentityResolver.layer)),
   );
@@ -179,7 +179,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       const resolvedRepoRoot = NodeFS.realpathSync.native(repoRoot);
 
       expect(identity).not.toBeNull();
-      expect(identity?.canonicalKey).toBe("github.com/babakhalid/recursive_research");
+      expect(identity?.canonicalKey).toBe("github.com/fihriya/fihriya");
       expect(normalizeResolvedPath(resolvedIdentityRoot)).toBe(
         normalizeResolvedPath(resolvedRepoRoot),
       );
@@ -335,9 +335,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
         env: { ...process.env, ...env },
       });
       yield* TestClock.adjust("2 minutes");
-      expect((yield* resolver.resolve(cwd))?.canonicalKey).toBe(
-        "github.com/babakhalid/recursive_research",
-      );
+      expect((yield* resolver.resolve(cwd))?.canonicalKey).toBe("github.com/fihriya/fihriya");
     }).pipe(Effect.provide(ProcessRunner.layer)),
   );
 
@@ -373,7 +371,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
         expect(identity).not.toBeNull();
         expect(identity?.locator.remoteName).toBe("upstream");
-        expect(identity?.canonicalKey).toBe("github.com/babakhalid/recursive_research");
+        expect(identity?.canonicalKey).toBe("github.com/fihriya/fihriya");
         expect(identity?.displayName).toBe("Fihriya/fihriya");
         expect(yield* resolver.resolve(cwd)).toEqual(identity);
       }).pipe(Effect.provide(RepositoryIdentityResolver.layer)),
@@ -393,7 +391,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
 
-      expect(identity?.canonicalKey).toBe("github.com/babakhalid/recursive_research");
+      expect(identity?.canonicalKey).toBe("github.com/fihriya/fihriya");
       expect(identity?.displayName).toBe("Fihriya/fihriya");
       expect(identity?.origin).toEqual({
         canonicalKey: "github.com/julius/fihriya-fork",
@@ -478,7 +476,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
         );
 
         const resolved = yield* resolver.resolve(cwd);
-        expect(resolved?.canonicalKey).toBe("github.com/babakhalid/recursive_research");
+        expect(resolved?.canonicalKey).toBe("github.com/fihriya/fihriya");
 
         stalled = true;
         const exit = yield* Effect.exit(resolver.resolve(cwd, { refresh: true }));

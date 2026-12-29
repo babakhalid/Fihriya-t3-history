@@ -43,7 +43,7 @@ it.layer(NodeSqliteClient.layer({ filename: ":memory:" }))(
             message_id, thread_id, role, streaming, created_at, updated_at, payload_json
           ) VALUES (
             ${messageId}, 'thread:quote', 'user', 0, ${createdAt}, ${createdAt},
-            ${JSON.stringify({ text })}
+            ${JSON.stringify({ text }).replaceAll("fihriya-citation://", "t3-citation://")}
           )
         `;
         yield* insertMessage("quoted", `${quote} quiet silver lantern`);
